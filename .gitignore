@@ -27,3 +27,6 @@ __pycache__/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Archived content (kept locally but not shared publicly)
+dashboards/zz_archived/
