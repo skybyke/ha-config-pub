@@ -1,0 +1,479 @@
+cast_big_dash_on_frame:
+  alias: Show the Big Dash on the Living Room TV
+  sequence:
+  - action: cast.show_lovelace_view
+    data:
+      dashboard_path: dashboard-familys
+      entity_id: media_player.living_room_tv_cast
+      view_path: big-dash
+
+toggle_internet_access:
+  alias: Toggle Internet Access
+  fields:
+    device_entity:
+      name: Device Entity
+      description: The device_tracker entity
+      required: true
+      selector:
+        entity:
+    friendly_name:
+      name: Friendly Name
+      description: Name to use in notifications (currently unused in sequence)
+      required: true
+      selector:
+        text:
+  sequence:
+  - variables:
+      bool_entity: '{{ "input_boolean.internet_" ~ device_entity | replace("device_tracker.",
+        "") }}'
+  - service: input_boolean.toggle
+    data: {}
+    target:
+      entity_id: '{{ bool_entity }}'
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ is_state(bool_entity, "on") }}'
+      sequence:
+      - service: asusrouter.device_internet_access
+        data:
+          entities:
+          - '{{ device_entity }}'
+          state: allow
+    default:
+    - service: asusrouter.device_internet_access
+      data:
+        entities:
+        - '{{ device_entity }}'
+        state: block
+
+toggle_lockdown:
+  alias: Toggle Lockdown Mode
+  mode: single
+  sequence:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.lockdown
+        state: 'off'
+      sequence:
+      - service: input_text.set_value
+        target:
+          entity_id: input_text.lockdown_screentime_previous
+        data:
+          value: '{{ states("input_select.screentime_mode") }}'
+      - service: input_text.set_value
+        target:
+          entity_id: input_text.lockdown_internet_previous
+        data:
+          value: "{\n  \"chromebook\": \"{{ states('input_boolean.internet_Childs_chromebook')
+            }}\",\n  \"ipad\": \"{{ states('input_boolean.internet_family_ipad') }}\",\n
+            \ \"switch\": \"{{ states('input_boolean.internet_nintendo_switch') }}\",\n
+            \ \"hub\": \"{{ states('input_boolean.internet_kitchen_hub') }}\",\n  \"phone\":
+            \"{{ states('input_boolean.internet_Childs_iphone') }}\",\n  \"peloton\":
+            \"{{ states('input_boolean.internet_peloton') }}\",\n  \"tv\": \"{{ states('switch.upstairs_tv_outlet')
+            }}\"\n}"
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.lockdown
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.screentime_mode
+        data:
+          option: Blocked
+      - service: homeassistant.turn_off
+        target:
+          entity_id:
+          - input_boolean.internet_Childs_chromebook
+          - input_boolean.internet_family_ipad
+          - input_boolean.internet_nintendo_switch
+          - input_boolean.internet_kitchen_hub
+          - input_boolean.internet_peloton
+          - input_boolean.internet_Childs_iphone
+          - switch.upstairs_tv_outlet
+    - conditions:
+      - condition: state
+        entity_id: input_boolean.lockdown
+        state: 'on'
+      sequence:
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.lockdown
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.screentime_mode
+        data:
+          option: '{{ states("input_text.lockdown_screentime_previous") }}'
+      - variables:
+          internet_states: '{{ states("input_text.lockdown_internet_previous") | from_json
+            }}'
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.chromebook == "on" }}'
+          sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.internet_Childs_chromebook
+        default:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.internet_Childs_chromebook
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.ipad == "on" }}'
+          sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.internet_family_ipad
+        default:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.internet_family_ipad
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.switch == "on" }}'
+          sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.internet_nintendo_switch
+        default:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.internet_nintendo_switch
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.hub == "on" }}'
+          sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.internet_kitchen_hub
+        default:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.internet_kitchen_hub
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.phone == "on" }}'
+          sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.internet_Childs_iphone
+        default:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.internet_Childs_iphone
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.peloton == "on" }}'
+          sequence:
+          - service: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.internet_peloton
+        default:
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.internet_peloton
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ internet_states.tv == "on" }}'
+          sequence:
+          - service: switch.turn_on
+            target:
+              entity_id: switch.upstairs_tv_outlet
+        default:
+        - service: switch.turn_off
+          target:
+            entity_id: switch.upstairs_tv_outlet
+    default: []
+
+enter_tv_code:
+  alias: Enter TV Code
+  sequence:
+  - service: media_player.play_media
+    target:
+      entity_id: media_player.tv_upstairs
+    data:
+      media_content_id: KEY_5+700+KEY_1+700+KEY_5+700+KEY_0
+      media_content_type: send_key
+
+show_bird_buddy_image:
+  alias: Show Bird Buddy Image
+  sequence:
+  - service: browser_mod.popup
+    data:
+      title: Latest Bird Visitor
+      content:
+        type: picture
+        image: '{{ states("input_text.bird_buddy_full_url") }}'
+        alt_text: '{{ states("sensor.bird_buddy_recent_visitor") }}'
+      size: wide
+      autoclose: false
+
+cast_on_kitchen:
+  alias: Show Alert on kitchen
+  sequence:
+  - service: cast.show_lovelace_view
+    data:
+      dashboard_path: dashboard-home
+      entity_id: media_player.tv_upstairs
+      view_path: kitchen-display
+
+record_snow_plow:
+  alias: Record Snow Plow Visit
+  sequence:
+  - condition: template
+    value_template: "{% if not states('input_datetime.last_plow_time') %}\n  true\n{%
+      else %}\n  {% set last_plow = strptime(states('input_datetime.last_plow_time'),
+      '%Y-%m-%d %H:%M:%S') %}\n  {% set hours_since = ((now() - last_plow).total_seconds()
+      / 3600) | round(2) %}\n  {{ hours_since >= 4 }}\n{% endif %}\n"
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{% if not states('input_datetime.last_plow_time') %}\n  true\n{%
+          else %}\n  {% set last_plow = strptime(states('input_datetime.last_plow_time'),
+          '%Y-%m-%d %H:%M:%S') %}\n  {% set hours_since = ((now() - last_plow).total_seconds()
+          / 3600) | round(2) %}\n  {{ hours_since >= 4 }}\n{% endif %}\n"
+      sequence:
+      - service: counter.increment
+        target:
+          entity_id: counter.driveway_plows
+      - service: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.last_plow_time
+        data:
+          datetime: '{{ now().strftime("%Y-%m-%d %H:%M:%S") }}'
+      - service: persistent_notification.create
+        data:
+          message: 'Snow plow visit recorded at {{ now().strftime("%-I:%M %p") }}.
+            Total this season: {{ states("counter.driveway_plows") }}'
+          title: Snow Plow Recorded
+    default:
+    - service: persistent_notification.create
+      data:
+        message: 'Cannot record snow plow visit - minimum 4 hour interval required.
+          Last recorded: {{ states("input_datetime.last_plow_time") }}'
+        title: Snow Plow Recording Blocked
+
+simulate_bird_visit:
+  alias: Simulate Bird Visit
+  sequence:
+  - service: homeassistant.fire_event
+    data:
+      event_type: birdbuddy_new_postcard_sighting
+      event_data:
+        postcard:
+          id: test-postcard-123
+          device_id: test-device-123
+          created_at: '2025-03-08T19:45:00Z'
+        sighting:
+          id: test-sighting-123
+          feeder:
+            id: your-feeder-id-here
+            name: Backyard Feeder
+          species: Northern Cardinal
+          content_url: https://example.com/birds/cardinal_large.jpg
+          thumbnail_url: https://example.com/birds/cardinal_thumb.jpg
+          entity_picture: https://example.com/birds/cardinal_large.jpg
+
+hue_scenes:
+  alias: Light / Hue Scene Replication
+  description: Tries to replicate Hue scenes by distributing random colors from a
+    palette onto selected lights supporting XY color.
+  fields:
+    target:
+      name: Target Lights/Areas
+      required: true
+      description: Select one or more areas or light entities.
+      selector:
+        target:
+          entity:
+            domain: light
+    scene:
+      name: Scene Name
+      description: Which scene palette to use? (Names based on Hue app).
+      required: true
+      default: Savanna Sunset
+      selector:
+        select:
+          options:
+          - Savanna Sunset
+          - Golden Pond
+          - Horizon
+          - Frosty Dawn
+    onlyonlights:
+      name: Apply Only To Lights Currently On?
+      description: If enabled, the scene is only applied to the lights currently on.
+      required: false
+      default: false
+      selector:
+        boolean:
+    skipgroups:
+      name: Skip Light Groups?
+      description: If enabled, group light entities will be skipped (avoids applying
+        to group and members).
+      required: false
+      default: true
+      selector:
+        boolean:
+  sequence:
+  - variables:
+      colors: "{% set scenes = {\n  \"Savanna Sunset\": {\"colors\": [[0.644, 0.3348],[0.5246,
+        0.3864],[0.4801, 0.4309],[0.5862, 0.3575],[0.4162, 0.4341]]},\n  \"Golden
+        Pond\": {\"colors\": [[0.5695, 0.3999],[0.482, 0.4489],[0.496, 0.4424],[0.5584,
+        0.4083],[0.5063, 0.4474]]},\n  \"Horizon\": {\"colors\": [[0.2779, 0.2188],[0.1811,
+        0.1979],[0.5247, 0.3877],[0.592, 0.385],[0.1731, 0.1978]]},\n  \"Frosty Dawn\":
+        {\"colors\": [[0.4221, 0.386],[0.387, 0.4328],[0.4013, 0.4172],[0.439, 0.3782],[0.4675,
+        0.3769]]}\n} %} {{ scenes[scene].colors }}\n"
+      lights: "{% set l=[]%} {% if target.area_id %}\n  {% if target.area_id is iterable
+        and not target.area_id is string %}\n    {% for a in target.area_id %}\n      {%
+        set l = l + area_entities(a)|select('match', 'light.')|list %}\n    {% endfor
+        %}\n  {% else %}\n    {% set l = l + area_entities(target.area_id)|select('match',
+        'light.')|list %}\n  {% endif %}\n{% endif %} {% if target.entity_id %}\n
+        \ {% if target.entity_id is iterable and not target.entity_id is string %}\n
+        \   {% set l = l + (target.entity_id|list) %}\n  {% else %}\n    {% set l
+        = l + [target.entity_id] %}\n  {% endif %}\n{% endif %}\n{% if onlyonlights
+        %} {% set l = l| select('is_state', 'on')|list %} {# Ensure result is list
+        #} {% endif %}\n{% if skipgroups %} {# Rebuild list excluding group entities
+        #} {% set temp_l = [] %} {% for ll in l %}\n  {% if not state_attr(ll, \"entity_id\")
+        %}\n    {% set temp_l = temp_l + [ll] %}\n  {% endif %}\n{% endfor %} {% set
+        l = temp_l %} {% endif %}\n{# Final filter for XY support #} {% set final_l
+        = [] %} {% for ll in l %}\n  {% set colormodes = state_attr(ll, \"supported_color_modes\")
+        %}\n  {% if colormodes is not none and \"xy\" in colormodes %}\n    {% set
+        final_l = final_l + [ll] %}\n  {% endif %}\n{% endfor %} {{ final_l }}\n"
+  - repeat:
+      for_each: '{{ lights }}'
+      sequence:
+      - service: light.turn_on
+        data:
+          xy_color: '{{ colors|random }}'
+        target:
+          entity_id: '{{ repeat.item }}'
+  mode: single
+
+reset_tv_stats:
+  alias: Reset TV Statistics
+  sequence:
+  - service: recorder.purge
+    data:
+      keep_days: 0
+  - delay:
+      seconds: 2
+  - service: homeassistant.update_entity
+    target:
+      entity_id:
+      - sensor.tv_upstairs_screentime_hours
+      - sensor.tv_upstairs_granted_hours
+      - sensor.tv_upstairs_unauthorized_hours
+      - sensor.tv_upstairs_total_hours
+
+# ==============================================================================
+# TV CONTENT MONITORING SCRIPTS
+# ==============================================================================
+
+analyze_tv_content:
+  alias: "Analyze TV Content"
+  description: "Analyze TV snapshot for adult content"
+  fields:
+    image_path:
+      description: "Path to the image to analyze"
+      example: "/config/www/tv_snapshots/snapshot.jpg"
+  sequence:
+    # - service: pyscript.analyze_tv_content  # DISABLED - Service not available
+    #   data:
+    #     image_path: "{{ image_path }}"
+    - service: persistent_notification.create
+      data:
+        title: "TV Content Analysis"
+        message: "PyScript service not available - analysis skipped for {{ image_path }}"
+
+setup_content_monitoring:
+  alias: "Setup Content Monitoring System"
+  description: "Initialize content monitoring directories and settings"
+  sequence:
+    - service: shell_command.create_snapshot_directory
+    - service: input_boolean.turn_off
+      entity_id: input_boolean.tv_content_alert_active
+    - service: counter.reset
+      entity_id: counter.tv_content_violations
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.tv_content_analysis_result
+      data:
+        value: '{"status": "initialized"}'
+
+enhanced_tv_turn_on:
+  alias: "Enhanced TV Turn On with Screentime Logic"
+  description: "Turn on TV with screentime enforcement checks"
+  fields:
+    device_entity:
+      description: "The media player entity to turn on"
+      example: "media_player.tv_upstairs_sts"
+  sequence:
+    - if:
+        - condition: and
+          conditions:
+            # Check if screentime enforcement exists and is enabled
+            - condition: template
+              value_template: "{{ states('input_boolean.screentime_enforcement_enabled') not in ['unknown', 'unavailable'] }}"
+            - condition: state
+              entity_id: input_boolean.screentime_enforcement_enabled
+              state: "on"
+            # Check if screentime is exhausted
+            - condition: template
+              value_template: "{{ states('binary_sensor.screentime_available') not in ['unknown', 'unavailable'] }}"
+            - condition: state
+              entity_id: binary_sensor.screentime_available
+              state: "off"
+            # Check if override is not active
+            - condition: template
+              value_template: "{{ states('input_boolean.screentime_enforcement_override') not in ['unknown', 'unavailable'] }}"
+            - condition: state
+              entity_id: input_boolean.screentime_enforcement_override
+              state: "off"
+      then:
+        # Screentime is exhausted - block turn on and notify
+        - service: persistent_notification.create
+          data:
+            title: "TV Access Blocked"
+            message: "Screen time for today has been exhausted. {{ states('sensor.screentime_remaining_today') }}min remaining."
+            notification_id: screentime_tv_blocked
+        - service: tts.google_translate_say
+          target:
+            entity_id: media_player.living_room_speakers
+          data:
+            message: "TV access blocked. Screen time exhausted for today."
+      else:
+        # Either no screentime enforcement or time is available - allow turn on
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ device_entity is defined }}"
+              sequence:
+                - service: media_player.turn_on
+                  target:
+                    entity_id: "{{ device_entity }}"
+          default:
+            - service: media_player.turn_on
+              target:
+                entity_id: media_player.tv_upstairs_sts
+        # If screentime is low, provide a warning
+        - if:
+            - condition: and
+              conditions:
+                - condition: template
+                  value_template: "{{ states('sensor.screentime_remaining_today') not in ['unknown', 'unavailable'] }}"
+                - condition: template
+                  value_template: "{{ states('sensor.screentime_remaining_today') | int(999) <= 30 and states('sensor.screentime_remaining_today') | int(999) > 0 }}"
+          then:
+            - service: persistent_notification.create
+              data:
+                title: "Screen Time Warning"
+                message: "Only {{ states('sensor.screentime_remaining_today') }} minutes of screen time remaining today."
+                notification_id: screentime_tv_warning

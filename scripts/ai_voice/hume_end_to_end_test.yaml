@@ -1,0 +1,78 @@
+# ==============================================================================
+# Hume End-to-End Test
+# ==============================================================================
+# Complete test using verified working components
+# ==============================================================================
+
+hume_end_to_end_test:
+  alias: "🎯 Hume End-to-End Test"
+  description: "Complete Hume AI test using verified working components"
+  sequence:
+    # Step 1: Call Hume API (we know this works)
+    - service: persistent_notification.create
+      data:
+        title: "🎯 Step 1: Calling Hume API"
+        message: "Starting end-to-end test with Hume API call"
+        notification_id: hume_e2e_step1
+    
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Hello! This is an end to end test of Hume AI."
+      response_variable: hume_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "🎯 Step 2: API Response"
+        message: |
+          Status: {{ hume_response.status }}
+          Content: {{ 'Yes' if hume_response.content else 'No' }}
+        notification_id: hume_e2e_step2
+    
+    # Step 2: Extract and save (we know these work separately)
+    - condition: template
+      value_template: "{{ hume_response.status == 200 }}"
+    
+    - variables:
+        audio_data: "{{ hume_response.content.generations[0].audio }}"
+        timestamp: "{{ now().timestamp() | string | replace('.', '_') }}"
+        filename: "hume_e2e_{{ timestamp }}.mp3"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🎯 Step 3: Saving Audio"
+        message: |
+          Audio data length: {{ audio_data | length }}
+          Filename: {{ filename }}
+        notification_id: hume_e2e_step3
+    
+    - service: shell_command.save_hume_audio_local
+      data:
+        audio_data: "{{ audio_data }}"
+        filename: "{{ filename }}"
+    
+    - delay:
+        seconds: 2
+    
+    - service: persistent_notification.create
+      data:
+        title: "🎯 Step 4: Attempting Playback"
+        message: |
+          Playing: http://localhost:8123/local/tts_cache/{{ filename }}
+          Target: media_player.jarvis_Users_office
+        notification_id: hume_e2e_step4
+    
+    # Step 3: Play audio
+    - service: media_player.play_media
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        media_content_id: "http://localhost:8123/local/tts_cache/{{ filename }}"
+        media_content_type: "audio/mpeg"
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ End-to-End Test Complete"
+        message: |
+          All steps executed!
+          If no sound: Check media player volume and file accessibility
+        notification_id: hume_e2e_complete

@@ -1,0 +1,18 @@
+test_shell_save:
+  alias: Test Shell Command Audio Save
+  sequence:
+    - variables:
+        test_audio_data: "UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAAABAAEAAgACAA=="
+        test_filename: "test_shell_save.mp3"
+    - service: persistent_notification.create
+      data:
+        title: "Shell Test - Before"
+        message: "About to test shell command with {{ test_audio_data | length }} characters"
+    - service: shell_command.save_hume_audio
+      data:
+        audio_data: "{{ test_audio_data }}"
+        filename: "{{ test_filename }}"
+    - service: persistent_notification.create
+      data:
+        title: "Shell Test - After"
+        message: "Shell command completed. Check tts_cache for {{ test_filename }}"

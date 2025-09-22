@@ -1,0 +1,230 @@
+# Dog Feeding Dashboard Cards
+# Monitor daily dog feeding routine for Maxine and Matilda
+
+# Morning Feeding Status
+- type: entities
+  title: Morning Feeding (9:00 AM)
+  icon: mdi:white-balance-sunny
+  show_header_toggle: false
+  entities:
+    - entity: input_boolean.dogs_morning_fed
+      name: Morning Feeding Complete
+      secondary_info: last-changed
+    - entity: input_boolean.dogs_morning_reminder_active
+      name: Morning Reminder Active
+      secondary_info: last-changed
+    - entity: input_datetime.dogs_morning_last_fed
+      name: Last Morning Feeding Time
+      secondary_info: last-changed
+    - entity: binary_sensor.dog_food_container
+      name: Dog Food Container Status
+      secondary_info: last-changed
+    - type: divider
+    - type: section
+      label: Quick Actions
+    - type: button
+      name: Mark Morning Feeding as Done
+      icon: mdi:check-circle
+      tap_action:
+        action: call-service
+        service: script.dogs_morning_fed_confirmed
+    - type: button
+      name: Send Test Morning Reminder
+      icon: mdi:bell-ring
+      tap_action:
+        action: call-service
+        service: script.send_morning_dog_feeding_reminder
+
+# Evening Feeding Status
+- type: entities
+  title: Evening Feeding (7:30 PM)
+  icon: mdi:weather-night
+  show_header_toggle: false
+  entities:
+    - entity: input_boolean.dogs_evening_fed
+      name: Evening Feeding Complete
+      secondary_info: last-changed
+    - entity: input_boolean.dogs_evening_reminder_active
+      name: Evening Reminder Active
+      secondary_info: last-changed
+    - entity: input_datetime.dogs_evening_last_fed
+      name: Last Evening Feeding Time
+      secondary_info: last-changed
+    - entity: binary_sensor.dog_food_container
+      name: Dog Food Container Status
+      secondary_info: last-changed
+    - type: divider
+    - type: section
+      label: Quick Actions
+    - type: button
+      name: Mark Evening Feeding as Done
+      icon: mdi:check-circle
+      tap_action:
+        action: call-service
+        service: script.dogs_evening_fed_confirmed
+    - type: button
+      name: Send Test Evening Reminder
+      icon: mdi:bell-ring
+      tap_action:
+        action: call-service
+        service: script.send_evening_dog_feeding_reminder
+
+# Dog Feeding History
+- type: history-graph
+  title: Dog Feeding Tracking (7 days)
+  hours_to_show: 168
+  refresh_interval: 300
+  entities:
+    - entity: input_boolean.dogs_morning_fed
+      name: Morning Fed
+    - entity: input_boolean.dogs_evening_fed
+      name: Evening Fed
+    - entity: binary_sensor.dog_food_container
+      name: Container Opened
+    - entity: input_boolean.dogs_morning_reminder_active
+      name: Morning Reminder Active
+    - entity: input_boolean.dogs_evening_reminder_active
+      name: Evening Reminder Active
+
+# Dog Feeding Automations
+- type: entities
+  title: Dog Feeding Automations
+  icon: mdi:robot
+  show_header_toggle: false
+  entities:
+    - entity: automation.daily_morning_dog_feeding_reminder_at_9_00_am
+      name: Daily 9:00 AM Morning Reminder
+      secondary_info: last-triggered
+    - entity: automation.daily_evening_dog_feeding_reminder_at_7_30_pm
+      name: Daily 7:30 PM Evening Reminder
+      secondary_info: last-triggered
+    - entity: automation.reset_dog_feeding_status_daily
+      name: Daily Midnight Reset
+      secondary_info: last-triggered
+    - entity: automation.handle_morning_dog_feeding_yes_response
+      name: Handle Morning Yes Response
+      secondary_info: last-triggered
+    - entity: automation.handle_morning_dog_feeding_no_response
+      name: Handle Morning No Response (Snooze)
+      secondary_info: last-triggered
+    - entity: automation.handle_evening_dog_feeding_yes_response
+      name: Handle Evening Yes Response
+      secondary_info: last-triggered
+    - entity: automation.handle_evening_dog_feeding_no_response
+      name: Handle Evening No Response (Snooze)
+      secondary_info: last-triggered
+    - entity: automation.dog_food_container_opened_morning
+      name: Auto-detect Morning Feeding
+      secondary_info: last-triggered
+    - entity: automation.dog_food_container_opened_evening
+      name: Auto-detect Evening Feeding
+      secondary_info: last-triggered
+
+# Dog Feeding Statistics
+- type: markdown
+  title: Dog Feeding Statistics
+  content: |
+    **Today's Status:**
+    
+    🌅 **Morning (9:00 AM):**
+    {% if is_state('input_boolean.dogs_morning_fed', 'on') %}
+    ✅ **Fed** at {{ states('input_datetime.dogs_morning_last_fed') | as_timestamp | timestamp_custom('%I:%M %p') if states('input_datetime.dogs_morning_last_fed') != 'unknown' else 'Unknown time' }}
+    {% else %}
+    ❌ **Not yet fed**
+    {% endif %}
+    
+    🌙 **Evening (7:30 PM):**
+    {% if is_state('input_boolean.dogs_evening_fed', 'on') %}
+    ✅ **Fed** at {{ states('input_datetime.dogs_evening_last_fed') | as_timestamp | timestamp_custom('%I:%M %p') if states('input_datetime.dogs_evening_last_fed') != 'unknown' else 'Unknown time' }}
+    {% else %}
+    ❌ **Not yet fed**
+    {% endif %}
+    
+    **Food Container:** 
+    {% if is_state('binary_sensor.dog_food_container', 'on') %}
+    🟢 **Currently open/active**
+    {% else %}
+    🔴 **Closed/inactive**
+    {% endif %}
+    
+    **Active Reminders:**
+    {% if is_state('input_boolean.dogs_morning_reminder_active', 'on') %}
+    🔔 **Morning reminder active** - waiting for response
+    {% endif %}
+    {% if is_state('input_boolean.dogs_evening_reminder_active', 'on') %}
+    🔔 **Evening reminder active** - waiting for response
+    {% endif %}
+    {% if is_state('input_boolean.dogs_morning_reminder_active', 'off') and is_state('input_boolean.dogs_evening_reminder_active', 'off') %}
+    🔕 **No active reminders**
+    {% endif %}
+    
+    **Next Reminders:** 
+    {% set now_hour = now().hour %}
+    {% if is_state('input_boolean.dogs_morning_fed', 'off') and now_hour < 9 %}
+    Today at 9:00 AM (morning feeding)
+    {% elif is_state('input_boolean.dogs_evening_fed', 'off') and now_hour < 19 %}
+    Today at 7:30 PM (evening feeding)
+    {% else %}
+    {% if is_state('input_boolean.dogs_morning_fed', 'off') and is_state('input_boolean.dogs_evening_fed', 'off') %}
+    Tomorrow at 9:00 AM and 7:30 PM
+    {% elif is_state('input_boolean.dogs_morning_fed', 'off') %}
+    Tomorrow at 9:00 AM (morning feeding)
+    {% elif is_state('input_boolean.dogs_evening_fed', 'off') %}
+    Tomorrow at 7:30 PM (evening feeding)
+    {% else %}
+    Tomorrow at 9:00 AM and 7:30 PM
+    {% endif %}
+    {% endif %}
+    
+    **Last Fed:** {{ relative_time(states.input_datetime.dogs_last_fed.last_changed) if states.input_datetime.dogs_last_fed.state != 'unknown' else 'Never recorded' }}
+
+# System Health Check
+- type: entities
+  title: System Health Check
+  icon: mdi:stethoscope
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Dog Feeding System Status
+      secondary: >
+        {% if is_state('automation.daily_morning_dog_feeding_reminder_at_9_00_am', 'on') and 
+              is_state('automation.daily_evening_dog_feeding_reminder_at_7_30_pm', 'on') and
+              is_state('automation.reset_dog_feeding_status_daily', 'on') and
+              is_state('automation.handle_morning_dog_feeding_yes_response', 'on') and
+              is_state('automation.handle_morning_dog_feeding_no_response', 'on') and
+              is_state('automation.handle_evening_dog_feeding_yes_response', 'on') and
+              is_state('automation.handle_evening_dog_feeding_no_response', 'on') and
+              is_state('automation.dog_food_container_opened_morning', 'on') and
+              is_state('automation.dog_food_container_opened_evening', 'on') %}
+          ✅ All systems operational
+        {% else %}
+          ⚠️ Some automations disabled
+        {% endif %}
+    - type: custom:template-entity-row
+      entity: binary_sensor.dog_food_container
+      name: Dog Food Container Sensor
+      secondary: >
+        {% if states('binary_sensor.dog_food_container') != 'unknown' %}
+          ✅ Connected ({{ states('binary_sensor.dog_food_container') }})
+        {% else %}
+          ❌ Not connected
+        {% endif %}
+    - type: custom:template-entity-row
+      entity: sensor.time  
+      name: User's Phone Status
+      secondary: >
+        {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+          ✅ Connected ({{ states('sensor.mjk_iphone_battery_level') }}% battery)
+        {% else %}
+          ❌ Not connected
+        {% endif %}
+    - type: custom:template-entity-row
+      entity: sensor.time  
+      name: Partner's Phone Status
+      secondary: >
+        {% if states('sensor.Partners_phone_battery_level') != 'unknown' %}
+          ✅ Connected ({{ states('sensor.Partners_phone_battery_level') }}% battery)
+        {% else %}
+          ❌ Not connected
+        {% endif %}

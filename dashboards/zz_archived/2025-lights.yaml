@@ -1,0 +1,320 @@
+title: Lights
+views:
+  - title: Lights
+    type: sections
+    max_columns: 3    
+    path: lights
+    icon: mdi:lightbulb
+    sections:
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - switch.all_lights
+              - group.all_lights
+            content: >
+              {% set all_lights_on = is_state('group.all_lights', 'on') %}
+
+              {% set total_lights = state_attr('group.all_lights',
+              'entity_id')|length if state_attr('group.all_lights', 'entity_id')
+              else 12 %}
+
+              {% set lights_on = expand('group.all_lights')|selectattr('state',
+              'eq', 'on')|list|length if expand('group.all_lights') else 0 %}
+
+
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-yellow-600/10 via-transparent to-orange-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:lightbulb-group" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Master Lighting Control</h2>
+                      <p class="text-gray-400 text-sm">Control all lights in the house</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-2xl font-bold {{ 'text-yellow-400' if lights_on > 0 else 'text-gray-400' }}">
+                      {{ lights_on }}
+                    </div>
+                    <div class="text-sm text-gray-400">of {{ total_lights }} on</div>
+                  </div>
+                </div>
+                
+                <!-- Master Toggle -->
+                <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 mb-4 relative z-10">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <ha-icon icon="mdi:home-lightbulb" class="{{ 'text-yellow-400' if all_lights_on else 'text-gray-400' }} text-2xl"></ha-icon>
+                      <div>
+                        <div class="text-lg font-semibold text-white">All House Lights</div>
+                        <div class="text-sm text-gray-400">{{ 'All lights are on' if all_lights_on else 'Some or all lights are off' }}</div>
+                      </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" {{ 'checked' if all_lights_on else '' }} class="sr-only peer"
+                             onchange="hass.callService('{{ 'light' if all_lights_on else 'light' }}', '{{ 'turn_off' if all_lights_on else 'turn_on' }}', {entity_id: 'group.all_lights'})">
+                      <div class="relative w-14 h-8 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-7 after:w-7 after:transition-all peer-checked:bg-yellow-500"></div>
+                    </label>
+                  </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-4 relative z-10">
+                  <div class="bg-white/5 rounded-lg p-3 text-center">
+                    <div class="text-lg font-bold text-yellow-400">{{ lights_on }}</div>
+                    <div class="text-xs text-gray-400">Lights On</div>
+                  </div>
+                  <div class="bg-white/5 rounded-lg p-3 text-center">
+                    <div class="text-lg font-bold text-gray-400">{{ total_lights - lights_on }}</div>
+                    <div class="text-xs text-gray-400">Lights Off</div>
+                  </div>
+                  <div class="bg-white/5 rounded-lg p-3 text-center">
+                    <div class="text-lg font-bold text-blue-400">{{ ((lights_on / total_lights) * 100)|round(0) if total_lights > 0 else 0 }}%</div>
+                    <div class="text-xs text-gray-400">Active</div>
+                  </div>
+                </div>
+              </div>
+          - type: custom:tailwindcss-template-card
+            entities:
+              - light.living_room_lights
+              - light.kitchen_lights
+              - light.bedroom_lights
+              - light.bathroom_lights
+              - light.dining_room_lights
+              - light.office_lights
+              - light.hallway_lights
+              - light.garage_lights
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:home-floor-plan" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Room Controls</h2>
+                      <p class="text-gray-400 text-sm">Control lights by room</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Room Grid -->
+                <div class="grid grid-cols-2 gap-3 relative z-10">
+                  {% set rooms = [
+                    {'entity': 'light.living_room_lights', 'name': 'Living Room', 'icon': 'mdi:sofa'},
+                    {'entity': 'light.kitchen_lights', 'name': 'Kitchen', 'icon': 'mdi:silverware-fork-knife'},
+                    {'entity': 'light.bedroom_lights', 'name': 'Bedroom', 'icon': 'mdi:bed'},
+                    {'entity': 'light.bathroom_lights', 'name': 'Bathroom', 'icon': 'mdi:shower'},
+                    {'entity': 'light.dining_room_lights', 'name': 'Dining Room', 'icon': 'mdi:table-chair'},
+                    {'entity': 'light.office_lights', 'name': 'Office', 'icon': 'mdi:desk'},
+                    {'entity': 'light.hallway_lights', 'name': 'Hallway', 'icon': 'mdi:home-floor-1'},
+                    {'entity': 'light.garage_lights', 'name': 'Garage', 'icon': 'mdi:garage'}
+                  ] %}
+                  
+                  {% for room in rooms %}
+                  {% set room_state = states(room.entity) %}
+                  {% set is_on = room_state == 'on' %}
+                  {% set brightness = state_attr(room.entity, 'brightness') %}
+                  {% set brightness_pct = ((brightness / 255) * 100)|round(0) if brightness else 0 %}
+                  
+                  <div class="bg-white/5 rounded-lg p-3 border border-gray-600/30 {{ 'bg-yellow-500/10 border-yellow-500/30' if is_on else '' }}">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center space-x-2">
+                        <ha-icon icon="{{ room.icon }}" class="{{ 'text-yellow-400' if is_on else 'text-gray-400' }} text-lg"></ha-icon>
+                        <div>
+                          <div class="text-sm font-medium text-white">{{ room.name }}</div>
+                          {% if is_on and brightness %}
+                          <div class="text-xs text-yellow-300">{{ brightness_pct }}% brightness</div>
+                          {% else %}
+                          <div class="text-xs {{ 'text-yellow-300' if is_on else 'text-gray-400' }}">{{ 'On' if is_on else 'Off' }}</div>
+                          {% endif %}
+                        </div>
+                      </div>
+                      <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" {{ 'checked' if is_on else '' }} class="sr-only peer"
+                               onchange="hass.callService('light', this.checked ? 'turn_on' : 'turn_off', {entity_id: '{{ room.entity }}'})">
+                        <div class="relative w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-500"></div>
+                      </label>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - light.living_room_lamp_1
+              - light.living_room_lamp_2
+              - light.kitchen_ceiling_1
+              - light.kitchen_ceiling_2
+              - light.kitchen_under_cabinet
+              - light.bedroom_ceiling
+              - light.bedroom_bedside_1
+              - light.bedroom_bedside_2
+              - light.bathroom_vanity
+              - light.bathroom_shower
+              - light.dining_room_chandelier
+              - light.office_desk_lamp
+              - light.hallway_ceiling
+              - light.garage_opener
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:lightbulb-multiple" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Individual Lights</h2>
+                      <p class="text-gray-400 text-sm">Control each light separately</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Individual Lights Grid -->
+                <div class="space-y-2 relative z-10 max-h-64 overflow-y-auto">
+                  {% set lights = [
+                    {'entity': 'light.living_room_lamp_1', 'name': 'Living Room Lamp 1', 'room': 'Living Room'},
+                    {'entity': 'light.living_room_lamp_2', 'name': 'Living Room Lamp 2', 'room': 'Living Room'},
+                    {'entity': 'light.kitchen_ceiling_1', 'name': 'Kitchen Ceiling 1', 'room': 'Kitchen'},
+                    {'entity': 'light.kitchen_ceiling_2', 'name': 'Kitchen Ceiling 2', 'room': 'Kitchen'},
+                    {'entity': 'light.kitchen_under_cabinet', 'name': 'Under Cabinet', 'room': 'Kitchen'},
+                    {'entity': 'light.bedroom_ceiling', 'name': 'Bedroom Ceiling', 'room': 'Bedroom'},
+                    {'entity': 'light.bedroom_bedside_1', 'name': 'Bedside Lamp 1', 'room': 'Bedroom'},
+                    {'entity': 'light.bedroom_bedside_2', 'name': 'Bedside Lamp 2', 'room': 'Bedroom'},
+                    {'entity': 'light.bathroom_vanity', 'name': 'Vanity Lights', 'room': 'Bathroom'},
+                    {'entity': 'light.bathroom_shower', 'name': 'Shower Light', 'room': 'Bathroom'},
+                    {'entity': 'light.dining_room_chandelier', 'name': 'Chandelier', 'room': 'Dining Room'},
+                    {'entity': 'light.office_desk_lamp', 'name': 'Desk Lamp', 'room': 'Office'},
+                    {'entity': 'light.hallway_ceiling', 'name': 'Hallway Ceiling', 'room': 'Hallway'},
+                    {'entity': 'light.garage_opener', 'name': 'Garage Light', 'room': 'Garage'}
+                  ] %}
+                  
+                  {% for light in lights %}
+                  {% set light_state = states(light.entity) %}
+                  {% set is_on = light_state == 'on' %}
+                  {% set brightness = state_attr(light.entity, 'brightness') %}
+                  {% set brightness_pct = ((brightness / 255) * 100)|round(0) if brightness else 0 %}
+                  
+                  <div class="bg-white/5 rounded-lg p-2 border border-gray-600/30 {{ 'bg-yellow-500/10 border-yellow-500/30' if is_on else '' }}">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-2">
+                        <ha-icon icon="mdi:lightbulb" class="{{ 'text-yellow-400' if is_on else 'text-gray-400' }} text-sm"></ha-icon>
+                        <div class="flex-1">
+                          <div class="text-xs font-medium text-white">{{ light.name }}</div>
+                          <div class="text-xs text-gray-400">{{ light.room }}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        {% if is_on and brightness %}
+                        <div class="text-xs text-yellow-300">{{ brightness_pct }}%</div>
+                        {% endif %}
+                        <label class="relative inline-flex items-center cursor-pointer">
+                          <input type="checkbox" {{ 'checked' if is_on else '' }} class="sr-only peer"
+                                 onchange="hass.callService('light', this.checked ? 'turn_on' : 'turn_off', {entity_id: '{{ light.entity }}'})">
+                          <div class="relative w-8 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3 peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-yellow-500"></div>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+                ignore_line_breaks: true
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-green-600/10 via-transparent to-teal-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:palette" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Lighting Scenes</h2>
+                      <p class="text-gray-400 text-sm">Quick scene presets</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Scene Buttons -->
+                <div class="grid grid-cols-2 gap-3 relative z-10">
+                  <button class="bg-white/5 border border-gray-600/30 rounded-lg p-3 text-left hover:bg-white/10 transition-colors"
+                          onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.bright_lights'})">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <ha-icon icon="mdi:brightness-7" class="text-yellow-400 text-lg"></ha-icon>
+                      <span class="text-white font-medium text-sm">Bright</span>
+                    </div>
+                    <div class="text-xs text-gray-400">Full brightness everywhere</div>
+                  </button>
+                  
+                  <button class="bg-white/5 border border-gray-600/30 rounded-lg p-3 text-left hover:bg-white/10 transition-colors"
+                          onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.dimmed_lights'})">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <ha-icon icon="mdi:brightness-5" class="text-orange-400 text-lg"></ha-icon>
+                      <span class="text-white font-medium text-sm">Dimmed</span>
+                    </div>
+                    <div class="text-xs text-gray-400">Soft ambient lighting</div>
+                  </button>
+                  
+                  <button class="bg-white/5 border border-gray-600/30 rounded-lg p-3 text-left hover:bg-white/10 transition-colors"
+                          onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.movie_night'})">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <ha-icon icon="mdi:movie" class="text-blue-400 text-lg"></ha-icon>
+                      <span class="text-white font-medium text-sm">Movie</span>
+                    </div>
+                    <div class="text-xs text-gray-400">Dark with accent lights</div>
+                  </button>
+                  
+                  <button class="bg-white/5 border border-gray-600/30 rounded-lg p-3 text-left hover:bg-white/10 transition-colors"
+                          onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.bedtime'})">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <ha-icon icon="mdi:sleep" class="text-purple-400 text-lg"></ha-icon>
+                      <span class="text-white font-medium text-sm">Bedtime</span>
+                    </div>
+                    <div class="text-xs text-gray-400">Minimal night lighting</div>
+                  </button>
+                  
+                  <button class="bg-white/5 border border-gray-600/30 rounded-lg p-3 text-left hover:bg-white/10 transition-colors"
+                          onclick="hass.callService('light', 'turn_off', {entity_id: 'group.all_lights'})">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <ha-icon icon="mdi:lightbulb-off" class="text-red-400 text-lg"></ha-icon>
+                      <span class="text-white font-medium text-sm">All Off</span>
+                    </div>
+                    <div class="text-xs text-gray-400">Turn off everything</div>
+                  </button>
+                  
+                  <button class="bg-white/5 border border-gray-600/30 rounded-lg p-3 text-left hover:bg-white/10 transition-colors"
+                          onclick="hass.callService('light', 'turn_on', {entity_id: 'group.all_lights'})">
+                    <div class="flex items-center space-x-2 mb-2">
+                      <ha-icon icon="mdi:lightbulb-on" class="text-green-400 text-lg"></ha-icon>
+                      <span class="text-white font-medium text-sm">All On</span>
+                    </div>
+                    <div class="text-xs text-gray-400">Turn on everything</div>
+                  </button>
+                </div>
+              </div>

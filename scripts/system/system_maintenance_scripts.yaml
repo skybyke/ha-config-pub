@@ -1,0 +1,129 @@
+test_db_connection:
+  alias: Test Database Connection
+  sequence:
+  - service: system_log.write
+    data:
+      message: Testing database connection for assignment notes
+      level: info
+  - service: shell_command.setup_assignment_notes_table
+  - delay:
+      seconds: 2
+  - service: script.test_assignment_notes_service
+
+diagnose_db_connection:
+  alias: Diagnose Database Connection
+  sequence:
+  - service: system_log.write
+    data:
+      message: Starting database connection diagnostic
+      level: info
+  - service: shell_command.test_db_connection
+  - service: persistent_notification.create
+    data:
+      title: Database Connection Test
+      message: Database connection test has been executed. Check your Home Assistant
+        logs for results. Look for log entries with "DB Connection Test" in the message.
+
+purge_database_manually:
+  alias: Purge Database Manually
+  icon: mdi:database-remove
+  sequence:
+  - service: recorder.purge
+    data:
+      keep_days: '{{ states(''input_number.recorder_purge_keep_days_manual'') | int(7)
+        }}'
+      repack: true
+  mode: single
+
+list_stale_entities_notification:
+  alias: Notify Stale Entities (24h)
+  icon: mdi:update
+  sequence:
+  - service: notify.your_notification_service
+    data:
+      title: Stale Entities Report (24h)
+      message: "{% set threshold = now() - timedelta(hours=24) %} {% set stale_list
+        = states\n    | rejectattr('attributes.restored', 'defined')\n    | rejectattr('domain',
+        'in', ['persistent_notification', 'person', 'zone', 'sun', 'weather', 'scene',
+        'script', 'automation'])\n    | selectattr('last_updated', '<', threshold.isoformat())\n
+        \   | map(attribute='entity_id') | list %}\n{% if stale_list | count > 0 %}\n
+        \ Found {{ stale_list | count }} stale entities:\n  {{ stale_list | join(',
+        ') }}\n{% else %}\n  No stale entities found (not updated in last 24 hours).\n{%
+        endif %}\n"
+  mode: single
+
+check_outage_temperature_history:
+  alias: Check Temperature History for Missed Alerts
+  sequence:
+  - delay:
+      seconds: 30
+  - variables:
+      fridge_temp: '{{ states(''sensor.refrigerator_sensor_temperature'') | float(0)
+        }}'
+      freezer_temp: '{{ states(''sensor.freezer_sensor_temperature'') | float(0) }}'
+      fridge_45_duration: '{{ states(''sensor.fridge_above_45f_duration'') | float(0)
+        }}'
+      fridge_50_duration: '{{ states(''sensor.fridge_above_50f_duration'') | float(0)
+        }}'
+      freezer_10_duration: '{{ states(''sensor.freezer_above_10f_duration'') | float(0)
+        }}'
+      freezer_15_duration: '{{ states(''sensor.freezer_above_15f_duration'') | float(0)
+        }}'
+  - if:
+    - condition: template
+      value_template: '{{ fridge_50_duration >= 1.5 }}'
+    then:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.fridge_critical_active
+    - service: script.send_temperature_critical_alert
+      data:
+        alert_type: fridge
+        temperature: '{{ fridge_temp }}'
+        threshold: 50
+  - if:
+    - condition: template
+      value_template: '{{ freezer_15_duration >= 1.5 }}'
+    then:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.freezer_critical_active
+    - service: script.send_temperature_critical_alert
+      data:
+        alert_type: freezer
+        temperature: '{{ freezer_temp }}'
+        threshold: 15
+  - if:
+    - condition: and
+      conditions:
+      - condition: template
+        value_template: '{{ fridge_45_duration >= 1.0 }}'
+      - condition: state
+        entity_id: input_boolean.fridge_critical_active
+        state: 'off'
+    then:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.fridge_warning_active
+    - service: script.send_temperature_warning_alert
+      data:
+        alert_type: fridge
+        temperature: '{{ fridge_temp }}'
+        threshold: 45
+  - if:
+    - condition: and
+      conditions:
+      - condition: template
+        value_template: '{{ freezer_10_duration >= 1.0 }}'
+      - condition: state
+        entity_id: input_boolean.freezer_critical_active
+        state: 'off'
+    then:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.freezer_warning_active
+    - service: script.send_temperature_warning_alert
+      data:
+        alert_type: freezer
+        temperature: '{{ freezer_temp }}'
+        threshold: 10

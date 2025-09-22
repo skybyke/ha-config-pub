@@ -1,0 +1,232 @@
+# ==============================================================================
+# Emotional Intelligence Conversation Intents
+# ==============================================================================
+# Enhanced conversation intents that leverage emotional AI capabilities
+# These work alongside existing conversation.yaml intents
+# ==============================================================================
+
+intents:
+
+  # ----------------------------------------------------------------------------
+  # Emotional Check-In Intents
+  # ----------------------------------------------------------------------------
+
+  # General emotional check-in
+  EmotionalCheckIn:
+    - "How is everyone feeling"
+    - "What's the family mood"
+    - "How are we all doing emotionally"
+    - "Check family emotional state"
+    - "How is everyone's mood today"
+
+  # Stress detection and support
+  StressSupport:
+    - "I'm feeling stressed"
+    - "This is overwhelming"
+    - "I need help managing stress"
+    - "Everything feels chaotic"
+    - "I'm having a hard time"
+    - "Can you help me calm down"
+
+  # Celebration and positive mood
+  CelebrationMode:
+    - "We're celebrating"
+    - "I'm feeling great"
+    - "Something awesome happened"
+    - "I'm in a great mood"
+    - "Let's celebrate"
+    - "I'm so happy right now"
+
+  # Anxiety and worry support
+  AnxietySupport:
+    - "I'm worried about something"
+    - "I'm feeling anxious"
+    - "I can't stop thinking about"
+    - "I'm nervous about"
+    - "Help me with my anxiety"
+    - "I'm overthinking"
+
+  # Family harmony check
+  FamilyHarmony:
+    - "How is family harmony"
+    - "Is everyone getting along"
+    - "What's the family dynamic"
+    - "Check family relationships"
+    - "How are family connections"
+
+  # ----------------------------------------------------------------------------
+  # Mood-Based Environment Intents
+  # ----------------------------------------------------------------------------
+
+  # Request calming environment
+  CalmingEnvironment:
+    - "Make the house calming"
+    - "I need a peaceful environment"
+    - "Set relaxing mood"
+    - "Help me unwind"
+    - "Create a calming atmosphere"
+
+  # Request energizing environment  
+  EnergizingEnvironment:
+    - "Make the house more energizing"
+    - "I need motivation"
+    - "Set an active mood"
+    - "Help me get energized"
+    - "Create an upbeat atmosphere"
+
+  # Request focus environment
+  FocusEnvironment:
+    - "Help me focus"
+    - "Set concentration mode"
+    - "I need to get work done"
+    - "Create a productive environment"
+    - "Minimize distractions"
+
+  # Request cozy environment
+  CozyEnvironment:
+    - "Make it cozy"
+    - "Set comfort mode"
+    - "I want to feel cozy"
+    - "Create a warm atmosphere"
+    - "Make the house feel cozy"
+
+  # ----------------------------------------------------------------------------
+  # Emotional Learning and Personalization Intents
+  # ----------------------------------------------------------------------------
+
+  # Teach AI about preferences
+  TeachPreferences:
+    - "I prefer when you"
+    - "I like it when you respond"
+    - "Remember that I"
+    - "My preference is"
+    - "I respond better to"
+
+  # Request personalized interaction
+  PersonalizedResponse:
+    - "Talk to me like"
+    - "Respond in a way that"
+    - "I need you to be more"
+    - "Can you adjust your tone"
+    - "Speak to me differently"
+
+  # Emotional pattern recognition
+  EmotionalPattern:
+    - "Have you noticed I tend to"
+    - "What patterns do you see"
+    - "How do I usually respond"
+    - "What have you learned about me"
+    - "Tell me about my emotional patterns"
+
+  # ----------------------------------------------------------------------------
+  # Family Member Specific Emotional Intents
+  # ----------------------------------------------------------------------------
+
+  # Check on specific family member
+  CheckOnFamilyMember:
+    - "How is [family_member] feeling"
+    - "What's [family_member]'s mood"
+    - "Is [family_member] okay"
+    - "How is [family_member] doing emotionally"
+
+  # Support for Child specifically (teenager emotional support)
+  ChildSupport:
+    - "Child needs support"
+    - "Help Child with his feelings"
+    - "Child is having a hard time"
+    - "Support Child emotionally"
+
+  # Family connection encouragement
+  FamilyConnection:
+    - "Help us connect as a family"
+    - "Encourage family bonding"
+    - "We need family time"
+    - "Help us spend time together"
+
+  # ----------------------------------------------------------------------------
+  # Crisis and Emergency Emotional Support Intents
+  # ----------------------------------------------------------------------------
+
+  # Mental health crisis detection
+  CrisisSupport:
+    - "I really need help"
+    - "I don't know what to do"
+    - "I'm not okay"
+    - "This is a crisis"
+    - "Emergency emotional help"
+
+  # Panic or overwhelming situations
+  PanicSupport:
+    - "I'm panicking"
+    - "I can't breathe"
+    - "I'm having a panic attack"
+    - "Help me calm my breathing"
+    - "I feel overwhelmed"
+
+  # Conflict resolution
+  ConflictResolution:
+    - "We're having a family argument"
+    - "There's tension in the house"
+    - "Help resolve this conflict"
+    - "Family members are arguing"
+    - "Mediate this situation"
+
+  # ----------------------------------------------------------------------------
+  # Daily Emotional Wellness Intents
+  # ----------------------------------------------------------------------------
+
+  # Morning emotional prep
+  MorningEmotionalPrep:
+    - "Help me start the day positively"
+    - "What should I focus on emotionally today"
+    - "Set my emotional intention for today"
+    - "Morning emotional check-in"
+
+  # Evening emotional review
+  EveningEmotionalReview:
+    - "How did today go emotionally"
+    - "Review my emotional day"
+    - "What did I handle well today"
+    - "Evening emotional check-in"
+
+  # Gratitude and appreciation
+  Gratitude:
+    - "I'm grateful for"
+    - "I appreciate"
+    - "Thank you for helping with"
+    - "I want to acknowledge"
+    - "I'm thankful"
+
+  # Self-care suggestions
+  SelfCare:
+    - "I need self-care ideas"
+    - "What should I do to take care of myself"
+    - "Suggest some self-care"
+    - "Help me prioritize self-care"
+    - "I need to recharge"
+
+  # ----------------------------------------------------------------------------
+  # Emotional Intelligence Meta Intents
+  # ----------------------------------------------------------------------------
+
+  # AI emotional capability queries
+  AIEmotionalCapabilities:
+    - "What emotional support can you provide"
+    - "How can you help with feelings"
+    - "What emotional intelligence do you have"
+    - "Tell me about your emotional features"
+
+  # Emotional privacy and boundaries
+  EmotionalPrivacy:
+    - "Keep this conversation private"
+    - "Don't share my emotional state"
+    - "This is just between us"
+    - "I need emotional privacy"
+
+  # Emotional learning feedback
+  EmotionalFeedback:
+    - "That response was helpful"
+    - "That wasn't what I needed emotionally"
+    - "You understood me well"
+    - "That made me feel better"
+    - "Your emotional response was perfect"

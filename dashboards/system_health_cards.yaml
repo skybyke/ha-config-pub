@@ -1,0 +1,301 @@
+# System Health Dashboard Cards
+# Comprehensive monitoring for Home Assistant performance and status
+
+# Core System Status
+- type: entities
+  title: System Core Status
+  icon: mdi:server
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Home Assistant Status
+      secondary: >
+        {% if states('sensor.uptime') != 'unknown' %}
+          ✅ Running (Uptime: {{ states('sensor.uptime') }})
+        {% else %}
+          ✅ Active
+        {% endif %}
+      icon: mdi:home-assistant
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: System Performance
+      secondary: >
+        {% set entities_count = states | count %}
+        {{ entities_count }} entities loaded
+      icon: mdi:speedometer
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Database Status
+      secondary: >
+        {% if states('sensor.database_size') != 'unknown' %}
+          {{ states('sensor.database_size') }} MB
+        {% else %}
+          PostgreSQL Active
+        {% endif %}
+      icon: mdi:database
+
+# Database Performance
+- type: entities
+  title: Database Health
+  icon: mdi:database
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Database Type
+      secondary: PostgreSQL (Enhanced)
+      icon: mdi:database-settings
+    - type: divider
+    - type: button
+      name: Purge Database (Manual)
+      icon: mdi:database-remove
+      tap_action:
+        action: call-service
+        service: recorder.purge
+        data:
+          keep_days: 10
+    - type: button
+      name: Restart Database Connection
+      icon: mdi:restart
+      tap_action:
+        action: call-service
+        service: recorder.restart
+
+# Integration Status
+- type: entities
+  title: Critical Integrations
+  icon: mdi:puzzle
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Home Assistant Cloud
+      secondary: Connected
+      icon: mdi:cloud-check
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Mobile App Integration
+      secondary: >
+        {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+          ✅ Active (2 devices)
+        {% else %}
+          ⚠️ Partial connection
+        {% endif %}
+      icon: mdi:cellphone-link
+    - type: divider
+    - type: button
+      name: Reload All Integrations
+      icon: mdi:reload
+      tap_action:
+        action: call-service
+        service: homeassistant.reload_all
+
+# System Performance History (Using available sensors)
+- type: history-graph
+  title: System Performance (24h)
+  hours_to_show: 24
+  refresh_interval: 300
+  entities:
+    - entity: sensor.mjk_iphone_battery_level
+      name: Device Connectivity Example
+
+# Automation Health
+- type: entities
+  title: Automation Status
+  icon: mdi:robot
+  show_header_toggle: false
+  entities:
+    - type: button
+      name: Reload Automations
+      icon: mdi:refresh
+      tap_action:
+        action: call-service
+        service: automation.reload
+    - type: button
+      name: Reload Scripts
+      icon: mdi:script-text
+      tap_action:
+        action: call-service
+        service: script.reload
+    - type: divider
+    - type: section
+      label: Recent Automation Activity
+    - entity: automation.daily_screentime_reset
+      name: Daily Screentime Reset
+      secondary_info: last-triggered
+    - entity: automation.allocate_15_min_to_switch
+      name: Switch Time Allocation
+      secondary_info: last-triggered
+
+# Network & Connectivity
+- type: entities
+  title: Network Health
+  icon: mdi:network
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.mjk_iphone_battery_level
+      name: User's Phone
+      secondary: >
+        {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+          ✅ Connected
+        {% else %}
+          ❌ Unavailable
+        {% endif %}
+      icon: mdi:cellphone
+    - type: custom:template-entity-row
+      entity: sensor.Partners_phone_battery_level
+      name: Partner's Phone
+      secondary: >
+        {% if states('sensor.Partners_phone_battery_level') != 'unknown' %}
+          ✅ Connected
+        {% else %}
+          ❌ Unavailable
+        {% endif %}
+      icon: mdi:cellphone
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: iCloud3 Location Services
+      secondary: >
+        {% set trackers = states.device_tracker | selectattr('entity_id', 'search', 'ic3') | list %}
+        {% if trackers | count > 0 %}
+          ✅ {{ trackers | count }} tracker(s) active
+        {% else %}
+          ❌ Not responding
+        {% endif %}
+      icon: mdi:apple-icloud
+
+# Storage & Files
+- type: entities
+  title: Storage & File Management
+  icon: mdi:harddisk
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Database Status
+      secondary: PostgreSQL (Optimized)
+      icon: mdi:database-settings
+    - type: divider
+    - type: button
+      name: Run Nightly Backup
+      icon: mdi:backup-restore
+      tap_action:
+        action: call-service
+        service: hassio.addon_start
+        data:
+          addon: core_mosquitto
+    - type: button
+      name: Check Configuration
+      icon: mdi:check-circle
+      tap_action:
+        action: call-service
+        service: homeassistant.check_config
+
+# Entity Health Monitor
+- type: entities
+  title: Entity Health Check
+  icon: mdi:stethoscope
+  show_header_toggle: false
+  entities:
+    - type: button
+      name: Check for Stale Entities
+      icon: mdi:update
+      tap_action:
+        action: call-service
+        service: homeassistant.reload_all
+    - type: divider
+    - type: section
+      label: Quick Stats
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Total Entities
+      secondary: >
+        {{ states | count }} entities
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Automations
+      secondary: >
+        {{ states.automation | count }} automations
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Scripts
+      secondary: >
+        {{ states.script | count }} scripts
+
+# System Actions
+- type: entities
+  title: System Controls
+  icon: mdi:cog
+  show_header_toggle: false
+  entities:
+    - type: button
+      name: Restart Home Assistant
+      icon: mdi:restart
+      tap_action:
+        action: call-service
+        service: homeassistant.restart
+      hold_action:
+        action: none
+    - type: button
+      name: Reload Configuration
+      icon: mdi:reload
+      tap_action:
+        action: call-service
+        service: homeassistant.reload_all
+    - type: divider
+    - type: button
+      name: Clear Browser Cache
+      icon: mdi:cached
+      tap_action:
+        action: call-service
+        service: browser_mod.lovelace_reload
+
+# System Status Summary
+- type: markdown
+  title: Recent System Status
+  content: |
+    **System Status:** ✅ Home Assistant Running
+    
+    **Entity Statistics:**
+    - Total Entities: {{ states | count }}
+    - Sensors: {{ states.sensor | count }}
+    - Automations: {{ states.automation | count }}
+    - Scripts: {{ states.script | count }}
+    
+    **Database:** PostgreSQL (Optimized with 10-day retention)
+    
+    **Device Connectivity:**
+    {% if states('sensor.mjk_iphone_battery_level') != 'unknown' and states('sensor.Partners_phone_battery_level') != 'unknown' %}
+    - ✅ All family devices connected
+    {% elif states('sensor.mjk_iphone_battery_level') != 'unknown' or states('sensor.Partners_phone_battery_level') != 'unknown' %}
+    - ⚠️ Some devices offline
+    {% else %}
+    - ❌ Device connectivity issues
+    {% endif %}
+
+# Logs Access
+- type: entities
+  title: System Logs & Diagnostics
+  icon: mdi:text-box
+  show_header_toggle: false
+  entities:
+    - type: button
+      name: View Error Logs
+      icon: mdi:alert-circle
+      tap_action:
+        action: navigate
+        navigation_path: /config/logs
+    - type: button
+      name: System Information
+      icon: mdi:information
+      tap_action:
+        action: navigate
+        navigation_path: /config/info
+    - type: button
+      name: Developer Tools
+      icon: mdi:wrench
+      tap_action:
+        action: navigate
+        navigation_path: /developer-tools/state

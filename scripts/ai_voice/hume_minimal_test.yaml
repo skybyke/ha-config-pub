@@ -1,0 +1,40 @@
+# ==============================================================================
+# Minimal Hume TTS Test
+# ==============================================================================
+# Ultra-simple test with minimal payload to isolate API issues
+# ==============================================================================
+
+hume_minimal_test:
+  alias: "⚡ Hume Minimal Test"
+  description: "Ultra-simple Hume test with minimal payload"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "⚡ Starting Minimal Test"
+        message: "Testing Hume API with absolute minimal payload"
+        notification_id: hume_minimal_start
+    
+    # Test with the most basic possible request
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Hello world"
+      response_variable: hume_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "⚡ Raw API Response"
+        message: |
+          Status: {{ hume_response.status }}
+          Has Content: {{ hume_response.content is not none }}
+          {% if hume_response.status == 200 %}
+          ✅ SUCCESS! Hume API is working
+          {% elif hume_response.status == 422 %}
+          ❌ 422 Error: Payload format issue
+          {% elif hume_response.status == 401 %}
+          ❌ 401 Error: API key issue  
+          {% elif hume_response.status == 429 %}
+          ❌ 429 Error: Rate limit exceeded
+          {% else %}
+          ❌ {{ hume_response.status }} Error: Unknown status
+          {% endif %}
+        notification_id: hume_minimal_response

@@ -1,0 +1,12 @@
+# ==============================================================================
+# PROXIMITY SENSOR CONFIGURATION
+# ==============================================================================
+# Proximity sensors for location-based automations
+
+# Proximity to doggy daycare (Dogs Bay zone)
+eva_to_doggy_daycare:
+  devices:
+    - device_tracker.eva_location
+  zone: zone.dogs_bay
+  tolerance: 50
+  unit_of_measurement: mi

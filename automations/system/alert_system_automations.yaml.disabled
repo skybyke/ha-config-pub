@@ -1,0 +1,355 @@
+# ==============================================================================
+# CENTRALIZED ALERT SYSTEM AUTOMATIONS
+# ==============================================================================
+# Automations that work with the centralized alert management system
+
+# Initialize alert system on startup - DISABLED (old alert system removed)
+# - alias: "Initialize Alert System on Startup"
+#   description: "Loads alert definitions when Home Assistant starts"
+#   trigger:
+#     - platform: homeassistant
+#       event: start
+#   action:
+#     - delay:
+#         seconds: 30  # Wait for system to fully load
+#     - service: script.load_alert_definitions
+
+# Handle mobile app notification responses
+- alias: "Handle Alert Response - Dog Feeding"
+  description: "Process dog feeding alert responses"
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "MORNING_DOGS_YES"
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "MORNING_DOGS_NO"
+  action:
+    - service: script.process_alert_response
+      data:
+        action: "{{ trigger.event.data.action }}"
+        alert_id: "morning_dog_feeding"
+
+- alias: "Handle Alert Response - Medicine"
+  description: "Process medicine alert responses"
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "MORNING_MEDICINE_YES"
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "MORNING_MEDICINE_NO"
+  action:
+    - service: script.process_alert_response
+      data:
+        action: "{{ trigger.event.data.action }}"
+        alert_id: "morning_medicine"
+
+- alias: "Handle Alert Response - Todo Approval"
+  description: "Process todo approval responses"
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "APPROVE_TODO"
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "OPEN_APP"
+  action:
+    - service: script.process_alert_response
+      data:
+        action: "{{ trigger.event.data.action }}"
+        alert_id: "todo_completion"
+
+- alias: "Handle Alert Response - Battery Acknowledgment"
+  description: "Process battery alert acknowledgments"
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "BATTERY_ACKNOWLEDGED"
+  action:
+    - service: script.process_alert_response
+      data:
+        action: "{{ trigger.event.data.action }}"
+        alert_id: "battery_alert"
+
+- alias: "Handle Alert Response - General Acknowledgment"
+  description: "Process general alert acknowledgments"
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "ALERT_ACKNOWLEDGED"
+  action:
+    - service: script.process_alert_response
+      data:
+        action: "{{ trigger.event.data.action }}"
+        alert_id: "general_alert"
+
+- alias: "Handle Alert Response - Garbage Confirmation"
+  description: "Process garbage confirmation responses"
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "GARBAGE_CONFIRMED"
+    - platform: event
+      event_type: mobile_app_notification_action
+      event_data:
+        action: "GARBAGE_NOT_OUT"
+  action:
+    - service: script.process_alert_response
+      data:
+        action: "{{ trigger.event.data.action }}"
+        alert_id: "garbage_confirmation_needed"
+
+# CONSOLIDATED ALERT TRIGGERS
+# Replace individual alert automations with consolidated ones
+
+- alias: "Consolidated Alert - Child's Watch Battery Warning"
+  description: "Sends consolidated watch battery warning alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.Child_watch_battery_warning_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "Childs_watch_battery_warning"
+
+- alias: "Consolidated Alert - Child's Watch Battery Critical"
+  description: "Sends consolidated watch battery critical alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.Child_watch_battery_critical_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "Childs_watch_battery_critical"
+
+- alias: "Consolidated Alert - Bird Buddy Battery Dead"
+  description: "Sends consolidated Bird Buddy battery dead alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.bird_buddy_battery_dead_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "bird_buddy_battery_dead"
+
+- alias: "Consolidated Alert - Bird Buddy Battery Low"
+  description: "Sends consolidated Bird Buddy battery low alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.bird_buddy_battery_low_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "bird_buddy_battery_low"
+
+- alias: "Consolidated Alert - Eva Battery Low"
+  description: "Sends consolidated Eva battery low alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.eva_battery_low_warning_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "eva_battery_low_warning"
+
+- alias: "Consolidated Alert - Eva Tire Pressure Front Left"
+  description: "Sends consolidated tire pressure alert for front left"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.eva_tire_pressure_warning_front_left
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "eva_tire_pressure_front_left"
+
+- alias: "Consolidated Alert - Eva Tire Pressure Front Right"
+  description: "Sends consolidated tire pressure alert for front right"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.eva_tire_pressure_warning_front_right
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "eva_tire_pressure_front_right"
+
+- alias: "Consolidated Alert - Eva Tire Pressure Rear Left"
+  description: "Sends consolidated tire pressure alert for rear left"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.eva_tire_pressure_warning_rear_left
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "eva_tire_pressure_rear_left"
+
+- alias: "Consolidated Alert - Eva Tire Pressure Rear Right"
+  description: "Sends consolidated tire pressure alert for rear right"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.eva_tire_pressure_warning_rear_right
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "eva_tire_pressure_rear_right"
+
+- alias: "Consolidated Alert - Child's Bedroom Window Open"
+  description: "Sends consolidated window open alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.Child_s_bedroom_windows
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "Childs_bedroom_window_open"
+
+- alias: "Consolidated Alert - Downstairs Windows Open"
+  description: "Sends consolidated downstairs windows alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.downstairs_windows
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "downstairs_windows_open"
+
+- alias: "Consolidated Alert - Multiple Windows Open"
+  description: "Sends consolidated multiple windows alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.multiple_windows_open_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "multiple_windows_open"
+
+- alias: "Consolidated Alert - Morning Dog Feeding"
+  description: "Sends consolidated morning dog feeding reminder"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.morning_dog_feeding_reminder
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "morning_dog_feeding"
+
+- alias: "Consolidated Alert - Morning Medicine"
+  description: "Sends consolidated morning medicine reminder"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.morning_medicine_reminder
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "morning_medicine"
+
+- alias: "Consolidated Alert - Garbage Pickup Tomorrow"
+  description: "Sends consolidated garbage pickup reminder"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.garbage_pickup_tomorrow
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "garbage_pickup_tomorrow"
+
+- alias: "Consolidated Alert - Garbage Confirmation Needed"
+  description: "Sends consolidated garbage confirmation request"
+  trigger:
+    - platform: state
+      entity_id: input_boolean.garbage_confirmation_active
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "garbage_confirmation_needed"
+
+- alias: "Consolidated Alert - Recycling Pickup Tomorrow"
+  description: "Sends consolidated recycling pickup reminder"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.recycling_pickup_tomorrow
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "recycling_pickup_tomorrow"
+
+- alias: "Consolidated Alert - Recycling Pickup Today"
+  description: "Sends consolidated recycling pickup urgent reminder"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.recycling_pickup_today
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "recycling_pickup_today"
+
+- alias: "Consolidated Alert - Todo Completion"
+  description: "Sends consolidated todo completion verification"
+  trigger:
+    - platform: state
+      entity_id: sensor.todo_completion_events
+      to: "completed"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "todo_completion"
+
+- alias: "Consolidated Alert - Temperature Warning"
+  description: "Sends consolidated temperature warning alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.temperature_warning_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "temperature_warning"
+
+- alias: "Consolidated Alert - Temperature Critical"
+  description: "Sends consolidated temperature critical alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.temperature_critical_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "temperature_critical"
+
+- alias: "Consolidated Alert - Temperature Recovery"
+  description: "Sends consolidated temperature recovery alert"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.temperature_recovery_condition
+      to: "on"
+  action:
+    - service: script.send_consolidated_alert
+      data:
+        alert_id: "temperature_recovery"

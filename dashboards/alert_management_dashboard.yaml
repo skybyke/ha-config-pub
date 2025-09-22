@@ -1,0 +1,580 @@
+title: Alert Management System
+path: alert-management
+icon: mdi:alert-circle-outline
+theme: Backend-selected
+background: var(--background-image)
+cards:
+  - type: vertical-stack
+    cards:
+      # Header Card
+      - type: markdown
+        content: |
+          # 🚨 Alert Management System
+          Centralized control for all Home Assistant alerts and notifications.
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+              padding: 16px;
+            }
+
+      # System Status Overview
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            entity: sensor.alert_system_status
+            name: "System Status"
+            show_state: true
+            icon: mdi:cog
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+              state:
+                - font-size: 12px
+                - color: |
+                    [[[
+                      if (entity.state === 'loaded') return 'green';
+                      if (entity.state === 'loading') return 'orange';
+                      return 'red';
+                    ]]]
+            tap_action:
+              action: call-service
+              service: script.reload_alert_system
+              
+          - type: custom:button-card
+            entity: sensor.alert_recipients_status
+            name: "Recipients"
+            show_state: true
+            icon: mdi:account-multiple
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+              state:
+                - font-size: 12px
+            tap_action:
+              action: none
+
+          - type: custom:button-card
+            name: "Test System"
+            icon: mdi:test-tube
+            color: var(--accent-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_alert_system
+
+  # Recipient Management Section
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          ## 👥 Recipient Management
+          Enable or disable who receives alert notifications.
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+              padding: 12px;
+              margin-top: 16px;
+            }
+
+      - type: horizontal-stack
+        cards:
+          # User (mjk_primary)
+          - type: custom:button-card
+            name: "User"
+            entity: input_boolean.alert_system_master_enabled
+            icon: mdi:account
+            show_state: false
+            custom_fields:
+              status: |
+                [[[
+                  const recipients = entity.attributes.alert_recipients;
+                  if (recipients && recipients.mjk_primary) {
+                    return recipients.mjk_primary.enabled ? 'ENABLED' : 'DISABLED';
+                  }
+                  return 'LOADING...';
+                ]]]
+            styles:
+              card:
+                - height: 120px
+                - background-color: |
+                    [[[
+                      const recipients = entity.attributes.alert_recipients;
+                      if (recipients && recipients.mjk_primary && recipients.mjk_primary.enabled) {
+                        return 'var(--success-color)';
+                      }
+                      return 'var(--disabled-color)';
+                    ]]]
+              name:
+                - font-size: 16px
+                - color: white
+              icon:
+                - color: white
+                - size: 30px
+              custom_fields:
+                status:
+                  - position: absolute
+                  - bottom: 8px
+                  - left: 50%
+                  - transform: translateX(-50%)
+                  - font-size: 12px
+                  - color: white
+                  - font-weight: bold
+            tap_action:
+              action: call-service
+              service: script.manage_alert_recipients
+              service_data:
+                recipient_id: mjk_primary
+                enabled: |
+                  [[[
+                    const recipients = entity.attributes.alert_recipients;
+                    if (recipients && recipients.mjk_primary) {
+                      return !recipients.mjk_primary.enabled;
+                    }
+                    return true;
+                  ]]]
+
+          # Partner (Partner_primary)
+          - type: custom:button-card
+            name: "Partner"
+            entity: input_boolean.alert_system_master_enabled
+            icon: mdi:account
+            show_state: false
+            custom_fields:
+              status: |
+                [[[
+                  const recipients = entity.attributes.alert_recipients;
+                  if (recipients && recipients.Partner_primary) {
+                    return recipients.Partner_primary.enabled ? 'ENABLED' : 'DISABLED';
+                  }
+                  return 'LOADING...';
+                ]]]
+            styles:
+              card:
+                - height: 120px
+                - background-color: |
+                    [[[
+                      const recipients = entity.attributes.alert_recipients;
+                      if (recipients && recipients.Partner_primary && recipients.Partner_primary.enabled) {
+                        return 'var(--success-color)';
+                      }
+                      return 'var(--disabled-color)';
+                    ]]]
+              name:
+                - font-size: 16px
+                - color: white
+              icon:
+                - color: white
+                - size: 30px
+              custom_fields:
+                status:
+                  - position: absolute
+                  - bottom: 8px
+                  - left: 50%
+                  - transform: translateX(-50%)
+                  - font-size: 12px
+                  - color: white
+                  - font-weight: bold
+            tap_action:
+              action: call-service
+              service: script.manage_alert_recipients
+              service_data:
+                recipient_id: Partner_primary
+                enabled: |
+                  [[[
+                    const recipients = entity.attributes.alert_recipients;
+                    if (recipients && recipients.Partner_primary) {
+                      return !recipients.Partner_primary.enabled;
+                    }
+                    return true;
+                  ]]]
+
+          # Child (Child_primary)
+          - type: custom:button-card
+            name: "Child"
+            entity: input_boolean.alert_system_master_enabled
+            icon: mdi:account
+            show_state: false
+            custom_fields:
+              status: |
+                [[[
+                  const recipients = entity.attributes.alert_recipients;
+                  if (recipients && recipients.Child_primary) {
+                    return recipients.Child_primary.enabled ? 'ENABLED' : 'DISABLED';
+                  }
+                  return 'LOADING...';
+                ]]]
+            styles:
+              card:
+                - height: 120px
+                - background-color: |
+                    [[[
+                      const recipients = entity.attributes.alert_recipients;
+                      if (recipients && recipients.Child_primary && recipients.Child_primary.enabled) {
+                        return 'var(--success-color)';
+                      }
+                      return 'var(--disabled-color)';
+                    ]]]
+              name:
+                - font-size: 16px
+                - color: white
+              icon:
+                - color: white
+                - size: 30px
+              custom_fields:
+                status:
+                  - position: absolute
+                  - bottom: 8px
+                  - left: 50%
+                  - transform: translateX(-50%)
+                  - font-size: 12px
+                  - color: white
+                  - font-weight: bold
+            tap_action:
+              action: call-service
+              service: script.manage_alert_recipients
+              service_data:
+                recipient_id: Child_primary
+                enabled: |
+                  [[[
+                    const recipients = entity.attributes.alert_recipients;
+                    if (recipients && recipients.Child_primary) {
+                      return !recipients.Child_primary.enabled;
+                    }
+                    return true;
+                  ]]]
+
+  # Alert Testing Section
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          ## 🧪 Alert Testing
+          Test different types of alerts and notifications.
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+              padding: 12px;
+              margin-top: 16px;
+            }
+
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "Test Basic Alerts"
+            icon: mdi:alert-circle
+            color: var(--primary-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_basic_alerts
+
+          - type: custom:button-card
+            name: "Test Family Alerts"
+            icon: mdi:home-heart
+            color: var(--secondary-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_family_pet_alerts
+
+          - type: custom:button-card
+            name: "Test Todo Alerts"
+            icon: mdi:check-circle
+            color: var(--accent-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_todo_confirmation_alerts
+
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "Test Temperature"
+            icon: mdi:thermometer-alert
+            color: var(--error-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_temperature_alerts
+
+          - type: custom:button-card
+            name: "Test System Alerts"
+            icon: mdi:cog-outline
+            color: var(--warning-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_system_alerts
+
+          - type: custom:button-card
+            name: "Clear All Tests"
+            icon: mdi:broom
+            color: var(--disabled-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.clear_test_notifications
+
+  # Individual Alert Testing
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          ## 🎯 Individual Alert Tests
+          Test specific alert types with action buttons.
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+              padding: 12px;
+              margin-top: 16px;
+            }
+
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "Dog Feeding Buttons"
+            icon: mdi:dog
+            color: var(--brown-color, '#8B4513')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 12px
+            tap_action:
+              action: call-service
+              service: script.test_dog_feeding_buttons
+
+          - type: custom:button-card
+            name: "Medicine Buttons"
+            icon: mdi:pill
+            color: var(--blue-color, '#2196F3')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 12px
+            tap_action:
+              action: call-service
+              service: script.test_medicine_buttons
+
+          - type: custom:button-card
+            name: "Todo Buttons"
+            icon: mdi:clipboard-check
+            color: var(--green-color, '#4CAF50')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 12px
+            tap_action:
+              action: call-service
+              service: script.test_todo_buttons
+
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "Battery Alert"
+            icon: mdi:battery-alert
+            color: var(--orange-color, '#FF9800')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 12px
+            tap_action:
+              action: call-service
+              service: script.test_battery_alert
+
+          - type: custom:button-card
+            name: "Critical Temp"
+            icon: mdi:fire
+            color: var(--red-color, '#F44336')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 12px
+            tap_action:
+              action: call-service
+              service: script.test_temperature_critical
+
+          - type: custom:button-card
+            name: "Full Test Suite"
+            icon: mdi:test-tube-empty
+            color: var(--purple-color, '#9C27B0')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 12px
+            tap_action:
+              action: call-service
+              service: script.test_all_alert_notifications
+
+  # System Management
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          ## ⚙️ System Management
+          Advanced system controls and monitoring.
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+              padding: 12px;
+              margin-top: 16px;
+            }
+
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            name: "Reload System"
+            icon: mdi:refresh
+            color: var(--primary-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.reload_alert_system
+
+          - type: custom:button-card
+            name: "Load Definitions"
+            icon: mdi:download
+            color: var(--secondary-color)
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: call-service
+              service: script.test_alert_v2
+              service_data:
+                alert_id: "morning_medicine"
+
+          - type: custom:button-card
+            name: "View Documentation"
+            icon: mdi:book-open-page-variant
+            color: var(--info-color, '#2196F3')
+            styles:
+              card:
+                - height: 80px
+              name:
+                - font-size: 14px
+            tap_action:
+              action: url
+              url_path: /local/CONSOLIDATED_ALERT_SYSTEM.md
+
+  # Current System Status
+  - type: vertical-stack
+    cards:
+      - type: markdown
+        content: |
+          ## 📊 System Statistics
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+              padding: 12px;
+              margin-top: 16px;
+            }
+
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: sensor.alert_system_status
+            name: "Alert System Status"
+            icon: mdi:cog
+          - entity: sensor.alert_recipients_status
+            name: "Active Recipients"
+            icon: mdi:account-multiple
+          - entity: input_boolean.alert_system_master_enabled
+            name: "Configuration Variable"
+            icon: mdi:variable
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--card-background-color);
+              border: 1px solid var(--divider-color);
+            }
+
+  # Quick Actions Footer
+  - type: horizontal-stack
+    cards:
+      - type: custom:button-card
+        name: "Enable All Recipients"
+        icon: mdi:account-check
+        color: var(--success-color)
+        styles:
+          card:
+            - height: 60px
+          name:
+            - font-size: 12px
+        tap_action:
+          action: call-service
+          service: script.manage_alert_recipients
+          service_data:
+            recipient_id: "all"
+            enabled: true
+
+      - type: custom:button-card
+        name: "Disable All (Except User)"
+        icon: mdi:account-cancel
+        color: var(--warning-color)
+        styles:
+          card:
+            - height: 60px
+          name:
+            - font-size: 12px
+        tap_action:
+          action: call-service
+          service: script.manage_alert_recipients
+          service_data:
+            recipient_id: "others"
+            enabled: false

@@ -1,0 +1,209 @@
+# Sensor Health Dashboard Cards
+# Monitor device connectivity, presence, and sensor status
+
+# Family Connectivity Overview
+- type: entities
+  title: Family Connectivity Status
+  icon: mdi:account-group
+  show_header_toggle: false
+  entities:
+    - entity: sensor.family_connectivity_status
+      name: Overall Status
+      secondary_info: last-changed
+    - entity: sensor.User_device_status
+      name: User's Device
+      secondary_info: last-changed
+    - entity: sensor.Partner_device_status
+      name: Partner's Device
+      secondary_info: last-changed
+    - type: divider
+    - type: section
+      label: Device Details
+    - entity: binary_sensor.User_device_connected
+      name: User Connected
+      secondary_info: last-changed
+    - entity: binary_sensor.Partner_device_connected
+      name: Partner Connected
+      secondary_info: last-changed
+
+# Device Status Details
+- type: entities
+  title: Device Status & Battery
+  icon: mdi:cellphone
+  show_header_toggle: false
+  entities:
+    - entity: sensor.mjk_iphone_battery_level
+      name: User's iPhone Battery
+      secondary_info: last-changed
+    - entity: sensor.Partners_phone_battery_level
+      name: Partner's Phone Battery
+      secondary_info: last-changed
+    - type: divider
+    - entity: binary_sensor.family_low_battery_alert
+      name: Low Battery Alert
+      secondary_info: last-changed
+
+# Location & Presence Tracking
+- type: entities
+  title: Location & Presence
+  icon: mdi:map-marker
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: People Home
+      secondary: "{{ expand('group.family') | selectattr('state', 'eq', 'home') | list | count if 'group.family' in states.group else 0 }}/{{ expand('group.family') | list | count if 'group.family' in states.group else 0 }}"
+      icon: mdi:home-account
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Partner's Location
+      secondary: "{{ state_attr('sensor.Partner_device_status', 'location') }}"
+      icon: mdi:map-marker
+    - type: divider
+    - type: section
+      label: Device Trackers
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: iCloud3 Trackers
+      secondary: >
+        {% set trackers = states.device_tracker | selectattr('entity_id', 'search', 'ic3') | list %}
+        {{ trackers | count }} tracker(s) active
+      icon: mdi:apple-icloud
+
+# Sensor Health History
+- type: history-graph
+  title: Device Connectivity (24 hours)
+  hours_to_show: 24
+  refresh_interval: 300
+  entities:
+    - entity: binary_sensor.User_device_connected
+      name: User Connected
+    - entity: binary_sensor.Partner_device_connected
+      name: Partner Connected
+    - entity: binary_sensor.family_low_battery_alert
+      name: Low Battery Alert
+
+# Battery Levels History
+- type: history-graph
+  title: Battery Levels (7 days)
+  hours_to_show: 168
+  refresh_interval: 300
+  entities:
+    - entity: sensor.mjk_iphone_battery_level
+      name: User iPhone
+    - entity: sensor.Partners_phone_battery_level
+      name: Partner Phone
+
+# System Health Monitoring
+- type: entities
+  title: Sensor System Health
+  icon: mdi:stethoscope
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.family_connectivity_status
+      name: Family Connectivity System
+      secondary: >
+        {% if states('sensor.family_connectivity_status') == 'All Connected' %}
+          ✅ All systems operational
+        {% elif states('sensor.family_connectivity_status') == 'Partially Connected' %}
+          ⚠️ Some devices offline
+        {% else %}
+          ❌ Connection issues detected
+        {% endif %}
+      icon: mdi:account-group
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: iCloud3 Integration
+      secondary: >
+        {% set Partner_tracker = states.device_tracker | selectattr('entity_id', 'search', 'Partners_phone_ic3') | first %}
+        {% if Partner_tracker and Partner_tracker.state != 'unknown' %}
+          ✅ Active (Last update: {{ relative_time(Partner_tracker.last_changed) }})
+        {% else %}
+          ❌ Not responding
+        {% endif %}
+      icon: mdi:apple-icloud
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Mobile App Integrations
+      secondary: >
+        {% set mjk_battery = states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+        {% set Partner_battery = states('sensor.Partners_phone_battery_level') != 'unknown' %}
+        {% if mjk_battery and Partner_battery %}
+          ✅ Both phones connected
+        {% elif mjk_battery or Partner_battery %}
+          ⚠️ One phone offline
+        {% else %}
+          ❌ No phones connected
+        {% endif %}
+      icon: mdi:cellphone-link
+
+# Device Alert & Automation Status
+- type: entities
+  title: Device Monitoring Automations
+  icon: mdi:robot
+  show_header_toggle: false
+  entities:
+    - entity: automation.low_battery_notification
+      name: Low Battery Alerts
+      secondary_info: last-triggered
+    - entity: automation.device_disconnected_alert
+      name: Device Disconnection Alerts
+      secondary_info: last-triggered
+    - entity: automation.family_connectivity_status_update
+      name: Connectivity Status Logging
+      secondary_info: last-triggered
+    - type: divider
+    - type: section
+      label: Recent Activity
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Last Battery Alert
+      secondary: >
+        {% if states.automation.low_battery_notification.attributes.last_triggered %}
+          {{ relative_time(states.automation.low_battery_notification.attributes.last_triggered) }}
+        {% else %}
+          Never triggered
+        {% endif %}
+      icon: mdi:battery-alert
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Last Disconnect Alert
+      secondary: >
+        {% if states.automation.device_disconnected_alert.attributes.last_triggered %}
+          {{ relative_time(states.automation.device_disconnected_alert.attributes.last_triggered) }}
+        {% else %}
+          Never triggered
+        {% endif %}
+      icon: mdi:cellphone-off
+
+# Quick Actions
+- type: entities
+  title: Quick Actions
+  icon: mdi:lightning-bolt
+  show_header_toggle: false
+  entities:
+    - type: button
+      name: Test Low Battery Alert
+      icon: mdi:battery-alert
+      tap_action:
+        action: call-service
+        service: automation.trigger
+        target:
+          entity_id: automation.low_battery_notification
+    - type: button
+      name: Test Device Disconnect Alert
+      icon: mdi:cellphone-off
+      tap_action:
+        action: call-service
+        service: automation.trigger
+        target:
+          entity_id: automation.device_disconnected_alert
+    - type: button
+      name: Update Connectivity Status
+      icon: mdi:refresh
+      tap_action:
+        action: call-service
+        service: homeassistant.update_entity
+        target:
+          entity_id: sensor.family_connectivity_status

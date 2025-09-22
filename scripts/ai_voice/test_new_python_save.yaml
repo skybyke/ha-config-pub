@@ -1,0 +1,27 @@
+# ==============================================================================
+# Test New Python Save Command
+# ==============================================================================
+# Test the new Python-based save command directly
+# ==============================================================================
+
+test_new_python_save:
+  alias: "🐍 Test New Python Save"
+  description: "Test new Python save command with sample data"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🐍 Testing Python Save"
+        message: "Testing new Python save command directly"
+        notification_id: python_save_start
+    
+    # Test the new Python save command with sample data
+    - service: shell_command.save_hume_audio_local
+      data:
+        audio_data: "SUQzBAAAAAAAI1RJVDIAAAAAAwAAAAx0ZXN0"
+        filename: "python_save_test.mp3"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🐍 Save Command Executed"
+        message: "Python save command has been executed. Check tts_cache for python_save_test.mp3"
+        notification_id: python_save_done

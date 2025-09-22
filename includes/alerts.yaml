@@ -1,0 +1,241 @@
+# --- TEST ALERT ---
+
+test_warning:
+  name: "Child's Watch Battery Low"
+  entity_id: input_boolean.test_binary_sensor
+  state: "on" # Alert when the template sensor is 'on'
+  repeat: 60 # Repeat every 60 minutes
+  can_acknowledge: true
+  skip_first: false
+  title: "Test Alert"
+  message: "The test alert has been fired!"
+  notifiers:
+    - mobile_app_mjk_iphone
+  data:
+    severity: 
+      - info
+
+# --- Child's Watch Battery Low Warning ---
+Childs_watch_battery_warning:
+  name: "Child's Watch Battery Low"
+  entity_id: binary_sensor.Child_watch_battery_warning_condition # Watches the template sensor
+  state: "on" # Alert when the template sensor is 'on'
+  repeat: 60 # Repeat every 60 minutes
+  can_acknowledge: true
+  skip_first: false
+  title: "Child's Watch"
+  message: "The watch should be plugged in soon. Battery level is at {{ states('sensor.Childs_watch_ic3_battery') }}%"
+  # Notifiers based on your old 'type: warning' - adjust as needed
+  notifiers:
+    - mobile_app_mjk_iphone
+  data:
+    severity: 
+      - info
+
+# --- Child's Watch Battery Critical Alert ---
+Childs_watch_battery_critical:
+  name: "Child's Watch Battery Critical"
+  entity_id: binary_sensor.Child_watch_battery_critical_condition
+  state: "on"
+  repeat: 30
+  can_acknowledge: true
+  skip_first: false
+  title: "Child's Watch CRITICAL"
+  message: "The watch MUST be plugged in. Battery level is at {{ states('sensor.Childs_watch_ic3_battery') }}%"
+  notifiers: # Example
+    - mobile_app_mjk_iphone
+  # Sound for this will be handled by an automation (see Step 5)
+
+# --- Bird Buddy Battery DEAD Alert ---
+bird_buddy_battery_dead:
+  name: "Bird Buddy Battery DEAD"
+  entity_id: binary_sensor.bird_buddy_battery_dead_condition
+  state: "on"
+  repeat: [30, 60, 120] # Example: 30 min, then 60, then every 120
+  can_acknowledge: true
+  skip_first: false
+  title: "Bird Buddy Battery is DEAD"
+  message: "Bird Buddy battery is DEAD! Level is at {{ states('sensor.bird_buddy_battery') }}%"
+  notifiers:
+    - mobile_app_mjk_iphone # From your send_to_mjk: true
+  # Sound via automation
+
+# --- Bird Buddy Battery Low Warning ---
+bird_buddy_battery_low:
+  name: "Bird Buddy Battery Low"
+  entity_id: binary_sensor.bird_buddy_battery_low_condition
+  state: "on"
+  repeat: 120
+  can_acknowledge: true
+  skip_first: false
+  title: "Bird Buddy Battery Low"
+  message: "Bird Buddy battery is low. Level is at {{ states('sensor.bird_buddy_battery') }}%"
+  notifiers: # Add notifiers if you want them for this warning
+    - mobile_app_mjk_iphone # Example
+  # Sound via automation (if you uncommented soundfile)
+
+# --- Eva Battery Low Warning (Between 20-50%) ---
+eva_battery_low_warning:
+  name: "Eva Battery Low"
+  entity_id: binary_sensor.eva_battery_low_warning_condition # Watching the new template sensor
+  state: "on"
+  repeat: [60, 120] # e.g. 1 hour, then every 2 hours
+  can_acknowledge: true
+  skip_first: false
+  title: "Eva Battery Alert"
+  message: "Eva's battery level is at {{ states('input_text.eva_last_battery') | float(0) }}%"
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Eva Tire Pressure Warning - Front Left ---
+eva_tire_pressure_front_left:
+  name: "Eva Tire Pressure Front Left Low"
+  entity_id: binary_sensor.eva_tire_pressure_warning_front_left # Direct entity
+  state: "on" # Assuming this binary_sensor goes 'on' when there's a warning
+  repeat: 30
+  can_acknowledge: true
+  skip_first: false
+  title: "Tire Pressure Alert (Front Left)"
+  message: "Eva's front left tire pressure is low. Pressure: {{ states('sensor.eva_tire_pressure_front_left') }} PSI" # Using original value_entity
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Eva Tire Pressure Warning - Front Right ---
+eva_tire_pressure_front_right:
+  name: "Eva Tire Pressure Front Right Low"
+  entity_id: binary_sensor.eva_tire_pressure_warning_front_right
+  state: "on"
+  repeat: 30
+  can_acknowledge: true
+  skip_first: false
+  title: "Tire Pressure Alert (Front Right)"
+  message: "Eva's front right tire pressure warning is active. Pressure: {{ states('sensor.eva_tire_pressure_front_right') }} PSI"
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Eva Tire Pressure Warning - Rear Left ---
+eva_tire_pressure_rear_left:
+  name: "Eva Tire Pressure Rear Left Low"
+  entity_id: binary_sensor.eva_tire_pressure_warning_rear_left
+  state: "on"
+  repeat: 30
+  can_acknowledge: true
+  skip_first: false
+  title: "Tire Pressure Alert (Rear Left)"
+  message: "Eva's rear left tire pressure is low. Pressure: {{ states('sensor.eva_tire_pressure_rear_left') }} PSI"
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Eva Tire Pressure Warning - Rear Right ---
+eva_tire_pressure_rear_right:
+  name: "Eva Tire Pressure Rear Right Low"
+  entity_id: binary_sensor.eva_tire_pressure_warning_rear_right
+  state: "on"
+  repeat: 30
+  can_acknowledge: true
+  skip_first: false
+  title: "Tire Pressure Alert (Rear Right)"
+  message: "Eva's rear right tire pressure warning is active. Pressure: {{ states('sensor.eva_tire_pressure_rear_right') }} PSI"
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Child's Bedroom Window Open Alert ---
+Childs_bedroom_window_open:
+  name: "Child's Bedroom Window Open"
+  entity_id: binary_sensor.Child_s_bedroom_windows # Assuming this is 'on' when open
+  state: "on"
+  repeat: [15, 30, 60] # Example repeat schedule
+  can_acknowledge: true
+  skip_first: true # Example: skip first notification
+  title: "Windows Open!"
+  message: "One of Child's bedroom windows is open."
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Downstairs Windows Open Alert ---
+downstairs_windows_open:
+  name: "Downstairs Windows Open"
+  entity_id: binary_sensor.downstairs_windows
+  state: "on"
+  repeat: [15, 30, 60]
+  can_acknowledge: true
+  skip_first: true
+  title: "Windows Open!"
+  message: "One of the Downstairs Windows is open."
+  notifiers:
+    - mobile_app_mjk_iphone
+  # Sound via automation
+
+# --- Multiple Windows Open Alert ---
+multiple_windows_open:
+  name: "Multiple Windows Open"
+  entity_id: binary_sensor.multiple_windows_open_condition # Uses the template sensor
+  state: "on"
+  repeat: 60
+  can_acknowledge: true
+  skip_first: false
+  title: "Open Windows"
+  message: "The following windows are open: {{ states('sensor.open_windows_list_2') }}" # Assuming this sensor provides the list
+  notifiers:
+    - mobile_app_mjk_iphone
+
+# --- Garbage Pickup Reminder (Tomorrow) ---
+garbage_pickup_tomorrow:
+  name: "Garbage Day Tomorrow"
+  entity_id: binary_sensor.garbage_pickup_tomorrow
+  state: "on" # Corrected from "On"
+  repeat: 1440 # Repeat once a day (24 * 60), or choose a time like [120, 240] if it should repeat more often
+  can_acknowledge: true # So it stops bugging you once seen
+  skip_first: false
+  title: "Garbage Day Tomorrow"
+  message: "Reminder: Bring out the trash! Tomorrow is garbage day."
+  notifiers:
+    - mobile_app_mjk_iphone
+
+# --- Garbage Confirmation Required ---
+# DISABLED: Using unified alert system with buttons instead
+# garbage_confirmation_needed:
+#   name: "Garbage Can Confirmation"
+#   entity_id: input_boolean.garbage_confirmation_active
+#   state: "on"
+#   repeat: 15 # Repeat every 15 minutes until confirmed
+#   can_acknowledge: false # Don't allow acknowledgment - requires actual confirmation
+#   skip_first: false
+#   title: "Garbage Can Confirmation"
+#   message: "Can you confirm the garbage can has been taken out?"
+#   notifiers:
+#     - mobile_app_mjk_iphone
+
+
+# --- Recycling Pickup Reminder (Tomorrow) ---
+recycling_pickup_tomorrow:
+  name: "Recycling Day Tomorrow"
+  entity_id: binary_sensor.recycling_pickup_tomorrow
+  state: "on" # Corrected
+  repeat: 1440
+  can_acknowledge: true
+  skip_first: false
+  title: "Recycling Day Tomorrow"
+  message: "Reminder: Bring out the recycling! Tomorrow is recycling pickup day."
+  notifiers:
+    - mobile_app_mjk_iphone
+
+
+# --- Recycling Pickup Reminder (Today) ---
+recycling_pickup_today:
+  name: "Recycling Day Today"
+  entity_id: binary_sensor.recycling_pickup_today
+  state: "on" # Corrected
+  repeat: [15, 30, 60]
+  can_acknowledge: true
+  skip_first: false
+  title: "Recycling Day TODAY!"
+  message: "URGENT: Bring out the recycling! Today is recycling pickup day!"
+  notifiers:
+    - mobile_app_mjk_iphone

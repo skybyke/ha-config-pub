@@ -1,0 +1,420 @@
+# ==============================================================================
+# Home Assistant Configuration (`configuration.yaml`)
+# ==============================================================================
+# Main configuration file for Home Assistant.
+# For syntax details, see: https://www.home-assistant.io/docs/configuration/
+# ==============================================================================
+
+# Loads a default set of commonly used integrations (like automation, cloud, frontend, etc.)
+# It's recommended to keep this unless you want fine-grained control over every core integration.
+default_config:
+
+# ------------------------------------------------------------------------------
+# HTTP Configuration
+# ------------------------------------------------------------------------------
+# Configures the built-in web server.
+http:
+  # --- SSL Configuration (Example - Uncomment and configure if using direct SSL) ---
+  # ssl_certificate: /ssl/fullchain.pem
+  # ssl_key: /ssl/privkey.pem
+
+  # --- Reverse Proxy Configuration (Example - Uncomment and configure if behind a proxy like Nginx) ---
+  # use_x_forwarded_for: true
+  # trusted_proxies:
+  #   - 127.0.0.1  # Add your proxy IP here
+  #   - ::1
+
+  # --- Security Settings (Example - Uncomment to enable) ---
+  # ip_ban_enabled: true
+  # login_attempts_threshold: 5
+
+# ------------------------------------------------------------------------------
+# Timer Helper Configuration (moved to includes/timer_helpers.yaml)
+# ------------------------------------------------------------------------------
+
+# ------------------------------------------------------------------------------
+# Home Assistant Core Settings
+# ------------------------------------------------------------------------------
+homeassistant:
+  # --- URL Configuration (Example - Uncomment and set your actual URLs if needed) ---
+  # external_url: "https://your_domain.duckdns.org" # Your public URL
+  # internal_url: "http://<HA_IP_ADDRESS>:8123"   # Your local URL
+
+  # Directories allowed for access via external URLs (e.g., for serving media or files).
+  # Be cautious about exposing directories.
+  allowlist_external_dirs:
+    - "/config/www" # Standard directory for web-accessible files
+  customize: !include includes/customize.yaml
+  packages: !include_dir_named packages
+
+# ------------------------------------------------------------------------------
+# Frontend Configuration
+# ------------------------------------------------------------------------------
+frontend:
+  # Load custom themes from the 'themes' directory.
+  themes: !include_dir_merge_named themes
+
+# ------------------------------------------------------------------------------
+# Lovelace Configuration
+# ------------------------------------------------------------------------------
+lovelace:
+  mode: storage
+      
+  dashboards:
+
+    modern-minimalist:
+      mode: yaml
+      title: Modern Minimalist Dashboard
+      icon: mdi:view-dashboard-outline
+      show_in_sidebar: true
+      filename: dashboards/modern_minimalist_dashboard.yaml
+
+    experimental-modern:
+      mode: yaml
+      title: Experimental Modern Dashboard
+      icon: mdi:test-tube
+      show_in_sidebar: true
+      filename: dashboards/experimental_modern_dashboard.yaml
+
+    alert-management:
+      mode: yaml
+      title: Alert Management System
+      icon: mdi:alert-circle-outline
+      show_in_sidebar: true
+      filename: dashboards/alert_management_dashboard.yaml
+
+
+
+# ==============================================================================
+# CORE INTEGRATION INCLUDES
+# ==============================================================================
+# Include core configuration files for better organization.
+
+# Modular Automation Structure - All automations loaded from directories
+automation: !include_dir_merge_list automations/
+script: !include_dir_merge_named scripts/  # All scripts organized by category
+scene: !include scenes.yaml           # All scenes
+
+# ==============================================================================
+# HELPER & ENTITY INCLUDES
+# ==============================================================================
+# Include configuration files for various helpers and entity types.
+
+input_text: !include includes/input_texts.yaml
+input_boolean: !include includes/input_booleans.yaml
+input_select: !include includes/input_selects.yaml
+input_number: !include includes/input_numbers.yaml
+light: !include includes/lights.yaml           # Custom light definitions (e.g., groups, templates)
+counter: !include includes/counters.yaml
+input_datetime: !include_dir_merge_named includes/input_datetimes/
+conversation: !include includes/conversation.yaml # Custom conversation sentences
+sensor: !include_dir_merge_list includes/sensors/
+template: !include_dir_merge_list includes/templates/ # Template entities including AI sensors
+intent_script: !include includes/intent_scripts.yaml # Custom voice intents
+timer: !include includes/timer_helpers.yaml
+switch: !include includes/switches.yaml       
+
+# ==============================================================================
+# UNIFIED ALERT SYSTEM
+# ==============================================================================
+# Note: Our unified alert system is script-based and doesn't use the native 
+# Home Assistant alert integration. The alert definitions file is read by
+# our custom alert engine automation, not by the alert platform.    
+# proximity: !include includes/proximity.yaml  # DISABLED: Proximity integration no longer supports YAML configuration
+# Configure proximity sensors through Settings > Devices & Services > Add Integration > Proximity
+
+# ==============================================================================
+# SHELL COMMANDS
+# ==============================================================================
+# Define commands that can be run from Home Assistant (e.g., via scripts/automations).
+# ==============================================================================
+# PROXIMITY SENSORS - DEPRECATED
+# ==============================================================================
+# Proximity integration has been deprecated and moved to the UI
+# Configure proximity sensors through Settings > Devices & Services > Add Integration > Proximity
+
+shell_command:
+  test_ssh_key_access: "ls -la /config/ssh_key* 2>/dev/null || echo 'SSH keys not found in /config/'"
+  # Card Extractor - Extract TailwindCSS template cards from dashboards
+  extract_dashboard_cards: "cd /config && python3 extract_tailwind_cards.py"
+  test_ssh_connection: "ssh -i H:/config/ssh_key -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o BatchMode=yes mjkmjkmjk@192.168.1.XXX 'echo SSH_CONNECTION_TEST_SUCCESSFUL' || echo 'SSH connection failed with exit code $?'"
+  test_simple_command: "echo 'Home Assistant shell command test successful'"
+  nightly_backup: /bin/bash /config/nightly_backup.sh
+  # save_hume_audio: python H:/save_audio.py "{{ audio_data }}" "{{ filename }}"
+  save_hume_audio_v2: AUDIO_DATA="{{ audio_data }}" FILENAME="{{ filename }}" python H:/save_audio.py
+  save_hume_audio_local: "python3 /config/save_hume_audio.py '{{ audio_data }}' '{{ filename }}'"
+  test_python_file_write: "python3 /config/test_file_write.py"
+  # sync_hume_audio: 'powershell -ExecutionPolicy Bypass -File "H:/sync_hume_audio.ps1"'
+  test_llm_script: python /config/test_llm_script.py
+# CLOUD INTEGRATION
+# ==============================================================================
+# Enables Home Assistant Cloud features (Remote UI, Alexa/Google Assistant).
+cloud:
+
+# ==============================================================================
+# LOGGER CONFIGURATION
+# ==============================================================================
+# Controls the logging level for Home Assistant and specific components.
+logger:
+  default: warning # Default level for components not specified below. Options: debug, info, warning, error, critical
+  logs:
+    # Set specific logging levels for noisy or problematic components.
+    homeassistant.components.shell_command: error
+    homeassistant.components.file: error
+    homeassistant.components.command_line: error
+    homeassistant.helpers.template: warning # Show warnings for template issues
+    custom_components.birdbuddy: error     # Example for a custom component
+    homeassistant.components.rest: error
+    homeassistant.components.recorder: warning # Show warnings related to database operations
+    homeassistant.components.sql: warning     # Show warnings for SQL sensors/operations
+    micro_wake_word: ERROR   # only show errors
+    homeassistant.components.esphome.manager: warning
+# ==============================================================================
+# RECORDER CONFIGURATION (Database History)
+# ==============================================================================
+# Controls how historical data is stored in the database.
+recorder:
+  db_url: 'YOUR_SECRET_HERE'
+
+  # Optimized for Proxmox/PostgreSQL environment
+  purge_keep_days: 10        # Further reduced to 10 days for better performance
+  auto_purge: true
+  auto_repack: true          # Enable automatic database maintenance
+  db_max_retries: 5          # Reduced from 10 (PostgreSQL is more reliable than SQLite)
+  commit_interval: 60        # Increased to 60 seconds for fewer writes
+  
+  # PostgreSQL-specific optimizations
+  db_retry_wait: 3           # Wait 3 seconds between retries
+
+  # Record broadly useful domains (not super chatty)
+  include:
+    domains:
+      - light
+      - switch
+      - climate
+      - binary_sensor
+      - person
+      - media_player
+      - counter
+      - input_boolean
+      - input_number
+      - weather
+      - zone
+    # Only the sensors we actually care about for charts/logic
+    entities:
+      # --- Climate & energy ---
+      - sensor.average_living_area_illuminance
+      - sensor.upstairs_temperature
+      - sensor.upstairs_humidity
+
+      # --- Occupancy & motion ---
+      - binary_sensor.sensor_presence_group_entryway
+      - binary_sensor.sensor_presence_group_dining_room
+      - binary_sensor.hallway_presence_2
+
+      # --- Screen time / TV usage ---
+      - sensor.screentime_remaining
+      - sensor.total_actual_screentime
+      - counter.tv_total_minutes
+      - counter.tv_screentime_minutes
+      - sensor.upstairs_tv_outlet_power
+
+      # --- Doors/windows and home status ---
+      - binary_sensor.windows_open
+      - binary_sensor.doors_open
+
+      # --- Pets/family ---
+      - input_datetime.dogs_last_fed
+      - input_datetime.m1_last_pee
+      - input_datetime.m2_last_pee
+      - sensor.eva_status_combined
+      
+      # --- System health & AI relevant ---
+      - sensor.ha_database_size
+      - sensor.processor_use
+      - sensor.memory_use_percent
+
+  exclude:
+    # Do NOT blanket-include all sensors (we’re selective above)
+    domains:
+      - device_tracker
+      - updater
+      - persistent_notification
+      - automation
+      - script
+
+    entity_globs:
+      # Weather detail spam (we keep main weather entity)
+      - sensor.pirateweather_*
+      - sensor.openweathermap_*
+      - sensor.tomorrowio_*
+
+      # Router/network/system noise
+      - sensor.rt_ax86u_*
+      - sensor.network_*
+      - sensor.memory_*
+      - sensor.cpu_*
+
+      # Phone/app minutiae
+      - sensor.*_phone_ic3_*
+      - sensor.*_frontmost_app*
+
+      # Helper churn and temporary entities
+      - sensor.*_previous_*
+      - sensor.*_last_*
+      - sensor.*_battery*
+      - sensor.*_battery_level
+      - sensor.*tv_outlet*
+      
+      # TTS and media cache (changes frequently, low value for history)
+      - sensor.*_tts_*
+      - media_player.*_tts_*
+      - sensor.*_cache_*
+      
+      # Automation and script helpers (state changes are not useful historically)
+      - input_text.*_temp*
+      - input_text.*_previous*
+      - sensor.*_helper*
+      
+      # ESPHome diagnostic sensors (noisy, low historical value)
+      - sensor.*_wifi_signal*
+      - sensor.*_uptime*
+      - sensor.*_heap_*
+      - binary_sensor.*_status*
+      
+      # Integration diagnostics and version sensors
+      - sensor.*_version
+      - sensor.*_update*
+      - sensor.*_available*
+      - sensor.*_latest*
+      
+      # High-frequency sensors with low historical value
+      - sensor.*_timestamp*
+      - sensor.*_state_*
+      - sensor.*_raw
+
+    entities:
+      - sensor.time
+      - sensor.date
+      - sun.sun
+      
+      # Exclude noisy specific entities
+      - sensor.grades_last_updated
+      - sensor.ha_database_size_raw
+      - input_text.forecast_json
+      - input_text.alert_message
+      - input_text.bird_buddy_full_url
+      
+      # Exclude frequently changing automation helpers
+      - input_text.lockdown_screentime_previous
+      - input_text.lockdown_internet_previous
+      - input_text.assignment_note_input
+
+
+# ==============================================================================
+# LOGBOOK CONFIGURATION
+# ==============================================================================
+# Customizations for the Logbook panel (if needed - using defaults here).
+# Filters here only affect the Logbook display, not the recorded data.
+logbook: ~ # Using default settings (will show data based on recorder include/exclude)
+
+# ==============================================================================
+# AMCREST CAMERA INTEGRATION (Example - Uncomment to use)
+# ==============================================================================
+# amcrest:
+#  - host: 192.168.1.XXX # IP address of the camera
+#    username: 'YOUR_SECRET_HERE'
+#    password: 'YOUR_SECRET_HERE'
+#    # Add other options like stream_source, resolution, etc. if needed
+
+# ==============================================================================
+# PYSCRIPT INTEGRATION
+# ==============================================================================
+# Enables running Python scripts within Home Assistant's environment.
+pyscript:
+  allow_all_imports: true # Allow scripts to import any installed Python package
+  # List Python packages required by your pyscripts. These will be installed if missing.
+  requirements:
+    - requests
+    - beautifulsoup4
+    # - selenium        # Example - Uncomment if needed
+    # - webdriver_manager # Example - Uncomment if needed
+
+# ==============================================================================
+# MQTT INTEGRATION (Sensors)
+# ==============================================================================
+# Configure sensors that receive data via MQTT messages.
+# MQTT integration placeholder - no active sensors currently configured
+# mqtt:
+#   sensor:
+# Include AI-Enhanced REST Commands
+rest_command: !include includes/conversation_ai_rest_commands.yaml
+
+# ==============================================================================
+# TEXT-TO-SPEECH CONFIGURATION
+# ==============================================================================
+# Configure TTS for voice pipeline - conditional based on toggle
+tts:
+  - platform: google_translate
+    service_name: google_say  
+    language: 'en'
+
+
+# ==============================================================================
+# VOICE ASSISTANT PIPELINE CONFIGURATION
+# ==============================================================================
+# Configure the voice assistant pipeline with Hume AI empathetic TTS
+assist_pipeline:
+  # Pipeline configuration will be handled via UI
+  # The TTS platform above will be available for selection
+
+#rest:
+#  - resource: http://supervisor/core/api/states/weather.tomorrow_io_home_daily
+#    method: GET
+#    headers:
+#      Authorization: 'YOUR_SECRET_HERE'
+#      Content-Type: application/json
+#    scan_interval: 3600
+#    sensor:
+#      - name: Weather Forecast Data Store
+#        value_template: "{{ value_json.state }}"
+#
+
+# ------------------------------------------------------------------------------
+# Universal Media Player Configuration
+# ------------------------------------------------------------------------------
+media_player:
+  - platform: universal
+    name: "TV Upstairs"
+    unique_id: tv_upstairs
+    children:
+      - media_player.tv_upstairs_sts
+    state_template: >
+      {% if is_state('media_player.tv_upstairs_sts', 'on') %}
+        {% if state_attr('media_player.tv_upstairs_sts', 'art_mode_status') == 'on' %}
+          Art_Mode
+        {% else %}
+          Active
+        {% endif %}
+      {% elif is_state('media_player.tv_upstairs_sts', 'off') %}
+        Off
+      {% else %}
+        Off
+      {% endif %}
+    attributes:
+      screentime_remaining: "{{ states('sensor.screentime_remaining_today') if states('sensor.screentime_remaining_today') not in ['unknown', 'unavailable'] else '999' }}"
+      screentime_status: "{{ 'Available' if is_state('binary_sensor.screentime_available', 'on') else 'Exhausted' if states('binary_sensor.screentime_available') not in ['unknown', 'unavailable'] else 'Unknown' }}"
+      screentime_enforcement_active: "{{ is_state('input_boolean.screentime_enforcement_enabled', 'on') }}"
+      screentime_override_active: "{{ is_state('input_boolean.screentime_enforcement_override', 'on') }}"
+
+  - platform: universal
+    name: "TV Downstairs Enhanced"
+    unique_id: tv_downstairs_enhanced
+    children:
+      - media_player.tv_downstairs
+    turn_on:
+      service: wake_on_lan.send_magic_packet
+      data:
+        mac: a8:23:fe:fa:5f:6e
+        broadcast_address: 192.168.1.XXX
+

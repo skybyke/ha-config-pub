@@ -1,0 +1,293 @@
+# Modern Screentime Counters Card - Minimalist Design
+- type: custom:tailwindcss-template-card
+  content: >
+    <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+      <!-- Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6 relative z-10">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+            <ha-icon icon="mdi:timer" class="text-white text-xl"></ha-icon>
+          </div>
+          <div>
+            <h2 class="text-2xl font-bold text-white">Screentime Management</h2>
+            <p class="text-gray-400 text-base">Control and monitor screen usage</p>
+          </div>
+        </div>
+        
+        <button
+          class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-all duration-300 flex items-center space-x-2 text-white font-medium"
+          onclick="
+            const entities = [
+              'counter.tv_total_minutes',
+              'counter.tv_screentime_minutes', 
+              'counter.tv_nonscreentime_minutes',
+              'counter.tv_granted_minutes',
+              'counter.iphone_minutes'
+            ];
+            entities.forEach(entity => {
+              hass.callService('counter', 'reset', { entity_id: entity });
+            });
+            hass.callService('number', 'set_value', {
+              entity_id: 'number.nintendo_switch_play_time_limit',
+              value: 0
+            });
+          "
+        >
+          <ha-icon icon="mdi:refresh" class="text-sm"></ha-icon>
+          <span>Reset All</span>
+        </button>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="grid gap-4 relative z-10">
+        
+        <!-- Screentime Mode Control -->
+        <div class="p-4 rounded-xl bg-gray-700/30 border border-gray-600/30">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="mdi:cog" class="text-teal-400 text-lg"></ha-icon>
+              <span class="text-white font-medium text-lg">Screentime Mode</span>
+            </div>
+            <div class="text-sm px-2 py-1 bg-gray-700 text-gray-300 rounded">
+              {{ states('input_select.screentime_mode') }}
+            </div>
+          </div>
+          <select
+            class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white text-base focus:border-teal-500 focus:outline-none transition-colors"
+            onchange="
+              hass.callService('input_select', 'select_option', {
+                entity_id: 'input_select.screentime_mode',
+                option: this.value
+              });
+            "
+          >
+            <option value="Default" {% if states('input_select.screentime_mode') == 'Default' %}selected{% endif %}>Default</option>
+            <option value="Blocked" {% if states('input_select.screentime_mode') == 'Blocked' %}selected{% endif %}>Blocked</option>
+            <option value="Granted" {% if states('input_select.screentime_mode') == 'Granted' %}selected{% endif %}>Granted</option>
+          </select>
+        </div>
+
+        <!-- Starting Minutes Control -->
+        <div class="p-4 rounded-xl bg-gray-700/30 border border-gray-600/30">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="mdi:clock-start" class="text-violet-400 text-lg"></ha-icon>
+              <span class="text-white font-medium text-lg">Starting Minutes</span>
+            </div>
+            <div class="text-3xl font-bold text-white">
+              {{ states('input_number.screentime_starting_minutes') | int(0) }}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <input
+              type="number"
+              min="0"
+              max="240"
+              class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white text-lg focus:border-violet-500 focus:outline-none"
+              value="{{ states('input_number.screentime_starting_minutes') | int(0) }}"
+              onchange="
+                hass.callService('input_number', 'set_value', {
+                  entity_id: 'input_number.screentime_starting_minutes',
+                  value: parseInt(this.value) || 0
+                });
+              "
+            >
+            <div class="flex justify-center space-x-2">
+              <button
+                class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white text-base transition-colors min-w-[50px]"
+                onclick="
+                  const current = parseInt('{{ states('input_number.screentime_starting_minutes') }}') || 0;
+                  hass.callService('input_number', 'set_value', {
+                    entity_id: 'input_number.screentime_starting_minutes',
+                    value: Math.max(0, current - 15)
+                  });
+                "
+              >-15</button>
+              <button
+                class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white text-base transition-colors min-w-[50px]"
+                onclick="
+                  const current = parseInt('{{ states('input_number.screentime_starting_minutes') }}') || 0;
+                  hass.callService('input_number', 'set_value', {
+                    entity_id: 'input_number.screentime_starting_minutes',
+                    value: current + 15
+                  });
+                "
+              >+15</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remaining Minutes Display -->
+        <div class="p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 text-center">
+          <div class="flex items-center justify-center space-x-2 mb-2">
+            <ha-icon icon="mdi:clock-end" class="text-indigo-400 text-lg"></ha-icon>
+            <span class="text-white font-medium text-lg">Remaining Minutes</span>
+          </div>
+          <div class="text-5xl font-bold text-white">
+            {{ states('sensor.screentime_remaining') | int(0) }}
+          </div>
+        </div>
+
+        <!-- Counters Grid -->
+        {% set counters = [
+          {
+            'entity': 'counter.tv_total_minutes',
+            'name': 'TV Total',
+            'icon': 'mdi:television',
+            'color': 'blue-400'
+          },
+          {
+            'entity': 'number.nintendo_switch_play_time_limit',
+            'name': 'Switch',
+            'icon': 'mdi:nintendo-switch',
+            'color': 'amber-400',
+            'type': 'number'
+          },
+          {
+            'entity': 'counter.iphone_minutes',
+            'name': 'iPhone',
+            'icon': 'mdi:cellphone',
+            'color': 'pink-400'
+          }
+        ] %}
+
+        {% for counter in counters %}
+        <div class="p-4 rounded-xl bg-gray-700/30 border border-gray-600/30">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="{{ counter.icon }}" class="text-{{ counter.color }} text-lg"></ha-icon>
+              <span class="text-white font-medium text-lg">{{ counter.name }}</span>
+            </div>
+            <div class="text-3xl font-bold text-white">
+              {{ states(counter.entity) | int(0) }}
+            </div>
+          </div>
+          
+          <div class="space-y-2 mb-3">
+            <input
+              type="number"
+              min="0"
+              class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white text-lg focus:border-{{ counter.color.split('-')[0] }}-500 focus:outline-none"
+              value="{{ states(counter.entity) | int(0) }}"
+              onchange="
+                {% if counter.type == 'number' %}
+                  hass.callService('number', 'set_value', {
+                    entity_id: '{{ counter.entity }}',
+                    value: parseInt(this.value) || 0
+                  });
+                {% else %}
+                  hass.callService('counter', 'reset', {
+                    entity_id: '{{ counter.entity }}'
+                  });
+                  const value = parseInt(this.value) || 0;
+                  if (value > 0) {
+                    setTimeout(() => {
+                      for (let i = 0; i < value; i++) {
+                        setTimeout(() => {
+                          hass.callService('counter', 'increment', {
+                            entity_id: '{{ counter.entity }}'
+                          });
+                        }, i * 10);
+                      }
+                    }, 100);
+                  }
+                {% endif %}
+              "
+            >
+            
+            <!-- Quick Action Buttons -->
+            <div class="flex justify-center space-x-2">
+              <button
+                class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-white text-base transition-colors min-w-[45px]"
+                onclick="
+                  {% if counter.type == 'number' %}
+                    const current = parseInt('{{ states(counter.entity) }}') || 0;
+                    hass.callService('number', 'set_value', {
+                      entity_id: '{{ counter.entity }}',
+                      value: Math.max(0, current - 5)
+                    });
+                  {% else %}
+                    for (let i = 0; i < 5; i++) {
+                      hass.callService('counter', 'decrement', {
+                        entity_id: '{{ counter.entity }}'
+                      });
+                    }
+                  {% endif %}
+                "
+              >-5</button>
+              
+              <button
+                class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-white text-base transition-colors min-w-[45px]"
+                onclick="
+                  {% if counter.type == 'number' %}
+                    const current = parseInt('{{ states(counter.entity) }}') || 0;
+                    hass.callService('number', 'set_value', {
+                      entity_id: '{{ counter.entity }}',
+                      value: current + 5
+                    });
+                  {% else %}
+                    for (let i = 0; i < 5; i++) {
+                      hass.callService('counter', 'increment', {
+                        entity_id: '{{ counter.entity }}'
+                      });
+                    }
+                  {% endif %}
+                "
+              >+5</button>
+              
+              <button
+                class="px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-white text-base transition-colors min-w-[50px]"
+                onclick="
+                  {% if counter.type == 'number' %}
+                    const current = parseInt('{{ states(counter.entity) }}') || 0;
+                    hass.callService('number', 'set_value', {
+                      entity_id: '{{ counter.entity }}',
+                      value: current + 15
+                    });
+                  {% else %}
+                    for (let i = 0; i < 15; i++) {
+                      hass.callService('counter', 'increment', {
+                        entity_id: '{{ counter.entity }}'
+                      });
+                    }
+                  {% endif %}
+                "
+              >+15</button>
+            </div>
+          </div>
+          
+          <!-- Reset Button -->
+          <button
+            class="w-full py-3 bg-red-600/20 hover:bg-red-600/40 border border-red-500/30 rounded-lg text-red-300 text-base transition-all duration-300 flex items-center justify-center space-x-2"
+            onclick="
+              {% if counter.type == 'number' %}
+                hass.callService('number', 'set_value', {
+                  entity_id: '{{ counter.entity }}',
+                  value: 0
+                });
+              {% else %}
+                hass.callService('counter', 'reset', {
+                  entity_id: '{{ counter.entity }}'
+                });
+              {% endif %}
+            "
+          >
+            <ha-icon icon="mdi:refresh" class="text-xs"></ha-icon>
+            <span>Reset</span>
+          </button>
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+  entities:
+    - input_select.screentime_mode
+    - input_number.screentime_starting_minutes
+    - sensor.screentime_remaining
+    - counter.tv_total_minutes
+    - number.nintendo_switch_play_time_limit
+    - counter.iphone_minutes
+  ignore_line_breaks: true

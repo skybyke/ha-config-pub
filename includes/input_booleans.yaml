@@ -1,0 +1,431 @@
+# ==============================================================================
+# HUME AI VOICE CONTROL
+# ==============================================================================
+# Toggle to enable/disable Hume AI voice interception for all TTS
+
+hume_voice_intercept:
+  name: "Use Hume AI Voice for All Responses"
+  icon: mdi:account-voice
+  initial: false
+
+# ==============================================================================
+# DOGGY DAYCARE TRACKING
+# ==============================================================================
+
+dogs_at_daycare:
+  name: "Dogs at Daycare Today"
+  icon: mdi:dog
+  initial: false
+
+daycare_pickup_reminder_active:
+  name: "Daycare Pickup Reminder Active"
+  icon: mdi:alarm
+  initial: false
+
+# ==============================================================================
+# WATCH BATTERY TRACKING
+# ==============================================================================
+
+watch_10_percent_triggered:
+  name: "Watch 10% Alert Triggered"
+  icon: mdi:battery-alert
+  initial: false
+
+watch_5_percent_triggered:
+  name: "Watch 5% Alert Triggered"
+  icon: mdi:battery-alert-variant
+  initial: false
+
+watch_2_percent_triggered:
+  name: "Watch 2% Alert Triggered"
+  icon: mdi:battery-alert-variant-outline
+  initial: false
+
+# ==============================================================================
+# MEDICINE TRACKING
+# ==============================================================================
+
+# Medicine Tracking - Morning (moved to packages/morning_medicine.yaml)
+# Child_medicine_morning_taken: (now in package)
+
+Child_medicine_morning_reminder_active:
+  name: "Morning Medicine Reminder Active"
+  icon: mdi:bell-ring
+
+# Medicine Tracking - Evening (moved to packages/evening_medicine.yaml)
+# Child_medicine_evening_taken: (now in package)
+
+Child_medicine_evening_reminder_active:
+  name: "Evening Medicine Reminder Active"
+  icon: mdi:bell-ring
+
+# Dog Feeding Tracking
+dogs_morning_fed:
+  name: "Dogs Morning Fed"
+  icon: mdi:dog
+
+dogs_morning_reminder_active:
+  name: "Morning Dog Feeding Reminder Active"
+  icon: mdi:bell-ring
+
+dogs_evening_fed:
+  name: "Dogs Evening Fed"
+  icon: mdi:dog
+
+dogs_evening_reminder_active:
+  name: "Evening Dog Feeding Reminder Active"
+  icon: mdi:bell-ring
+
+# Hume.ai Voice Assistant
+hume_voice_enabled:
+  name: "Hume Voice Assistant Enabled"
+  icon: mdi:microphone
+
+lockdown:
+  name: "Lockdown"
+  icon: mdi:lock-plus
+
+daily_chore_approved: 
+  name: "Daily Chore Approved"
+  icon: mdi:check
+
+internet_Childs_iphone:  # MAC address with colons removed
+  name: "Childs iPhone"
+  icon: mdi:web
+
+internet_Childs_chromebook:  # MAC address with colons removed
+  name: "Childs Chromebook Internet"
+  icon: mdi:web
+
+internet_nintendo_switch:  # MAC address with colons removed
+  name: "Nintendo Switch Internet"
+  icon: mdi:web
+
+internet_family_ipad:  # MAC address with colons removed
+  name: "Family iPad Internet"
+  icon: mdi:web
+
+internet_kitchen_hub:  # MAC address with colons removed
+  name: "Kitchen Hub Internet"
+  icon: mdi:web
+
+internet_jarvis_kitchen:  # MAC address with colons removed
+  name: "User's Jarvis Internet"
+  icon: mdi:web
+
+internet_jarvis_Users_office:  # MAC address with colons removed
+  name: "Kitchen Jarvis Internet"
+  icon: mdi:web  
+
+internet_peloton:  # MAC address with colons removed
+  name: "Peloton"
+  icon: mdi:bicycle-electric  
+
+tv_changed_from_art_mode:
+  name: "TV Changed From Art Mode"
+  icon: mdi:television
+
+# In input_booleans.yaml
+tv_power_jump_detected:
+  name: "TV Power Jump Detected"
+  icon: mdi:lightning-bolt
+
+show_daily_forecast:
+  name: Show Daily Forecast
+  initial: true
+  
+bird_tracking_enabled:
+  name: Bird Tracking
+  icon: mdi:bird
+
+tv_upstairs_art_mode:
+  name: TV Upstairs Art Mode
+  icon: mdi:palette
+
+tv_art_mode_switch:
+  name: "TV Art Mode Switch"
+  icon: mdi:palette  
+
+block_screentime_for_homework:
+  name: "Block screens for Homework"
+  icon: mdi:school  
+
+
+  
+weather_update_trigger:
+  name: Weather Update Trigger
+  icon: mdi:refresh
+
+
+# Track alert states to prevent duplicate notifications
+fridge_warning_active:
+  name: "Fridge Warning Active"
+  icon: mdi:fridge-alert-outline
+
+fridge_critical_active:
+  name: "Fridge Critical Alert Active"  
+  icon: mdi:fridge-alert
+
+freezer_warning_active:
+  name: "Freezer Warning Active"
+  icon: mdi:snowflake-alert
+
+freezer_critical_active:
+  name: "Freezer Critical Alert Active"
+  icon: mdi:snowflake-off
+
+# Track when we've sent recovery alerts
+temp_alerts_recovery_sent:
+  name: "Temperature Recovery Alert Sent"
+  icon: mdi:check-circle  
+
+test_alert_boolean: 
+  name: "Test alert boolean" 
+  icon: mdi:check-circle
+
+# Garbage Day Tracking
+garbage_confirmation_active:
+  name: "Garbage Confirmation Active"
+  icon: mdi:delete
+  
+garbage_confirmed:
+  name: "Garbage Can Taken Out"
+  icon: mdi:delete-sweep  
+
+
+# ==============================================================================
+# TV CONTENT MONITORING
+# ==============================================================================
+
+tv_content_alert_active:
+  name: "TV Content Alert Active"
+  icon: mdi:alert-circle
+  initial: false
+
+tv_content_monitoring_enabled:
+  name: "TV Content Monitoring Enabled"
+  icon: mdi:shield-check
+  initial: true
+
+use_remote_ocr:
+  name: "Use Remote OCR (VM with Tesseract)"
+  icon: mdi:server
+  initial: false
+
+# ==============================================================================
+# UNIFIED ALERT SYSTEM
+# ==============================================================================
+
+# Global alert system control
+alert_system_master_enabled:
+  name: "Alert System Master Enabled"
+  icon: mdi:alert-decagram
+  initial: true
+
+alert_system_quiet_hours_enabled:
+  name: "Quiet Hours Mode"
+  icon: mdi:sleep
+  initial: true
+
+alert_system_test_mode:
+  name: "Alert Test Mode"
+  icon: mdi:test-tube
+  initial: false
+
+# Recipient controls
+alert_recipient_mjk_primary_enabled:
+  name: "Alert Recipient - User Enabled"
+  icon: mdi:account-check
+  initial: true
+
+alert_recipient_Partner_primary_enabled:
+  name: "Alert Recipient - Partner Enabled"
+  icon: mdi:account-check
+  initial: true
+
+alert_recipient_Child_primary_enabled:
+  name: "Alert Recipient - Child Enabled"
+  icon: mdi:account-check
+  initial: true
+
+# Category controls
+alert_category_battery_enabled:
+  name: "Battery Alerts Enabled"
+  icon: mdi:battery-alert
+  initial: false
+
+alert_category_family_enabled:
+  name: "Family Care Alerts Enabled"
+  icon: mdi:home-heart
+  initial: true
+
+alert_category_security_enabled:
+  name: "Security Alerts Enabled"
+  icon: mdi:shield-alert
+  initial: false
+
+alert_category_system_enabled:
+  name: "System Alerts Enabled"
+  icon: mdi:cog-outline
+  initial: false
+
+alert_category_maintenance_enabled:
+  name: "Maintenance Alerts Enabled"
+  icon: mdi:wrench
+  initial: false
+
+alert_category_temperature_enabled:
+  name: "Temperature Alerts Enabled"
+  icon: mdi:thermometer-alert
+  initial: false
+
+alert_category_todo_enabled:
+  name: "Todo & Task Alerts Enabled"
+  icon: mdi:clipboard-check
+  initial: false
+
+# Individual alert acknowledgment flags
+alert_garbage_tomorrow_acknowledged:
+  name: "Garbage Tomorrow Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_garbage_today_acknowledged:
+  name: "Garbage Today Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_recycling_tomorrow_acknowledged:
+  name: "Recycling Tomorrow Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_Child_watch_critical_acknowledged:
+  name: "Child Watch Critical Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_Child_watch_warning_acknowledged:
+  name: "Child Watch Warning Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_bird_buddy_dead_acknowledged:
+  name: "Bird Buddy Dead Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_eva_battery_low_acknowledged:
+  name: "Eva Battery Low Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_morning_medicine_acknowledged:
+  name: "Morning Medicine Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_evening_medicine_acknowledged:
+  name: "Evening Medicine Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_dog_feeding_morning_acknowledged:
+  name: "Morning Dog Feeding Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_dog_feeding_evening_acknowledged:
+  name: "Evening Dog Feeding Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_fridge_temperature_warning_acknowledged:
+  name: "Fridge Temperature Warning Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_freezer_temperature_critical_acknowledged:
+  name: "Freezer Temperature Critical Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_windows_open_bedtime_acknowledged:
+  name: "Windows Open Bedtime Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_alert_system_test_acknowledged:
+  name: "Alert System Test Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_todo_ready_for_review_acknowledged:
+  name: "Todo Ready for Review Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_all_todos_complete_acknowledged:
+  name: "All Todos Complete Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_todo_approved_acknowledged:
+  name: "Todo Approved Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_todo_needs_work_acknowledged:
+  name: "Todo Needs Work Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_homework_ready_for_review_acknowledged:
+  name: "Homework Ready for Review Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_bedtime_charging_acknowledged:
+  name: "Bedtime Charging Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+alert_screentime_15min_warning_acknowledged:
+  name: "Screentime 15 Minute Warning Alert Acknowledged"
+  icon: mdi:check-circle
+  initial: false
+
+# Response-specific flags (moved to packages)
+# garbage_rolled_out: (now in packages/garbage_reminders.yaml)
+
+recycling_rolled_out:
+  name: "Recycling Bin Rolled Out"
+  icon: mdi:recycle
+  initial: false
+
+# Child_watch_charging: (now in packages/watch_battery_critical.yaml)
+
+# Child_devices_bedtime_charging: (moved to packages/notifications/family_care/notification_bedtime_charging.yaml)
+
+# Child_medicine_morning_skipped: (moved to packages/notifications/family_care/notification_medicine_morning.yaml)
+
+fridge_temp_being_checked:
+  name: "Fridge Temperature Being Checked"
+  icon: mdi:thermometer
+  initial: false
+
+freezer_temp_being_checked:
+  name: "Freezer Temperature Being Checked"
+  icon: mdi:thermometer
+  initial: false
+
+power_outage_confirmed:
+  name: "Power Outage Confirmed"
+  icon: mdi:power-plug-off
+  initial: false
+
+# TV Power Monitoring
+tv_power_active:
+  name: "TV Power Active"
+  icon: mdi:television
+  initial: false

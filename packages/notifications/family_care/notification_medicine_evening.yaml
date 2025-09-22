@@ -1,0 +1,125 @@
+# =============================================================================
+# EVENING MEDICINE PACKAGE
+# =============================================================================
+# Complete evening medicine reminder system with notifications and tracking
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  Child_medicine_evening_taken:
+    name: "Child Medicine Evening Taken"
+    icon: mdi:pill
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  evening_medicine_reminder:
+    alias: "Evening Medicine Reminder"
+    description: "Send evening medicine notification"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "💊 Evening Medicine"
+          message: "Has Child taken his evening medicine?"
+          data:
+            tag: "evening_medicine"
+            priority: "high"
+            actions:
+              - action: "EVENING_MEDICINE_TAKEN"
+                title: "✅ Yes, taken"
+              - action: "EVENING_MEDICINE_SNOOZE_10M"
+                title: "⏰ Ask in 10 min"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "💊 Evening Medicine"
+          message: "Has Child taken his evening medicine?"
+          data:
+            tag: "evening_medicine"
+            priority: "high"
+            actions:
+              - action: "EVENING_MEDICINE_TAKEN"
+                title: "✅ Yes, taken"
+              - action: "EVENING_MEDICINE_SNOOZE_10M"
+                title: "⏰ Ask in 10 min"
+
+      - service: logbook.log
+        data:
+          name: "Evening Medicine"
+          message: "Evening medicine reminder sent"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Daily evening medicine reminder at 8:00 PM
+  - id: evening_medicine_daily
+    alias: "Evening Medicine - Daily Reminder"
+    description: "Send evening medicine reminder at 8:00 PM if not taken"
+    trigger:
+      - platform: time
+        at: "20:00:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.Child_medicine_evening_taken
+        state: 'off'
+    action:
+      - service: script.evening_medicine_reminder
+
+  # Handle notification responses
+  - id: evening_medicine_responses
+    alias: "Evening Medicine - Handle Responses"
+    description: "Process responses from evening medicine notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "EVENING_MEDICINE_TAKEN"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "EVENING_MEDICINE_SNOOZE_10M"
+    action:
+      - choose:
+          # Medicine taken
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'EVENING_MEDICINE_TAKEN' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.Child_medicine_evening_taken
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Evening medicine marked as taken"
+                  data:
+                    tag: "medicine_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Evening medicine marked as taken"
+                  data:
+                    tag: "medicine_confirmation"
+
+          # Snooze 10 minutes
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'EVENING_MEDICINE_SNOOZE_10M' }}"
+            sequence:
+              - delay:
+                  minutes: 10
+              - condition: state
+                entity_id: input_boolean.Child_medicine_evening_taken
+                state: 'off'
+              - service: script.evening_medicine_reminder
+
+  # Reset at midnight
+  - id: evening_medicine_reset
+    alias: "Evening Medicine - Reset Daily"
+    description: "Reset evening medicine status at midnight"
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_medicine_evening_taken

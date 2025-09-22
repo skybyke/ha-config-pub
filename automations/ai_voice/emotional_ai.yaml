@@ -1,0 +1,85 @@
+- actions:
+  - action: input_text.set_value
+    data:
+      value: '{{ trigger.to_state.state }}'
+    target:
+      entity_id: input_text.eva_last_charging
+  alias: Update Eva Last Charging State
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.to_state.state not in [''unknown'', ''unavailable'',
+      ''''] }}'
+  description: Stores the last known charging state when available
+  id: '1741582992675'
+  triggers:
+  - entity_id: sensor.eva_charging
+    trigger: state
+- actions:
+  - action: remote.send_command
+    data:
+      command: power
+      delay_secs: 0.4
+      device: aircon
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Aircon Power'
+  conditions: []
+  description: ''
+  id: '1754950080212'
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: aircon-power-oznTpKyRkPXp3R1qn6CDKx91
+- actions:
+  - action: remote.send_command
+    data:
+      command: speed
+      delay_secs: 0.4
+      device: aircon
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Aircon Speed'
+  conditions: []
+  description: ''
+  id: aircon-speed
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: aircon-speed-oznTpKyRkPXp3R1qn6CDKx91
+- actions:
+  - action: remote.send_command
+    data:
+      command: mode
+      delay_secs: 0.4
+      device: aircon
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Aircon Mode'
+  conditions: []
+  description: ''
+  id: aircon-mode
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: aircon-mode-oznTpKyRkPXp3R1qn6CDKx91

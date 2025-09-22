@@ -1,0 +1,207 @@
+# ==============================================================================
+# Enhanced AI Intent Scripts with OpenAI Integration
+# ==============================================================================
+# Advanced intent responses using AI-powered natural language generation
+# Integrates with home context and historical data for intelligent responses
+# ==============================================================================
+
+# ----------------------------------------------------------------------------
+# AI-Powered Smart Home Control
+# ----------------------------------------------------------------------------
+
+SmartLightControl:
+  speech:
+    text: >-
+      {% set context = {
+        'current_lights': states.light | selectattr('state', 'eq', 'on') | list | length,
+        'time_of_day': now().hour,
+        'room_mentioned': trigger.slots.area.value if trigger.slots.area else 'unspecified',
+        'activity_context': states('input_select.current_home_mode') if states('input_select.current_home_mode') != 'unavailable' else 'normal'
+      } %}
+      
+      I'll adjust the lighting for you. 
+      {% if context.room_mentioned != 'unspecified' %}
+        Optimizing lights in {{ context.room_mentioned }} 
+      {% else %}
+        Adjusting lighting throughout the home 
+      {% endif %}
+      based on current conditions.
+  action:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ 'turn off' in trigger.sentence.lower() or 'all off' in trigger.sentence.lower() }}"
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: all
+        - conditions:
+            - condition: template
+              value_template: "{{ 'movie' in trigger.sentence.lower() or 'watching' in trigger.sentence.lower() }}"
+          sequence:
+            - service: scene.turn_on
+              target:
+                entity_id: scene.movie_mode
+        - conditions:
+            - condition: template
+              value_template: "{{ 'reading' in trigger.sentence.lower() }}"
+          sequence:
+            - service: scene.turn_on
+              target:
+                entity_id: scene.reading_mode
+      default:
+        - service: light.turn_on
+          target:
+            area_id: "{{ trigger.slots.area.value if trigger.slots.area else 'living_room' }}"
+
+IntelligentWeatherQuery:
+  speech:
+    text: >-
+      {% set weather_data = {
+        'temperature': states('sensor.forecast_day_1.temperature') | float(0),
+        'condition': states('sensor.forecast_day_1'),
+        'humidity': state_attr('sensor.forecast_day_1', 'humidity') | float(0),
+        'precipitation': state_attr('sensor.forecast_day_1', 'precipitation_probability') | float(0),
+        'wind_speed': state_attr('sensor.forecast_day_1', 'wind_speed') | float(0)
+      } %}
+      
+      {% if 'umbrella' in trigger.sentence.lower() %}
+        {% if weather_data.precipitation > 50 %}
+          Yes, definitely bring an umbrella! There's a {{ weather_data.precipitation }}% chance of rain today.
+        {% else %}
+          You should be fine without an umbrella. Only a {{ weather_data.precipitation }}% chance of precipitation.
+        {% endif %}
+      {% elif 'wear' in trigger.sentence.lower() %}
+        {% if weather_data.temperature > 75 %}
+          It's going to be warm at {{ weather_data.temperature }}°F. Light, breathable clothing would be comfortable.
+        {% elif weather_data.temperature < 50 %}
+          Bundle up! It's only {{ weather_data.temperature }}°F outside. You'll want layers and possibly a jacket.
+        {% else %}
+          Perfect weather at {{ weather_data.temperature }}°F! Regular clothing should be just right.
+        {% endif %}
+      {% else %}
+        Currently {{ weather_data.temperature }}°F and {{ weather_data.condition }}. 
+        {% if weather_data.precipitation > 30 %}
+          There's a {{ weather_data.precipitation }}% chance of rain, 
+        {% endif %}
+        with {{ weather_data.humidity }}% humidity.
+      {% endif %}
+
+ContextualHomeStatus:
+  speech:
+    text: >-
+      {% set home_status = {
+        'lights_on': states.light | selectattr('state', 'eq', 'on') | list | length,
+        'doors_open': states.binary_sensor | selectattr('entity_id', 'search', 'door') | selectattr('state', 'eq', 'on') | list | length,
+        'windows_open': states.binary_sensor | selectattr('entity_id', 'search', 'window') | selectattr('state', 'eq', 'on') | list | length,
+        'unavailable_entities': states.sensor.unavailable_entities_count.state | int(0),
+        'system_load': states('sensor.processor_use') | float(0),
+        'memory_usage': states('sensor.memory_use_percent') | float(0)
+      } %}
+      
+      Here's your home status: 
+      {% if home_status.lights_on > 0 %}{{ home_status.lights_on }} lights are currently on. {% endif %}
+      {% if home_status.doors_open > 0 %}{{ home_status.doors_open }} doors are open. {% endif %}
+      {% if home_status.windows_open > 0 %}{{ home_status.windows_open }} windows are open. {% endif %}
+      
+      {% if home_status.unavailable_entities > 5 %}
+        Note: {{ home_status.unavailable_entities }} devices are currently unavailable and may need attention.
+      {% elif home_status.unavailable_entities > 0 %}
+        {{ home_status.unavailable_entities }} devices are temporarily unavailable.
+      {% else %}
+        All systems are running normally.
+      {% endif %}
+      
+      {% if home_status.system_load > 80 %}
+        System load is high at {{ home_status.system_load }}%.
+      {% endif %}
+
+
+# ----------------------------------------------------------------------------
+# AI-Enhanced Context Awareness
+# ----------------------------------------------------------------------------
+
+PersonalizedRecommendations:
+  speech:
+    text: >-
+      {% set context = {
+        'time_of_day': now().hour,
+        'day_of_week': now().weekday(),
+        'weather': states('sensor.forecast_day_1'),
+        'home_mode': states('input_select.current_home_mode') if states('input_select.current_home_mode') != 'unavailable' else 'normal',
+        'tasks_remaining': 0
+      } %}
+      
+      {% if context.time_of_day < 10 %}
+        {% if context.tasks_remaining > 0 %}
+          Good morning! You have {{ context.tasks_remaining }} tasks to complete. I'd suggest starting with those to free up your day.
+        {% else %}
+          Good morning! Your tasks are complete. How about checking the weather and planning something fun?
+        {% endif %}
+      {% elif context.time_of_day < 17 %}
+        {% if context.weather in ['sunny', 'clear'] %}
+          It's a beautiful {{ context.weather }} afternoon! Perfect weather for outdoor activities.
+        {% else %}
+          It's {{ context.weather }} outside. Maybe a good time for indoor projects or relaxation.
+        {% endif %}
+      {% else %}
+        {% if context.day_of_week < 5 %}
+          Evening on a weekday - how about some family time or preparing for tomorrow?
+        {% else %}
+          Weekend evening! Time to unwind and enjoy some leisure activities.
+        {% endif %}
+      {% endif %}
+
+PredictiveInsights:
+  speech:
+    text: >-
+      {% set patterns = {
+        'avg_screentime': states('sensor.average_daily_screentime') | float(0) if states('sensor.average_daily_screentime') != 'unavailable' else 0,
+        'energy_trend': states('sensor.energy_usage_trend') if states('sensor.energy_usage_trend') != 'unavailable' else 'stable',
+        'most_active_time': states('sensor.most_active_home_period') if states('sensor.most_active_home_period') != 'unavailable' else 'evening'
+      } %}
+      
+      Based on your patterns: 
+      {% if patterns.avg_screentime > 0 %}
+        Your average screen time is {{ patterns.avg_screentime | round }} minutes per day. 
+      {% endif %}
+      
+      {% if patterns.energy_trend == 'increasing' %}
+        Energy usage has been trending upward lately. Consider adjusting thermostat settings or checking for devices left on.
+      {% elif patterns.energy_trend == 'decreasing' %}
+        Great job! Your energy usage is trending downward.
+      {% endif %}
+      
+      Your home is typically most active during {{ patterns.most_active_time }} hours.
+
+# ----------------------------------------------------------------------------
+# AI System Integration
+# ----------------------------------------------------------------------------
+
+AISystemQuery:
+  speech:
+    text: >-
+      {% set system_health = {
+        'db_size': states('sensor.ha_database_size') | float(0),
+        'uptime': state_attr('sensor.uptime', 'friendly_name'),
+        'cpu_usage': states('sensor.processor_use') | float(0),
+        'memory': states('sensor.memory_use_percent') | float(0),
+        'entities': states | length,
+        'automations': states.automation | length
+      } %}
+      
+      System diagnostics: 
+      Database size is {{ system_health.db_size | round(1) }} GB. 
+      CPU usage at {{ system_health.cpu_usage }}%, 
+      memory at {{ system_health.memory }}%. 
+      
+      Managing {{ system_health.entities }} entities 
+      with {{ system_health.automations }} automations running.
+      
+      {% if system_health.cpu_usage > 80 %}
+        CPU usage is high - consider reviewing active automations.
+      {% elif system_health.memory > 90 %}
+        Memory usage is critically high.
+      {% else %}
+        All systems operating within normal parameters.
+      {% endif %}

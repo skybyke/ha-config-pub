@@ -1,0 +1,87 @@
+type: markdown
+content: |
+  # 🎓 Enhanced Academic System Overview
+
+  ## 📊 System Status
+  - **Status:** {{ states('sensor.academic_system_status') }}
+  - **API Health:** {{ states('sensor.academic_api_health') }}
+  - **Course Data:** {{ states('sensor.academic_course_data') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_course_data', 'total_courses') or 'N/A' }}
+  - **Missing Assignments:** {{ states('sensor.academic_total_missing_assignments') }}
+  - **Enhanced Course Data:** {{ states('sensor.academic_courses_detailed') }}
+  - **System Statistics:** {{ states('sensor.academic_system_statistics') }}
+
+  ## 📚 Current Grades
+  | Course | Grade | Trend | Theme |
+  |--------|-------|-------|-------|
+  | 🌿 Environmental Science | **{{ states('sensor.environmental_science_grade') }}** | {{ states('sensor.environmental_science_trend') }} | {{ state_attr('sensor.environmental_science_grade', 'current_theme') or 'N/A' }} |
+  | 🌍 Social Studies | **{{ states('sensor.social_studies_grade') }}** | {{ states('sensor.social_studies_trend') }} | {{ state_attr('sensor.social_studies_grade', 'current_theme') or 'N/A' }} |
+  | 🧮 Math | **{{ states('sensor.math_grade') }}** | {{ states('sensor.math_trend') }} | {{ state_attr('sensor.math_grade', 'current_theme') or 'N/A' }} |
+  | 🗣️ Spanish | **{{ states('sensor.spanish_grade') }}** | {{ states('sensor.spanish_trend') }} | {{ state_attr('sensor.spanish_grade', 'current_theme') or 'N/A' }} |
+  | 🏃 PE | **{{ states('sensor.pe_grade') }}** | {{ states('sensor.pe_trend') }} | {{ state_attr('sensor.pe_grade', 'current_theme') or 'N/A' }} |
+
+  ## 📝 Next Assignments
+  - **Environmental Science:** {{ states('sensor.environmental_science_next_assignment') }}
+    {% if state_attr('sensor.environmental_science_next_assignment', 'due_date') != 'None' %}
+    - *Due: {{ state_attr('sensor.environmental_science_next_assignment', 'due_date') }}*
+    {% endif %}
+  - **Social Studies:** {{ states('sensor.social_studies_next_assignment') }}
+  - **Math:** {{ states('sensor.math_next_assignment') }}
+  - **Spanish:** {{ states('sensor.spanish_next_assignment') }}
+  - **PE:** {{ states('sensor.pe_next_assignment') }}
+
+  ## 🤖 AI Analysis Summary
+  - **Overall Assessment:** {{ states('sensor.academic_overall_assessment') }}
+  - **Top Achievement:** {{ states('sensor.academic_top_achievement') }}
+  - **Priority Focus:** {{ states('sensor.academic_priority_focus') }}
+  - **Missing Assignments:** {{ states('sensor.academic_missing_assignments_count') }}
+  - **Current Assignments:** {{ states('sensor.academic_current_assignments_count') }}
+
+  ## 📚 Study Question of the Day
+  **{{ states('sensor.academic_study_question_of_the_day') }}**
+  {% if state_attr('sensor.academic_study_question_of_the_day', 'subject') != 'N/A' %}
+  - *Subject: {{ state_attr('sensor.academic_study_question_of_the_day', 'subject') }}*
+  {% endif %}
+  {% if state_attr('sensor.academic_study_question_of_the_day', 'answer') != 'N/A' %}
+  - *Answer: {{ state_attr('sensor.academic_study_question_of_the_day', 'answer') }}*
+  {% endif %}
+
+  ## 🏫 Schoology Course Teachers
+  - **Advisory:** {{ states('sensor.schoology_advisory_content') }}
+  - **PE:** {{ states('sensor.schoology_pe_content') }}
+  - **Spanish:** {{ states('sensor.schoology_spanish_content') }}
+  - **Math:** {{ states('sensor.schoology_math_content') }}
+  - **Environmental Science:** {{ states('sensor.schoology_environmental_science_content') }}
+  - **Social Studies:** {{ states('sensor.schoology_social_studies_content') }}
+
+  ## 📈 Performance Analytics
+  - **Course Performance:** {{ states('sensor.academic_course_performance_summary') }}
+    - *Total Courses: {{ state_attr('sensor.academic_course_performance_summary', 'total_courses') or 'N/A' }}*
+  - **Engagement Score:** {{ states('sensor.academic_engagement_score') }}
+    - *Participation Rate: {{ state_attr('sensor.academic_engagement_score', 'participation_rate') or 'N/A' }}%*
+  - **Performance Trend:** {{ states('sensor.academic_performance_trend') }}
+    - *Prediction: {{ state_attr('sensor.academic_performance_trend', 'prediction') or 'N/A' }}*
+
+  ## ⚡ Assignment Analytics
+  - **Enhanced Assignments:** {{ states('sensor.academic_assignments_enhanced') }}
+  - **Urgency Summary:** {{ states('sensor.academic_assignment_urgency_summary') }}
+    - *Critical: {{ state_attr('sensor.academic_assignment_urgency_summary', 'critical_count') or '0' }}*
+    - *High: {{ state_attr('sensor.academic_assignment_urgency_summary', 'high_count') or '0' }}*
+    - *Medium: {{ state_attr('sensor.academic_assignment_urgency_summary', 'medium_count') or '0' }}*
+    - *Low: {{ state_attr('sensor.academic_assignment_urgency_summary', 'low_count') or '0' }}*
+  - **High Priority Assignments:** {{ states('sensor.academic_high_priority_assignments') }}
+
+  ## 💡 Content Analytics & AI Insights
+  - **Enhanced Content:** {{ states('sensor.academic_content_enhanced') }}
+  - **Content Quality Score:** {{ states('sensor.academic_content_quality_score') }}
+    - *AI Analyzed Items: {{ state_attr('sensor.academic_content_quality_score', 'ai_analyzed_items') or '0' }}*
+    - *Average Relevance: {{ state_attr('sensor.academic_content_quality_score', 'avg_relevance') or 'N/A' }}*
+  - **AI Content Insights:** {{ states('sensor.academic_ai_content_insights') }}
+  - **Course Statistics:** {{ states('sensor.academic_course_statistics_overview') }}
+    - *Completed: {{ state_attr('sensor.academic_course_statistics_overview', 'completed_assignments') or '0' }}*
+    - *Pending: {{ state_attr('sensor.academic_course_statistics_overview', 'pending_assignments') or '0' }}*
+    - *Average Score: {{ state_attr('sensor.academic_course_statistics_overview', 'average_score') or 'N/A' }}%*
+
+  ---
+  *Last updated: {{ now().strftime('%Y-%m-%d %H:%M') }}*
+  *Enhanced with {{ states('sensor.academic_system_statistics') }}*

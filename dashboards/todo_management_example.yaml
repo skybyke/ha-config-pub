@@ -1,0 +1,13 @@
+title: Todo Management
+views:
+  - path: user-todos
+    title: "📋 My Todos"
+    cards:
+      - !include cards/todo_user_card.yaml
+
+  - path: admin-todos
+    title: "🛠️ Admin"
+    cards:
+      - !include cards/todo_admin_card.yaml
+
+

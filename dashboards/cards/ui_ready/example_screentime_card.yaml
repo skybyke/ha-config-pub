@@ -1,0 +1,14 @@
+# UI-Ready Card - Copy entire content below into a Manual card in UI mode
+# Card Type: custom:tailwindcss-template-card
+
+type: custom:tailwindcss-template-card
+content: |
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl">
+    <h2 class="text-2xl font-bold text-white mb-4">Screentime Status</h2>
+    <div class="text-3xl font-bold text-blue-400">
+      {{ states('sensor.screentime_remaining') | int(0) }} min
+    </div>
+  </div>
+entities:
+  - sensor.screentime_remaining
+ignore_line_breaks: true

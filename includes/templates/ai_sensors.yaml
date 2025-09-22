@@ -1,0 +1,229 @@
+# ==============================================================================
+# AI-Enhanced Template Sensors for Conversation Integration
+# ==============================================================================
+# Template sensors that process AI responses and provide context for conversations
+# These sensors bridge AI responses with Home Assistant's state system
+# ==============================================================================
+
+template:
+  # AI Response Processing Sensors
+  - sensor:
+      - name: "AI Generated Summary"
+        unique_id: ai_generated_summary
+        state: >-
+          {% if states('sensor.ai_daily_summary_response') != 'unavailable' %}
+            {% set response = states('sensor.ai_daily_summary_response') | from_json %}
+            {% if response and response.choices and response.choices[0] %}
+              {{ response.choices[0].message.content }}
+            {% else %}
+              {{ states('sensor.daily_briefing') | default('Good morning! All systems are running smoothly.') }}
+            {% endif %}
+          {% else %}
+            {{ states('sensor.daily_briefing') | default('Good morning! All systems are running smoothly.') }}
+          {% endif %}
+        icon: mdi:message-text
+        
+      - name: "AI Conversation Response"
+        unique_id: ai_conversation_response
+        state: >-
+          {% if states('sensor.ai_conversation_api_response') != 'unavailable' %}
+            {% set response = states('sensor.ai_conversation_api_response') | from_json %}
+            {% if response and response.choices and response.choices[0] %}
+              {{ response.choices[0].message.content }}
+            {% else %}
+              I understand your request and am processing it.
+            {% endif %}
+          {% else %}
+            I understand your request and am processing it.
+          {% endif %}
+        icon: mdi:chat
+
+      - name: "AI Optimization Suggestions"
+        unique_id: ai_optimization_suggestions
+        state: >-
+          {% if states('sensor.ai_optimization_api_response') != 'unavailable' %}
+            {% set response = states('sensor.ai_optimization_api_response') | from_json %}
+            {% if response and response.choices and response.choices[0] %}
+              {{ response.choices[0].message.content }}
+            {% else %}
+              No optimization suggestions available.
+            {% endif %}
+          {% else %}
+            No optimization suggestions available.
+          {% endif %}
+        icon: mdi:tune
+
+      - name: "AI Emergency Response"
+        unique_id: ai_emergency_response
+        state: >-
+          {% if states('sensor.ai_emergency_api_response') != 'unavailable' %}
+            {% set response = states('sensor.ai_emergency_api_response') | from_json %}
+            {% if response and response.choices and response.choices[0] %}
+              {{ response.choices[0].message.content }}
+            {% else %}
+              Emergency protocols are being activated.
+            {% endif %}
+          {% else %}
+            Emergency protocols are being activated.
+          {% endif %}
+        icon: mdi:alert-circle
+
+  # Context Sensors for AI Decision Making
+  - sensor:
+      - name: "Home Activity Level"
+        unique_id: home_activity_level
+        state: >-
+          {% set lights_on = states.light | selectattr('state', 'eq', 'on') | list | length %}
+          {% set media_playing = states.media_player | selectattr('state', 'eq', 'playing') | list | length %}
+          {% set motion_detected = states.binary_sensor | selectattr('entity_id', 'search', 'motion') | selectattr('state', 'eq', 'on') | list | length %}
+          
+          {% set activity_score = lights_on + (media_playing * 2) + motion_detected %}
+          
+          {% if activity_score >= 8 %}high
+          {% elif activity_score >= 4 %}medium
+          {% elif activity_score >= 1 %}low
+          {% else %}minimal{% endif %}
+        icon: mdi:home-analytics
+
+      - name: "Conversation Context Summary"
+        unique_id: conversation_context_summary
+        state: >-
+          {% set context = {
+            'time': now().strftime('%H:%M'),
+            'day': now().strftime('%A'),
+            'weather': states('sensor.forecast_day_1'),
+            'home_mode': states('input_select.current_home_mode') if states('input_select.current_home_mode') != 'unavailable' else 'normal',
+            'family_home': states.person | selectattr('state', 'eq', 'home') | list | length,
+            'screentime': states('sensor.screentime_remaining') | int(0),
+            'tasks': 0
+          } %}
+          {{ context | to_json }}
+        icon: mdi:brain
+
+      - name: "Smart Response Recommendation"
+        unique_id: smart_response_recommendation
+        state: >-
+          {% set hour = now().hour %}
+          {% set tasks = 0 %}
+          {% set screentime = states('sensor.screentime_remaining') | int(0) %}
+          {% set weather = states('sensor.forecast_day_1') %}
+          
+          {% if hour < 8 %}
+            {% if tasks > 0 %}focus_on_tasks
+            {% else %}good_morning_routine{% endif %}
+          {% elif hour < 12 %}
+            {% if weather in ['sunny', 'clear'] %}suggest_outdoor_activity
+            {% else %}indoor_productivity{% endif %}
+          {% elif hour < 17 %}
+            {% if screentime > 60 %}entertainment_time
+            {% else %}task_completion{% endif %}
+          {% elif hour < 21 %}
+            family_time
+          {% else %}
+            wind_down
+          {% endif %}
+        icon: mdi:lightbulb-on
+
+  # Natural Language Status Sensors (Enhanced versions of existing)
+  - sensor:
+      - name: "Enhanced Screentime Status"
+        unique_id: enhanced_screentime_status
+        state: >-
+          {% set remaining = states('sensor.screentime_remaining') | int(0) %}
+          {% set mode = states('input_select.screentime_mode') %}
+          {% set tasks = 0 %}
+          {% set phase = states('input_select.current_phase') %}
+          
+          {% if remaining <= 0 %}
+            Screen time has ended for today.
+            {% if tasks > 0 %} You have {{ tasks }} tasks to complete before more time is available.{% endif %}
+          {% elif remaining < 30 %}
+            You have {{ remaining }} minutes of screen time remaining.
+            {% if phase != 'Free time' %} Currently in {{ phase }} phase.{% endif %}
+          {% elif remaining < 120 %}
+            {{ (remaining / 60) | round(1) }} hours of screen time left.
+            {% if tasks > 0 %} Remember to complete your {{ tasks }} remaining tasks.{% endif %}
+          {% else %}
+            Plenty of screen time available - {{ (remaining / 60) | round(1) }} hours remaining.
+          {% endif %}
+        icon: mdi:clock-time-four
+
+      - name: "Enhanced Device Status Natural Language"
+        unique_id: enhanced_device_status_natural_language
+        state: >-
+          {% set devices = [
+            ('nintendo_switch', 'Nintendo Switch'),
+            ('theyellowphone', 'Yellow Phone'),
+            ('Childs_chromebook', 'Child\'s Chromebook'),
+            ('family_ipad', 'Family iPad')
+          ] %}
+          {% set blocked = [] %}
+          {% set available = [] %}
+          
+          {% for device, name in devices %}
+            {% if is_state('switch.' ~ device ~ '_block_internet', 'on') %}
+              {% set blocked = blocked + [name] %}
+            {% else %}
+              {% set available = available + [name] %}
+            {% endif %}
+          {% endfor %}
+          
+          Current device access:
+          {% if blocked %}
+            Blocked: {{ blocked | join(', ') }}.
+          {% endif %}
+          {% if available %}
+            Available: {{ available | join(', ') }}.
+          {% endif %}
+          
+          {% if not blocked %}All devices have internet access.
+          {% elif not available %}All devices are currently blocked.
+          {% endif %}
+        icon: mdi:devices
+
+  # AI Learning and Pattern Recognition
+  - sensor:
+      - name: "User Behavior Pattern"
+        unique_id: user_behavior_pattern
+        state: >-
+          {% set hour = now().hour %}
+          {% set day = now().weekday() %}
+          {% set historical_activity = states('sensor.home_activity_level') %}
+          
+          {% if day < 5 %}
+            {% if hour < 8 %}weekday_morning
+            {% elif hour < 17 %}weekday_day
+            {% else %}weekday_evening{% endif %}
+          {% else %}
+            {% if hour < 10 %}weekend_morning
+            {% elif hour < 18 %}weekend_day
+            {% else %}weekend_evening{% endif %}
+          {% endif %}
+        attributes:
+          activity_level: "{{ states('sensor.home_activity_level') }}"
+          family_present: "{{ states.person | selectattr('state', 'eq', 'home') | list | length }}"
+          typical_actions: >-
+            {% set hour = now().hour %}
+            {% if hour < 8 %}["morning_routine", "check_weather", "review_schedule"]
+            {% elif hour < 12 %}["work_focus", "task_completion", "outdoor_activities"]
+            {% elif hour < 17 %}["productivity", "entertainment", "family_time"]
+            {% elif hour < 21 %}["dinner_prep", "family_activities", "relaxation"]
+            {% else %}["wind_down", "prepare_tomorrow", "entertainment"]{% endif %}
+        icon: mdi:account-clock
+
+  # Binary sensors for AI decision making
+  - binary_sensor:
+      - name: "AI Learning Mode Active"
+        unique_id: ai_learning_mode_active
+        state: >-
+          {{ states('input_boolean.ai_learning_enabled') == 'on' and 
+             states('sensor.conversation_interactions_today') | int(0) > 3 }}
+        icon: mdi:school
+
+      - name: "Context Rich Environment"
+        unique_id: context_rich_environment
+        state: >-
+          {% set sensors_available = states.sensor | selectattr('state', 'ne', 'unavailable') | list | length %}
+          {% set total_sensors = states.sensor | list | length %}
+          {{ (sensors_available / total_sensors) > 0.85 }}
+        icon: mdi:database-check

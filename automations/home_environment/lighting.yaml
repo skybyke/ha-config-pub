@@ -1,0 +1,623 @@
+- actions:
+  - action: number.set_value
+    data:
+      entity_id: number.nintendo_switch_play_time_limit
+      value: '{{ states(''number.nintendo_switch_play_time_limit'') | int(0) + 15 }}'
+  alias: Allocate 15 min to Switch
+  conditions:
+  - above: 14
+    condition: numeric_state
+    entity_id: sensor.screentime_remaining
+  description: ''
+  id: '1731128375644'
+  mode: single
+  triggers: []
+- actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.coffee_switch
+  - action: logbook.log
+    data:
+      message: Coffee switch auto-turned off at {{ now().strftime("%I:%M %p") }} ({{
+        trigger.id }})
+      name: Coffee Automation
+  - action: persistent_notification.create
+    data:
+      message: Coffee maker automatically turned off for safety at {{ now().strftime('%I:%M
+        %p') }}
+      notification_id: coffee_auto_off
+      title: ☕ Coffee Maker
+  alias: Daily Coffee Switch Auto-Off
+  conditions:
+  - condition: state
+    entity_id: switch.coffee_switch
+    state: 'on'
+  - after: '11:00:00'
+    before: '17:30:00'
+    condition: time
+  description: Automatically turn off coffee switch between 11am and 5pm if it's on
+  id: '1731132075484'
+  mode: single
+  triggers:
+  - at: '11:00:00'
+    id: morning_safety
+    trigger: time
+  - at: '11:30:00'
+    id: morning_check
+    trigger: time
+  - at: '12:00:00'
+    id: noon
+    trigger: time
+  - at: '13:00:00'
+    id: afternoon
+    trigger: time
+  - at: '14:00:00'
+    id: mid_afternoon
+    trigger: time
+  - at: '15:00:00'
+    id: late_afternoon
+    trigger: time
+  - at: '16:00:00'
+    id: pre_evening
+    trigger: time
+  - at: '17:00:00'
+    id: evening_final
+    trigger: time
+- actions:
+  - action: input_boolean.turn_off
+    data: {}
+    enabled: false
+    metadata: {}
+    target:
+      entity_id: input_boolean.lighting_automations
+  - action: light.turn_off
+    data: {}
+    metadata: {}
+    target:
+      area_id:
+      - Partners_office
+      - mudroom
+      - Users_office
+      - porch
+      - Childs_bathroom
+      - bedroom
+      - dining_room
+      - front
+      - living_room
+      - kitchen
+      - stairway
+      device_id:
+      - 45df8fc0bc9a02333cd9bbd2fe5088e9
+      - 58317a9f662f1b62084bc1fae49b10c4
+      - f0ae7d91ffca0b58cfdf9c1c546f0c78
+      - 7b947ac859e978cd71f59ab784d0dd23
+      entity_id:
+      - light.hallway_lights
+      - light.Childs_bedroom_lights
+      floor_id:
+      - lower
+      - main
+  - action: light.turn_on
+    data:
+      brightness_pct: 4
+    metadata: {}
+    target:
+      entity_id: light.garage_entry_lamp
+  - action: light.turn_on
+    data:
+      brightness_pct: 1
+      transition: 2
+    metadata: {}
+    target:
+      entity_id: light.bedroom_mjk_bedside
+  - delay:
+      hours: 0
+      milliseconds: 0
+      minutes: 0
+      seconds: 30
+  - action: light.turn_off
+    data:
+      transition: 3
+    metadata: {}
+    target:
+      entity_id:
+      - light.bedroom_mjk_bedside
+      - light.garage_entry_lamp
+  - action: input_boolean.turn_on
+    data: {}
+    enabled: false
+    metadata: {}
+    target:
+      entity_id: input_boolean.lighting_automations
+  alias: All Lights Out
+  conditions: []
+  description: ''
+  id: '1731135341883'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_button.all_lights_out_button
+    trigger: state
+- actions:
+  - action: light.turn_off
+    data:
+      transition: 5
+    metadata: {}
+    target:
+      area_id:
+      - Partners_office
+      - hallway
+      - mudroom
+      - bedroom
+      - dining_room
+      - front
+      - living_room
+      - stairway
+      - garage
+      - hallway_small
+      - bathroom
+      device_id:
+      - 60b514383c32ccde3d9ca96d5d0a2612
+      - 8a8c34db7040881ae5ec978e4c02d697
+      - 5299ce2dd2a4efa4fd54c8272f60f4b4
+      - 32ea6d839fba704deed56f3c87b5d44c
+      - 3bd49fd2a10fcae25c52fe5fad75eba4
+      - 0998bf022d693f5520eabaa7074eeff3
+      - 2642fa1f857e4e2118916b67fe789b27
+      - ab0c2e1465ff60eebbc98d2c17e3a8f8
+      entity_id:
+      - light.porch_lights
+      - light.kitchen_lights
+      floor_id:
+      - lower
+  - action: fan.turn_off
+    data: {}
+    metadata: {}
+    target:
+      entity_id:
+      - fan.Childs_bathroom_fan
+      - fan.porch_fan_speed
+  - action: notify.mobile_app_device
+    data:
+      message: Partner has pressed the "goodnight" button.
+      title: Partner Has Retired
+    metadata: {}
+  - action: switch.turn_off
+    data: {}
+    metadata: {}
+    target:
+      entity_id: switch.porch_string_lights
+  alias: Lights Out - Except MJK
+  conditions: []
+  description: ''
+  id: '1731212667632'
+  mode: restart
+  triggers: []
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - 'on'
+      sequence:
+      - action: light.turn_on
+        data: {}
+        metadata: {}
+        target:
+          entity_id: light.garage_overhead_lights_2
+    - conditions:
+      - condition: trigger
+        id:
+        - 'off'
+      sequence:
+      - action: light.turn_off
+        data: {}
+        metadata: {}
+        target:
+          entity_id: light.garage_overhead_lights_2
+  alias: Garage Lights - Auto On-Off
+  conditions: []
+  description: ''
+  id: '1731333323876'
+  mode: single
+  triggers:
+  - entity_id:
+    - binary_sensor.garage_entry_door
+    id: 'on'
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.garage_entry_door
+    for:
+      hours: 0
+      minutes: 15
+      seconds: 0
+    id: 'off'
+    to: 'off'
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - detected
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: 100
+          transition: 3
+        metadata: {}
+        target:
+          entity_id: light.cubby_lights
+    - conditions:
+      - condition: trigger
+        id:
+        - clear
+      sequence:
+      - action: light.turn_off
+        data: {}
+        metadata: {}
+        target:
+          entity_id: light.cubby_lights
+  alias: Cubby Lights Auto On-Off
+  conditions: []
+  description: ''
+  id: '1738084786574'
+  mode: single
+  triggers:
+  - entity_id:
+    - binary_sensor.cubby_motion_occupancy
+    from: 'off'
+    id: detected
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.cubby_motion_occupancy
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+    from: 'on'
+    id: clear
+    to: 'off'
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - 1x-On
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: 100
+        metadata: {}
+        target:
+          entity_id: light.bathroom_overhead_lights_2
+    - conditions:
+      - condition: trigger
+        id:
+        - 2x
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: 20
+        metadata: {}
+        target:
+          entity_id: light.bathroom_overhead_lights_2
+  alias: Bathroom Lights Bright on Tap
+  conditions: []
+  description: ''
+  id: '1738425520609'
+  mode: single
+  triggers:
+  - command_class: 91
+    device_id: 2d813b9d2e28d93742849066769e81ff
+    domain: zwave_js
+    endpoint: 0
+    id: 1x-On
+    property: scene
+    property_key: '001'
+    subtype: Endpoint 0 Scene 001
+    trigger: device
+    type: event.value_notification.central_scene
+    value: 0
+  - command_class: 91
+    device_id: 2d813b9d2e28d93742849066769e81ff
+    domain: zwave_js
+    endpoint: 0
+    id: 2x
+    property: scene
+    property_key: '001'
+    subtype: Endpoint 0 Scene 001
+    trigger: device
+    type: event.value_notification.central_scene
+    value: 3
+- actions:
+  - action: light.toggle
+    data: {}
+    metadata: {}
+    target:
+      entity_id: light.Users_office_desk_lamp
+  alias: Toggle Desk Lamp
+  description: ''
+  id: '1741325447560'
+  initial_state: true
+  triggers:
+  - event_data:
+      actionName: light_toggle_Users_desk_light
+    event_type: ios.action_fired
+    trigger: event
+- actions:
+  - action: light.toggle
+    data:
+      brightness_pct: 21
+      transition: 3
+    metadata: {}
+    target:
+      entity_id: light.Childs_bedroom_bed_light
+  alias: Toggle Child's Reading Light
+  conditions: []
+  description: ''
+  id: '1745889036806'
+  mode: single
+  triggers: []
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - Dark
+        - PM
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: 50
+          transition: 20
+        target:
+          device_id:
+          - 24757cb8606b4059957fff6495d17136
+          - cd9e4b980933bc32ec060be85587fd38
+          - becb60ccbc16633f3e6545c40f6fb7f0
+          - 9705dd77cc23685b58c2ea48fbfeba20
+          - 66407cc28d6ee74bef931a88999cd0dc
+          - 360b3316cee1f2b33dde5fe982e6698c
+          entity_id:
+          - light.front_lights
+    - conditions:
+      - condition: trigger
+        id:
+        - Light
+        - AM
+      sequence:
+      - action: light.turn_off
+        data: {}
+        target:
+          area_id: front
+  alias: Front Light On-Off Schedule
+  conditions: []
+  description: Turns the front light on at 6:00 PM and off at 6:00 AM
+  id: '1746580473567'
+  triggers:
+  - above: 14
+    entity_id:
+    - sensor.average_living_area_illuminance
+    id: Light
+    trigger: numeric_state
+  - below: 15
+    entity_id:
+    - sensor.average_living_area_illuminance
+    id: Dark
+    trigger: numeric_state
+  - at: 07:00:00
+    id: AM
+    trigger: time
+  - at: '21:00:00'
+    id: PM
+    trigger: time
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - turn_on
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: 100
+        metadata: {}
+        target:
+          area_id: kitchen
+    - conditions:
+      - condition: trigger
+        id:
+        - turn_off
+      sequence:
+      - action: light.turn_off
+        data:
+          brightness_pct: 100
+        metadata: {}
+        target:
+          area_id: kitchen
+  alias: Kitchen Lights - Auto On-Off
+  conditions: []
+  description: ''
+  id: '1747144812074'
+  mode: single
+  triggers:
+  - entity_id:
+    - binary_sensor.kitchen_occupancy_group
+    - binary_sensor.kitchen_presence_2
+    id: turn_on
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.kitchen_occupancy_group
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+    id: turn_off
+    to: 'off'
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - presence
+      sequence:
+      - action: scene.turn_on
+        data: {}
+        metadata: {}
+        target:
+          entity_id: scene.dining_room_medium
+    - conditions:
+      - condition: trigger
+        id:
+        - clear
+      - condition: state
+        entity_id: binary_sensor.dining_room_presence_1
+        state: 'off'
+      - condition: state
+        entity_id: binary_sensor.dining_room_presence_2
+        state: 'off'
+      sequence:
+      - action: light.turn_off
+        data: {}
+        metadata: {}
+        target:
+          entity_id: light.dining_room_light
+  alias: Dining Room Lights - Auto On-Off
+  conditions: []
+  description: ''
+  id: '1747147343390'
+  mode: single
+  triggers:
+  - entity_id:
+    - binary_sensor.dining_room_presence_1
+    - binary_sensor.dining_room_presence_2
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 15
+    id: presence
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.dining_room_presence_1
+    - binary_sensor.dining_room_presence_2
+    for:
+      hours: 0
+      minutes: 1
+      seconds: 0
+    id: clear
+    to: 'off'
+    trigger: state
+- actions:
+  - else:
+    - action: automation.turn_on
+      data:
+        stop_actions: true
+      metadata: {}
+      target:
+        entity_id:
+        - automation.bedroom_auto_on
+        - automation.hallway_auto_on_off
+        - automation.living_area_auto_on_off
+        - automation.auto_eve_assist
+        - automation.garage_lights_auto_on_off
+        - automation.kitchen_lights_auto_on_off
+        - automation.cubby_lights_auto_on_off
+        - automation.Childs_bathroom_auto_on_off
+        - automation.dining_room_lights_auto_on_off
+    if:
+    - condition: trigger
+      id:
+      - 'off'
+    then:
+    - action: automation.turn_off
+      data:
+        stop_actions: true
+      metadata: {}
+      target:
+        entity_id:
+        - automation.bedroom_auto_on
+        - automation.hallway_auto_on_off
+        - automation.living_area_auto_on_off
+        - automation.auto_eve_assist
+        - automation.garage_lights_auto_on_off
+        - automation.kitchen_lights_auto_on_off
+        - automation.cubby_lights_auto_on_off
+        - automation.Childs_bathroom_auto_on_off
+        - automation.dining_room_lights_auto_on_off
+  alias: Lighting Automations On-Off
+  conditions: []
+  description: ''
+  id: '1748790202022'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_boolean.lighting_automations
+    from: 'on'
+    id: 'on'
+    to: 'off'
+    trigger: state
+  - entity_id:
+    - input_boolean.lighting_automations
+    from: 'off'
+    id: 'off'
+    to: 'on'
+    trigger: state
+- actions:
+  - action: scene.turn_on
+    target:
+      entity_id: scene.{{ trigger.query.scene_name }}
+  - action: persistent_notification.create
+    data:
+      message: 'Activated scene: {{ trigger.query.scene_name }}'
+      title: Scene Activated via GET
+  alias: Webhook Lighting Control (GET)
+  description: ''
+  id: webhook_lighting_get
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    trigger: webhook
+    webhook_id: lighting_control
+- actions:
+  - action: scene.turn_on
+    target:
+      entity_id: scene.{{ trigger.query.scene_name }}
+  - action: persistent_notification.create
+    data:
+      message: 'Activated scene: {{ trigger.query.scene_name }}'
+      title: Scene Activated via GET
+  alias: Webhook Lighting Control (GET) v2
+  description: ''
+  id: webhook_lighting_get_v2
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    trigger: webhook
+    webhook_id: lighting_control
+- actions:
+  - action: switch.toggle
+    data: {}
+    metadata: {}
+    target:
+      entity_id: switch.computer_switch
+  alias: Toggle Computers
+  conditions: []
+  description: https://your-instance.ui.nabu.casa/api/webhook/mx-console-switchbot-8c3b7f9f1e
+  id: '1754887066228'
+  mode: single
+  triggers:
+  - allowed_methods:
+    - GET
+    - POST
+    local_only: true
+    trigger: webhook
+    webhook_id: mx-console-switchbot-8c3b7f9f1e

@@ -1,0 +1,649 @@
+# ==============================================================================
+# AFTER SCHOOL ROUTINE MANAGEMENT PACKAGE
+# ==============================================================================
+# Manages the after-school routine with phases and task management
+# Features:
+#   - 3:30-4:30 PM: Welcome home & relaxation (screentime available)
+#   - 4:30 PM: Homework & chores tasks created (screentime blocked)
+#   - 5:00 PM: Parental review begins
+#   - Screentime unlocks when all required tasks complete
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# INPUT DATETIMES - Schedule Management
+# ------------------------------------------------------------------------------
+input_datetime:
+  after_school_start:
+    name: "After School Start Time"
+    has_date: false
+    has_time: true
+    initial: "15:30:00"
+    icon: mdi:home-clock
+    
+  after_school_homework_start:
+    name: "Homework Start Time"
+    has_date: false
+    has_time: true
+    initial: "16:30:00"
+    icon: mdi:book-open-variant
+    
+  after_school_review_start:
+    name: "Parent Review Time"
+    has_date: false
+    has_time: true
+    initial: "17:00:00"
+    icon: mdi:account-check
+
+# ------------------------------------------------------------------------------
+# INPUT SELECTS - Manual Control
+# ------------------------------------------------------------------------------
+input_select:
+  after_school_phase_override:
+    name: "After School Phase Override"
+    icon: mdi:cog
+    options:
+      - "Auto"
+      - "Inactive"
+      - "Not Started"
+      - "Welcome Home"
+      - "Homework & Chores"
+      - "Parent Review"
+      - "Relax"
+    initial: "Auto"
+
+# ------------------------------------------------------------------------------
+# INPUT BOOLEANS - Status Tracking
+# ------------------------------------------------------------------------------
+input_boolean:
+  after_school_active:
+    name: "After School Routine Active"
+    icon: mdi:home-account
+    initial: false
+    
+  after_school_homework_complete:
+    name: "Homework Complete"
+    icon: mdi:check-bold
+    initial: false
+    
+  after_school_chores_complete:
+    name: "Daily Chores Complete"
+    icon: mdi:broom
+    initial: false
+    
+  after_school_parent_review_requested:
+    name: "Parent Review Requested"
+    icon: mdi:eye-check
+    initial: false
+    
+  after_school_screentime_earned:
+    name: "Screentime Earned"
+    icon: mdi:television-play
+    initial: false
+
+# ------------------------------------------------------------------------------
+# INPUT NUMBERS - Time Tracking
+# ------------------------------------------------------------------------------
+input_number:
+  after_school_homework_time:
+    name: "Homework Time Spent"
+    min: 0
+    max: 180
+    step: 1
+    unit_of_measurement: "min"
+    icon: mdi:timer
+    mode: box
+    
+  after_school_break_time_used:
+    name: "Break Time Used"
+    min: 0
+    max: 60
+    step: 1
+    unit_of_measurement: "min"
+    icon: mdi:timer-sand
+    mode: box
+
+# ------------------------------------------------------------------------------
+# TIMERS - Activity Tracking
+# ------------------------------------------------------------------------------
+timer:
+  after_school_homework_timer:
+    name: "Homework Timer"
+    duration: "00:00:00"
+    icon: mdi:timer-outline
+    
+  after_school_break_timer:
+    name: "Break Timer"
+    duration: "00:05:00"
+    icon: mdi:timer-pause
+
+# ------------------------------------------------------------------------------
+# TEMPLATE SENSORS - Status Monitoring
+# ------------------------------------------------------------------------------
+template:
+  - sensor:
+      - name: "After School Phase"
+        unique_id: after_school_phase_sensor
+        state: >
+          {% set override = states('input_select.after_school_phase_override') %}
+
+          {# Use override if not set to Auto #}
+          {% if override != 'Auto' %}
+            {{ override }}
+          {% else %}
+            {# Original automatic logic with Relax phase #}
+            {% set now = now() %}
+            {% set start = today_at(states('input_datetime.after_school_start')) %}
+            {% set homework = today_at(states('input_datetime.after_school_homework_start')) %}
+            {% set review = today_at(states('input_datetime.after_school_review_start')) %}
+            {% set active = is_state('input_boolean.after_school_active', 'on') %}
+            {% set required_todos = states('sensor.required_todos_remaining') | int(0) %}
+            {% set homework_complete = is_state('input_boolean.after_school_homework_complete', 'on') %}
+            {% set chores_complete = is_state('input_boolean.after_school_chores_complete', 'on') %}
+            {% set all_tasks_complete = homework_complete and chores_complete and required_todos == 0 %}
+
+            {% if not active %}
+              Inactive
+            {% elif now < start %}
+              Not Started
+            {% elif now >= start and now < homework %}
+              Welcome Home
+            {% elif now >= homework and now < review %}
+              Homework & Chores
+            {% elif now >= review and not all_tasks_complete %}
+              Parent Review
+            {% elif now >= review and all_tasks_complete %}
+              Relax
+            {% else %}
+              Inactive
+            {% endif %}
+          {% endif %}
+        icon: >
+          {% set phase = states('sensor.after_school_phase') %}
+          {% if phase == 'Welcome Home' %}
+            mdi:home-heart
+          {% elif phase == 'Homework & Chores' %}
+            mdi:book-open-variant
+          {% elif phase == 'Parent Review' %}
+            mdi:account-check
+          {% elif phase == 'Relax' %}
+            mdi:chair-rolling
+          {% else %}
+            mdi:home-account
+          {% endif %}
+        attributes:
+          start_time: "{{ states('input_datetime.after_school_start') }}"
+          homework_time: "{{ states('input_datetime.after_school_homework_start') }}"
+          review_time: "{{ states('input_datetime.after_school_review_start') }}"
+          homework_complete: "{{ is_state('input_boolean.after_school_homework_complete', 'on') }}"
+          chores_complete: "{{ is_state('input_boolean.after_school_chores_complete', 'on') }}"
+          override_mode: "{{ states('input_select.after_school_phase_override') }}"
+          is_manual_override: "{{ states('input_select.after_school_phase_override') != 'Auto' }}"
+          
+      - name: "After School Tasks Status"
+        unique_id: after_school_tasks_status
+        state: >
+          {% set homework = is_state('input_boolean.after_school_homework_complete', 'on') %}
+          {% set chores = is_state('input_boolean.after_school_chores_complete', 'on') %}
+          {% set required = states('sensor.required_todos_remaining') | int(0) %}
+          
+          {% if homework and chores and required == 0 %}
+            All Complete
+          {% elif not homework and not chores %}
+            Not Started
+          {% elif homework or chores %}
+            In Progress
+          {% else %}
+            Pending
+          {% endif %}
+        icon: >
+          {% if states('sensor.after_school_tasks_status') == 'All Complete' %}
+            mdi:check-circle
+          {% else %}
+            mdi:circle-outline
+          {% endif %}
+        attributes:
+          homework_status: "{{ 'Complete' if is_state('input_boolean.after_school_homework_complete', 'on') else 'Incomplete' }}"
+          chores_status: "{{ 'Complete' if is_state('input_boolean.after_school_chores_complete', 'on') else 'Incomplete' }}"
+          required_todos: "{{ states('sensor.required_todos_remaining') }}"
+          screentime_available: "{{ is_state('binary_sensor.after_school_screentime_available', 'on') }}"
+
+  - binary_sensor:
+      - name: "After School Screentime Available"
+        unique_id: after_school_screentime_available
+        state: >
+          {% set phase = states('sensor.after_school_phase') %}
+          {% set homework = is_state('input_boolean.after_school_homework_complete', 'on') %}
+          {% set chores = is_state('input_boolean.after_school_chores_complete', 'on') %}
+          {% set required = states('sensor.required_todos_remaining') | int(0) %}
+
+          {{ (phase == 'Welcome Home' and required == 0) or
+             (homework and chores and required == 0) }}
+        icon: >
+          {% if is_state('binary_sensor.after_school_screentime_available', 'on') %}
+            mdi:television-play
+          {% else %}
+            mdi:television-off
+          {% endif %}
+        attributes:
+          reason: >
+            {% set phase = states('sensor.after_school_phase') %}
+            {% set homework = is_state('input_boolean.after_school_homework_complete', 'on') %}
+            {% set chores = is_state('input_boolean.after_school_chores_complete', 'on') %}
+            {% set required = states('sensor.required_todos_remaining') | int(0) %}
+
+            {% if phase == 'Welcome Home' and required == 0 %}
+              Welcome home relaxation time - no required tasks pending
+            {% elif phase == 'Welcome Home' and required > 0 %}
+              {{ required }} required task(s) must be completed first
+            {% elif homework and chores and required == 0 %}
+              All tasks complete - screentime earned!
+            {% elif not homework %}
+              Homework must be completed first
+            {% elif not chores %}
+              Chores must be completed first
+            {% elif required > 0 %}
+              {{ required }} required task(s) remaining
+            {% else %}
+              Tasks in progress
+            {% endif %}
+
+# ------------------------------------------------------------------------------
+# SCRIPTS - Task Management
+# ------------------------------------------------------------------------------
+script:
+  after_school_create_homework_task:
+    alias: "Create Homework Task"
+    icon: mdi:book-open-variant
+    sequence:
+      # Find empty slot and add homework task
+      - variables:
+          empty_slot: >
+            {% set ns = namespace(slot=0) %}
+            {% for i in range(1, 11) %}
+              {% if states('input_text.todo_item_' ~ i) in ['', 'unavailable', 'unknown'] and ns.slot == 0 %}
+                {% set ns.slot = i %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.slot }}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ empty_slot | int(0) > 0 }}"
+            sequence:
+              - service: input_text.set_value
+                target:
+                  entity_id: "input_text.todo_item_{{ empty_slot }}"
+                data:
+                  value: "Homework & Study Time"
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: "input_boolean.todo_required_{{ empty_slot }}"
+              - service: input_select.select_option
+                target:
+                  entity_id: "input_select.todo_status_{{ empty_slot }}"
+                data:
+                  option: "incomplete"
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.after_school_homework_complete
+          
+  after_school_create_chores_task:
+    alias: "Create Daily Chores Task"
+    icon: mdi:broom
+    sequence:
+      # Find empty slot and add chores task
+      - variables:
+          empty_slot: >
+            {% set ns = namespace(slot=0) %}
+            {% for i in range(1, 11) %}
+              {% if states('input_text.todo_item_' ~ i) in ['', 'unavailable', 'unknown'] and ns.slot == 0 %}
+                {% set ns.slot = i %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.slot }}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ empty_slot | int(0) > 0 }}"
+            sequence:
+              - service: input_text.set_value
+                target:
+                  entity_id: "input_text.todo_item_{{ empty_slot }}"
+                data:
+                  value: "Daily Chores"
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: "input_boolean.todo_required_{{ empty_slot }}"
+              - service: input_select.select_option
+                target:
+                  entity_id: "input_select.todo_status_{{ empty_slot }}"
+                data:
+                  option: "incomplete"
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.after_school_chores_complete
+          
+  after_school_request_review:
+    alias: "Request Parent Review"
+    icon: mdi:eye-check
+    sequence:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.after_school_parent_review_requested
+          
+  after_school_complete_phase:
+    alias: "Complete After School Routine"
+    icon: mdi:check-all
+    sequence:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.after_school_screentime_earned
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.after_school_phase
+        data:
+          option: "Free"
+
+# ------------------------------------------------------------------------------
+# AUTOMATIONS - Phase Management
+# ------------------------------------------------------------------------------
+automation:
+  - alias: "After School - Start Routine"
+    id: after_school_start_routine
+    description: "Activate after school routine on weekdays"
+    trigger:
+      - platform: time
+        at: input_datetime.after_school_start
+    condition:
+      - condition: time
+        weekday:
+          - mon
+          - tue
+          - wed
+          - thu
+          - fri
+    action:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.after_school_active
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.after_school_phase
+        data:
+          option: "Home"
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.screentime_mode
+        data:
+          option: "Default"
+          
+  - alias: "After School - Start Homework Phase"
+    id: after_school_homework_phase
+    description: "Transition to homework and chores"
+    trigger:
+      - platform: time
+        at: input_datetime.after_school_homework_start
+    condition:
+      - condition: state
+        entity_id: input_boolean.after_school_active
+        state: "on"
+    action:
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.after_school_phase
+        data:
+          option: "Homework"
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.screentime_mode
+        data:
+          option: "Blocked"
+      - service: script.after_school_create_homework_task
+      - service: script.after_school_create_chores_task
+      - service: timer.start
+        target:
+          entity_id: timer.after_school_homework_timer
+        data:
+          duration: "01:30:00"
+          
+  - alias: "After School - Start Review Phase"
+    id: after_school_review_phase
+    description: "Begin parent review period"
+    trigger:
+      - platform: time
+        at: input_datetime.after_school_review_start
+    condition:
+      - condition: state
+        entity_id: input_boolean.after_school_active
+        state: "on"
+    action:
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.after_school_phase
+        data:
+          option: "Free"
+    
+  - alias: "Handle Homework Review Actions"
+    id: handle_homework_review_actions
+    description: "Handle homework review actions from centralized notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+    condition:
+      - condition: template
+        value_template: "{{ trigger.event.data.action in ['HOMEWORK_REVIEWED', 'HOMEWORK_NEEDS_WORK'] }}"
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'HOMEWORK_REVIEWED' }}"
+            sequence:
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.after_school_parent_review_requested
+              - service: script.acknowledge_alert
+                data:
+                  alert_id: "homework_ready_for_review"
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'HOMEWORK_NEEDS_WORK' }}"
+            sequence:
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.after_school_parent_review_requested
+              # Could add logic here to reset homework status if needed
+              - service: script.acknowledge_alert
+                data:
+                  alert_id: "homework_ready_for_review"
+
+  - alias: "After School - Monitor Task Completion"
+    id: after_school_monitor_tasks
+    description: "Check if all tasks are complete and unlock screentime"
+    trigger:
+      - platform: state
+        entity_id: sensor.required_todos_remaining
+        to: "0"
+      - platform: state
+        entity_id:
+          - input_boolean.after_school_homework_complete
+          - input_boolean.after_school_chores_complete
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: input_boolean.after_school_active
+        state: "on"
+      - condition: numeric_state
+        entity_id: sensor.required_todos_remaining
+        below: 1
+      - condition: state
+        entity_id: input_boolean.after_school_homework_complete
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.after_school_chores_complete
+        state: "on"
+    action:
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.screentime_mode
+        data:
+          option: "Granted"
+      - service: script.after_school_complete_phase
+
+  - alias: "After School - Transition to Relax Phase"
+    id: after_school_transition_to_relax
+    description: "Automatically transition to Relax phase when all todos are approved during Parent Review"
+    trigger:
+      - platform: state
+        entity_id: sensor.required_todos_remaining
+        to: "0"
+      - platform: state
+        entity_id:
+          - input_boolean.after_school_homework_complete
+          - input_boolean.after_school_chores_complete
+        to: "on"
+    condition:
+      - condition: state
+        entity_id: input_boolean.after_school_active
+        state: "on"
+      - condition: state
+        entity_id: sensor.after_school_phase
+        state: "Parent Review"
+      - condition: numeric_state
+        entity_id: sensor.required_todos_remaining
+        below: 1
+      - condition: state
+        entity_id: input_boolean.after_school_homework_complete
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.after_school_chores_complete
+        state: "on"
+    action:
+      # The phase sensor will automatically show "Relax" due to updated logic
+      # Just ensure screentime is granted
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.screentime_mode
+        data:
+          option: "Granted"
+      
+  - alias: "After School - Update Task Status from Todos"
+    id: after_school_update_task_status
+    description: "Monitor todo list and update homework/chores completion status"
+    trigger:
+      - platform: state
+        entity_id:
+          - input_select.todo_status_1
+          - input_select.todo_status_2
+          - input_select.todo_status_3
+          - input_select.todo_status_4
+          - input_select.todo_status_5
+          - input_select.todo_status_6
+          - input_select.todo_status_7
+          - input_select.todo_status_8
+          - input_select.todo_status_9
+          - input_select.todo_status_10
+        to: "approved"
+    condition:
+      - condition: state
+        entity_id: input_boolean.after_school_active
+        state: "on"
+    action:
+      - variables:
+          todo_slot: "{{ trigger.entity_id.split('_')[-1] }}"
+          todo_text: "{{ states('input_text.todo_item_' ~ todo_slot) }}"
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ 'Homework' in todo_text }}"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.after_school_homework_complete
+          - conditions:
+              - condition: template
+                value_template: "{{ 'Chores' in todo_text }}"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.after_school_chores_complete
+      
+  - alias: "After School - Sync Manual Task Toggles to Todos"
+    id: after_school_sync_manual_toggles
+    description: "When homework/chores toggles are changed, update todo list"
+    trigger:
+      - platform: state
+        entity_id:
+          - input_boolean.after_school_homework_complete
+          - input_boolean.after_school_chores_complete
+    condition:
+      - condition: state
+        entity_id: input_boolean.after_school_active
+        state: "on"
+    action:
+      - variables:
+          task_type: >
+            {% if 'homework' in trigger.entity_id %}
+              Homework & Study Time
+            {% else %}
+              Daily Chores
+            {% endif %}
+          new_status: >
+            {% if trigger.to_state.state == 'on' %}
+              approved
+            {% else %}
+              incomplete
+            {% endif %}
+      # Find the todo slot with this task
+      - variables:
+          task_slot: >
+            {% set ns = namespace(slot=0) %}
+            {% for i in range(1, 11) %}
+              {% set item = states('input_text.todo_item_' ~ i) %}
+              {% if task_type in item %}
+                {% set ns.slot = i %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.slot }}
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ task_slot | int(0) > 0 }}"
+            sequence:
+              - service: input_select.select_option
+                target:
+                  entity_id: "input_select.todo_status_{{ task_slot }}"
+                data:
+                  option: "{{ new_status }}"
+      
+  - alias: "After School - Reset Daily"
+    id: after_school_reset_daily
+    description: "Reset after school routine for next day"
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.after_school_active
+            - input_boolean.after_school_homework_complete
+            - input_boolean.after_school_chores_complete
+            - input_boolean.after_school_parent_review_requested
+            - input_boolean.after_school_screentime_earned
+      - service: input_number.set_value
+        target:
+          entity_id:
+            - input_number.after_school_homework_time
+            - input_number.after_school_break_time_used
+        data:
+          value: 0
+      - service: timer.cancel
+        target:
+          entity_id:
+            - timer.after_school_homework_timer
+            - timer.after_school_break_timer
+      - service: input_select.select_option
+        target:
+          entity_id: input_select.after_school_phase_override
+        data:
+          option: "Auto"

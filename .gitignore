@@ -1,0 +1,29 @@
+# Public Home Assistant Repository .gitignore
+# This is a sanitized version for public sharing
+
+# Personal secrets (should already be removed)
+secrets.yaml
+*.secret
+
+# Logs and databases
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# Runtime files
+.storage/
+.HA_VERSION
+
+# Cache and temporary files
+__pycache__/
+*.pyc
+*.tmp
+
+# Development files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db

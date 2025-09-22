@@ -1,0 +1,21 @@
+# Diagnostic Results Card
+# Shows diagnostic results from input_text entities
+
+type: entities
+title: 🔍 Diagnostic Results
+show_header_toggle: false
+entities:
+  - entity: input_text.db_status_raw
+    name: "Database Status"
+  - entity: input_text.latest_course_results_raw  
+    name: "Course Results Status"
+  - entity: input_text.individual_class_data_raw
+    name: "Individual Sensor States"
+  - entity: sensor.academic_data_status
+    name: "Academic Data Status"
+  - entity: sensor.database_connection_test
+    name: "Database Connection Test"
+  - entity: sensor.environmental_science_raw_database_query
+    name: "Environmental Science SQL Query"
+  - entity: sensor.environmental_science_database_content
+    name: "Environmental Science Template"

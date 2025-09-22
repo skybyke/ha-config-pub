@@ -1,0 +1,183 @@
+# ==============================================================================
+# Hume AI Troubleshooting Dashboard
+# ==============================================================================
+# Quick diagnostic tools to fix Hume AI audio issues
+# ==============================================================================
+
+- type: entities
+  title: 🩺 Hume AI Diagnostics
+  icon: mdi:doctor
+  show_header_toggle: false
+  entities:
+    - type: section
+      label: Quick Diagnosis
+    - type: button
+      name: "⚡ Quick Fix (Try This First)"
+      icon: mdi:lightning-bolt
+      tap_action:
+        action: call-service
+        service: script.quick_fix_hume
+    - type: button
+      name: "🩺 Run Complete Diagnosis"
+      icon: mdi:medical-bag
+      tap_action:
+        action: call-service
+        service: script.run_complete_diagnosis
+    
+    - type: section
+      label: Individual Tests
+    - type: button
+      name: "🔍 Check Hume API Response"
+      icon: mdi:api
+      tap_action:
+        action: call-service
+        service: script.diagnose_hume_api
+    - type: button
+      name: "🎵 Check Audio Data Format"
+      icon: mdi:music-note
+      tap_action:
+        action: call-service
+        service: script.check_audio_data
+    - type: button
+      name: "💾 Test Audio Save Service"
+      icon: mdi:content-save
+      tap_action:
+        action: call-service
+        service: script.test_audio_save_service
+    - type: button
+      name: "🔊 Test Full Audio Pipeline"
+      icon: mdi:speaker
+      tap_action:
+        action: call-service
+        service: script.test_full_audio_pipeline
+    - type: button
+      name: "🔈 Check Media Player Status"
+      icon: mdi:volume-high
+      tap_action:
+        action: call-service
+        service: script.check_media_player
+
+- type: entities
+  title: 🔧 System Status
+  icon: mdi:wrench
+  show_header_toggle: false
+  entities:
+    - entity: media_player.jarvis_Users_office
+      name: Target Media Player
+      secondary_info: last-changed
+    - type: attribute
+      entity: media_player.jarvis_Users_office
+      attribute: volume_level
+      name: Volume Level
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Hume API Status
+      secondary: >
+        {% if states('input_text.hume_config_id') != 'unknown' %}
+          ✅ API Key configured
+        {% else %}
+          ❌ Check API key in secrets.yaml
+        {% endif %}
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Audio Save Service (192.168.1.XXX:5555)
+      secondary: "{{ '✅ Online' if states('binary_sensor.192_168_87_174_5555_ping') == 'on' else '❌ Offline - Files cannot be saved' }}"
+
+- type: markdown
+  title: 🔍 Troubleshooting Guide
+  content: |
+    ## Common Issues & Solutions
+    
+    ### 📋 **Start Here**
+    1. Click **⚡ Quick Fix** - solves 80% of issues
+    2. If still no audio, click **🩺 Complete Diagnosis**
+    3. Check notifications for detailed error messages
+    
+    ### ❌ **"No audio heard"** 
+    **Most Common Causes:**
+    - **Volume too low**: Media player volume at {{ state_attr('media_player.jarvis_Users_office', 'volume_level') }}
+    - **API Error**: Hume API key or endpoint issue
+    - **Service Down**: Audio save service offline ({{ '✅ Online' if states('binary_sensor.192_168_87_174_5555_ping') == 'on' else '❌ Offline' }})
+    - **File Path**: Audio files not accessible via web
+    
+    ### 🔧 **Step-by-Step Diagnosis:**
+    
+    **Step 1**: 🔍 Check API Response
+    - Should show: `Status: 200, Audio Found: ✅ Yes`
+    - If not: API key issue or internet connectivity
+    
+    **Step 2**: 🎵 Check Audio Data
+    - Should show: `Audio Length: [large number]`
+    - If zero/empty: API returning no audio data
+    
+    **Step 3**: 💾 Test Save Service
+    - Should show: `Save Service Working: ✅`
+    - If not: Service at 192.168.1.XXX:5555 is down
+    
+    **Step 4**: 🔊 Test Pipeline
+    - Should play audio and show success
+    - If fails: Check media player and file access
+    
+    ### 🎯 **Expected Working State:**
+    ```
+    API Status: 200 ✅
+    Audio Data: Large base64 string ✅
+    Save Service: 200 response ✅  
+    Media Player: Available, volume > 0 ✅
+    File Access: /config/www/tts_cache/ ✅
+    ```
+    
+    ### 🆘 **If Still Broken:**
+    1. Check Home Assistant logs for errors
+    2. Verify internet connection to api.hume.ai
+    3. Test with ElevenLabs to confirm media player works
+    4. Check TTS cache directory permissions
+    5. Restart Home Assistant to reload configurations
+
+- type: entities
+  title: 🎮 Quick Tests
+  icon: mdi:gamepad-variant
+  show_header_toggle: false
+  entities:
+    - type: section
+      label: Comparison Tests
+    - type: button
+      name: "Test Google TTS (Should Work)"
+      icon: mdi:google
+      tap_action:
+        action: call-service
+        service: tts.speak
+        service_data:
+          entity_id: tts.google_translate_en_com
+          media_player_entity_id: media_player.jarvis_Users_office
+          message: "Google TTS test - if you hear this, the media player works fine."
+    - type: button
+      name: "Test ElevenLabs Amanda (Should Work)"
+      icon: mdi:account-voice
+      tap_action:
+        action: call-service
+        service: script.amanda_speak
+        service_data:
+          message: "ElevenLabs test - Amanda voice should work normally."
+    - type: button
+      name: "Test Hume AI (The Problem)"
+      icon: mdi:robot-excited
+      tap_action:
+        action: call-service
+        service: script.amanda_speak_hume
+        service_data:
+          message: "Hume AI test - this is what's not working."
+    
+    - type: section
+      label: Manual Controls
+    - entity: input_number.media_player_volume
+      name: Media Player Volume
+    - type: button
+      name: "Set Volume to 70%"
+      icon: mdi:volume-high
+      tap_action:
+        action: call-service
+        service: media_player.volume_set
+        service_data:
+          entity_id: media_player.jarvis_Users_office
+          volume_level: 0.7

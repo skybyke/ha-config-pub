@@ -1,0 +1,338 @@
+# =============================================================================
+# DOG FEEDING NOTIFICATION PACKAGE
+# =============================================================================
+# Smart dog feeding reminders with different schedules for weekdays/weekends
+
+# =============================================================================
+# INPUT DATETIMES
+# =============================================================================
+input_datetime:
+  dogs_last_fed:
+    name: "Dogs Last Fed"
+    has_date: true
+    has_time: true
+    icon: mdi:dog
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  dog_feeding_reminder_acknowledged:
+    name: "Dog Feeding Reminder Acknowledged"
+    icon: mdi:check-circle
+
+  dog_feeding_skipped:
+    name: "Dog Feeding Skipped"
+    icon: mdi:cancel
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  dog_feeding_reminder:
+    alias: "Dog Feeding Reminder"
+    description: "Remind to feed the dogs"
+    variables:
+      hours_since_fed: >
+        {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+          {{ ((now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) / 3600) | round(1) }}
+        {% else %}
+          999
+        {% endif %}
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "🐕 Time to Feed the Dogs"
+          message: "Dogs need feeding! Last fed {{ hours_since_fed }} hours ago."
+          data:
+            tag: "dog_feeding"
+            priority: "default"
+            actions:
+              - action: "DOG_FEEDING_HANDLED"
+                title: "✅ I've got it"
+              - action: "DOG_FEEDING_SNOOZE"
+                title: "⏰ Snooze"
+              - action: "DOG_FEEDING_SKIP"
+                title: "⏭️ Skip"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "🐕 Time to Feed the Dogs"
+          message: "Dogs need feeding! Last fed {{ hours_since_fed }} hours ago."
+          data:
+            tag: "dog_feeding"
+            priority: "default"
+            actions:
+              - action: "DOG_FEEDING_HANDLED"
+                title: "✅ I've got it"
+              - action: "DOG_FEEDING_SNOOZE"
+                title: "⏰ Snooze"
+              - action: "DOG_FEEDING_SKIP"
+                title: "⏭️ Skip"
+
+      - service: logbook.log
+        data:
+          name: "Dog Feeding"
+          message: "Dog feeding reminder sent - last fed {{ hours_since_fed }} hours ago"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Weekday morning reminder - 9:00 AM
+  - id: dog_feeding_weekday_morning
+    alias: "Dog Feeding - Weekday Morning"
+    description: "Dog feeding reminder at 9:00 AM on weekdays"
+    trigger:
+      - platform: time
+        at: "09:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - mon
+          - tue
+          - wed
+          - thu
+          - fri
+      - condition: template
+        value_template: >
+          {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+            {{ (now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) > (5 * 3600) }}
+          {% else %}
+            true
+          {% endif %}
+      - condition: state
+        entity_id: input_boolean.dog_feeding_reminder_acknowledged
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.dog_feeding_skipped
+        state: 'off'
+    action:
+      - service: script.dog_feeding_reminder
+
+  # Weekend morning reminder - 10:00 AM
+  - id: dog_feeding_weekend_morning
+    alias: "Dog Feeding - Weekend Morning"
+    description: "Dog feeding reminder at 10:00 AM on weekends"
+    trigger:
+      - platform: time
+        at: "10:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - sat
+          - sun
+      - condition: template
+        value_template: >
+          {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+            {{ (now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) > (5 * 3600) }}
+          {% else %}
+            true
+          {% endif %}
+      - condition: state
+        entity_id: input_boolean.dog_feeding_reminder_acknowledged
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.dog_feeding_skipped
+        state: 'off'
+    action:
+      - service: script.dog_feeding_reminder
+
+  # Evening reminder - 7:00 PM daily
+  - id: dog_feeding_evening
+    alias: "Dog Feeding - Evening Reminder"
+    description: "Dog feeding reminder at 7:00 PM every day"
+    trigger:
+      - platform: time
+        at: "19:00:00"
+    condition:
+      - condition: template
+        value_template: >
+          {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+            {{ (now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) > (5 * 3600) }}
+          {% else %}
+            true
+          {% endif %}
+      - condition: state
+        entity_id: input_boolean.dog_feeding_reminder_acknowledged
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.dog_feeding_skipped
+        state: 'off'
+    action:
+      - service: script.dog_feeding_reminder
+
+  # Handle notification responses
+  - id: dog_feeding_responses
+    alias: "Dog Feeding - Handle Responses"
+    description: "Process responses from dog feeding notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "DOG_FEEDING_HANDLED"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "DOG_FEEDING_SNOOZE"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "DOG_FEEDING_SKIP"
+    action:
+      - choose:
+          # User says they've got it - mark as handled and update feeding time
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'DOG_FEEDING_HANDLED' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.dog_feeding_reminder_acknowledged
+              - service: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.dogs_last_fed
+                data:
+                  timestamp: "{{ now().timestamp() }}"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Dogs marked as fed - thank you!"
+                  data:
+                    tag: "dog_feeding_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Dogs marked as fed - thank you!"
+                  data:
+                    tag: "dog_feeding_confirmation"
+              - service: logbook.log
+                data:
+                  name: "Dog Feeding"
+                  message: "Dogs feeding marked as completed"
+
+          # User wants to snooze - wait 30 minutes then remind again
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'DOG_FEEDING_SNOOZE' }}"
+            sequence:
+              - delay:
+                  minutes: 30
+              - condition: template
+                value_template: >
+                  {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+                    {{ (now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) > (5 * 3600) }}
+                  {% else %}
+                    true
+                  {% endif %}
+              - condition: state
+                entity_id: input_boolean.dog_feeding_reminder_acknowledged
+                state: 'off'
+              - condition: state
+                entity_id: input_boolean.dog_feeding_skipped
+                state: 'off'
+              - service: script.dog_feeding_reminder
+
+          # User wants to skip this feeding
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'DOG_FEEDING_SKIP' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.dog_feeding_skipped
+              - service: notify.mobile_app_device
+                data:
+                  message: "⏭️ Dog feeding skipped for now"
+                  data:
+                    tag: "dog_feeding_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "⏭️ Dog feeding skipped for now"
+                  data:
+                    tag: "dog_feeding_confirmation"
+              - service: logbook.log
+                data:
+                  name: "Dog Feeding"
+                  message: "Dog feeding skipped"
+
+  # Reset acknowledgment and skip flags when dogs are actually fed
+  - id: dog_feeding_auto_reset
+    alias: "Dog Feeding - Auto Reset When Fed"
+    description: "Reset flags when dogs_last_fed is updated (actual feeding detected)"
+    trigger:
+      - platform: state
+        entity_id: input_datetime.dogs_last_fed
+    condition:
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: input_boolean.dog_feeding_reminder_acknowledged
+            state: 'on'
+          - condition: state
+            entity_id: input_boolean.dog_feeding_skipped
+            state: 'on'
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.dog_feeding_reminder_acknowledged
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.dog_feeding_skipped
+      - service: logbook.log
+        data:
+          name: "Dog Feeding"
+          message: "Dog feeding flags reset - dogs_last_fed updated"
+
+  # Daily reset at midnight (clear skip flags for new day)
+  - id: dog_feeding_daily_reset
+    alias: "Dog Feeding - Daily Reset"
+    description: "Reset skip flags at midnight for new day"
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.dog_feeding_reminder_acknowledged
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.dog_feeding_skipped
+
+# =============================================================================
+# SENSORS
+# =============================================================================
+sensor:
+  - platform: template
+    sensors:
+      dog_feeding_status:
+        friendly_name: "Dog Feeding Status"
+        value_template: >
+          {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+            {% set hours_ago = ((now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) / 3600) | round(1) %}
+            {% if hours_ago < 5 %}
+              Fed {{ hours_ago }}h ago
+            {% elif is_state('input_boolean.dog_feeding_skipped', 'on') %}
+              Skipped ({{ hours_ago }}h ago)
+            {% elif is_state('input_boolean.dog_feeding_reminder_acknowledged', 'on') %}
+              Acknowledged ({{ hours_ago }}h ago)
+            {% else %}
+              Need feeding ({{ hours_ago }}h ago)
+            {% endif %}
+          {% else %}
+            Unknown
+          {% endif %}
+        icon_template: >
+          {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+            {% set hours_ago = ((now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) / 3600) | round(1) %}
+            {% if hours_ago < 5 %}
+              mdi:dog
+            {% else %}
+              mdi:dog-side
+            {% endif %}
+          {% else %}
+            mdi:help-circle
+          {% endif %}
+
+      hours_since_dogs_fed:
+        friendly_name: "Hours Since Dogs Fed"
+        value_template: >
+          {% if states('input_datetime.dogs_last_fed') not in ['unknown', 'unavailable'] %}
+            {{ ((now().timestamp() - as_timestamp(states('input_datetime.dogs_last_fed'))) / 3600) | round(1) }}
+          {% else %}
+            999
+          {% endif %}
+        unit_of_measurement: "hours"
+        icon_template: mdi:clock-outline

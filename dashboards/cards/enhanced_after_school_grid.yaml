@@ -1,0 +1,552 @@
+type: grid
+cards:
+  - type: custom:tailwindcss-template-card
+    entities:
+      - input_datetime.m1_last_pee
+      - input_datetime.m1_last_poo
+      - input_datetime.m2_last_pee
+      - input_datetime.m2_last_poo
+      - input_datetime.dogs_last_fed
+    content: >
+      <!-- Consistent Card Styles - Embedded Version --> <div
+      style="background-color: rgb(31 41 55); border: 1px solid rgb(55 65 81 /
+      0.5); border-radius: 1rem; padding: 1rem; box-shadow: 0 25px 50px -12px
+      rgb(0 0 0 / 0.25); position: relative; overflow: hidden;">
+        <!-- Background Gradient -->
+        <div style="position: absolute; inset: 0; background: linear-gradient(to bottom right, rgb(139 92 246 / 0.1), transparent, rgb(124 58 237 / 0.1));"></div>
+
+        <!-- Circular Activity Widgets -->
+        {% set activities = [
+          {'entity': 'input_datetime.m1_last_pee', 'icon': 'mdi:water', 'color': 'purple', 'dog': 'M1', 'type': 'pee', 'script': 'script.update_m1_pee', 'max_hours': 5},
+          {'entity': 'input_datetime.m1_last_poo', 'icon': 'mdi:emoticon-poop', 'color': 'purple', 'dog': 'M1', 'type': 'poo', 'script': 'script.update_m1_poo', 'max_hours': 5},
+          {'entity': 'input_datetime.dogs_last_fed', 'icon': 'mdi:food-drumstick', 'color': 'green', 'dog': 'Both', 'type': 'fed', 'script': 'script.dogs_last_fed', 'max_hours': 10},
+          {'entity': 'input_datetime.m2_last_pee', 'icon': 'mdi:water', 'color': 'cyan', 'dog': 'M2', 'type': 'pee', 'script': 'script.update_m2_pee', 'max_hours': 5},
+          {'entity': 'input_datetime.m2_last_poo', 'icon': 'mdi:emoticon-poop', 'color': 'cyan', 'dog': 'M2', 'type': 'poo', 'script': 'script.update_m2_poo', 'max_hours': 5}
+        ] %}
+
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; position: relative; z-index: 10;">
+          {% for item in activities %}
+            {% set entity_state = states(item.entity) %}
+            {% set time_display = '-' %}
+            {% set last_timestamp = None %}
+            {% set progress = 100 %}
+
+            {% if entity_state not in ['unavailable', 'unknown', ''] %}
+              {% set last_timestamp = as_timestamp(entity_state, None) %}
+            {% endif %}
+
+            {% if last_timestamp is not none %}
+              {% set current_timestamp = now().timestamp() %}
+              {% set hours_since = (current_timestamp - last_timestamp) / 3600 %}
+              {% set minutes_since = ((current_timestamp - last_timestamp) / 60) | round(0) | int(0) %}
+              {% set progress = (1 - (hours_since / item.max_hours)) * 100 %}
+              {% set progress = [progress, 100] | min %}
+              {% set progress = [progress, 0] | max %}
+
+              <!-- Time display and badge color -->
+              {% if minutes_since < 60 %}
+                {% set time_display = minutes_since | int(0) ~ 'm' %}
+                {% set badge_color = 'rgb(5 150 105)' %}
+              {% else %}
+                {% set time_display = hours_since | int(0) ~ 'h' %}
+                {% if item.entity == 'input_datetime.dogs_last_fed' %}
+                  {% if hours_since < 8 %}
+                    {% set badge_color = 'rgb(22 163 74)' %}
+                  {% elif hours_since < 10 %}
+                    {% set badge_color = 'rgb(202 138 4)' %}
+                  {% else %}
+                    {% set badge_color = 'rgb(220 38 38)' %}
+                  {% endif %}
+                {% else %}
+                  {% if hours_since < 6 %}
+                    {% set badge_color = 'rgb(22 163 74)' %}
+                  {% elif hours_since < 8 %}
+                    {% set badge_color = 'rgb(202 138 4)' %}
+                  {% else %}
+                    {% set badge_color = 'rgb(220 38 38)' %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% else %}
+              {% set badge_color = 'rgb(75 85 99)' %}
+              {% set time_display = 'N/A' %}
+            {% endif %}
+
+            <!-- Define colors based on item type using consistent values -->
+            {% if item.color == 'purple' %}
+              {% set circle_bg = 'rgb(88 28 135 / 0.3)' %}
+              {% set stroke_color = 'rgb(88 28 135 / 0.4)' %}
+              {% set fill_color = 'rgb(168 85 247)' %}
+              {% set icon_color = 'rgb(196 181 253)' %}
+            {% elif item.color == 'cyan' %}
+              {% set circle_bg = 'rgb(22 78 99 / 0.3)' %}
+              {% set stroke_color = 'rgb(22 78 99 / 0.4)' %}
+              {% set fill_color = 'rgb(34 211 238)' %}
+              {% set icon_color = 'rgb(165 243 252)' %}
+            {% else %}
+              {% set circle_bg = 'rgb(22 101 52 / 0.3)' %}
+              {% set stroke_color = 'rgb(22 101 52 / 0.4)' %}
+              {% set fill_color = 'rgb(34 197 94)' %}
+              {% set icon_color = 'rgb(134 239 172)' %}
+            {% endif %}
+
+            <!-- SVG progress calculation -->
+            {% set circumference = 251.2 %}
+            {% set dashoffset = circumference * (1 - progress/100) %}
+
+            <!-- Individual Activity Circle -->
+            <div style="position: relative;">
+              <div style="width: 100%; aspect-ratio: 1/1; border-radius: 9999px; background-color: {{ circle_bg }}; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s;"
+                   onclick="hass.callService('script', '{{ item.script|replace('script.', '') }}');"
+                   title="Tap to update {{ item.dog }} {{ item.type }}"
+                   onmouseover="this.style.filter='brightness(1.25)'"
+                   onmouseout="this.style.filter='brightness(1)'">
+
+                <!-- Progress Ring -->
+                <svg style="position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg);" viewBox="0 0 100 100">
+                  <!-- Background circle -->
+                  <circle stroke="{{ stroke_color }}" stroke-width="10" fill="none" r="40" cx="50" cy="50"/>
+                  <!-- Progress circle -->
+                  <circle stroke="{{ fill_color }}" stroke-width="10" stroke-linecap="round"
+                          stroke-dasharray="{{ circumference }}" stroke-dashoffset="{{ dashoffset }}"
+                          fill="none" r="40" cx="50" cy="50" style="transition: all 0.5s ease-in-out;"/>
+                </svg>
+
+                <!-- Center Icon -->
+                <ha-icon icon="{{ item.icon }}" style="color: {{ icon_color }}; font-size: 1.875rem; z-index: 10;"></ha-icon>
+
+                <!-- Time Badge -->
+                <div style="position: absolute; top: -0.5rem; background-color: {{ badge_color }}; color: white; font-size: 1rem; font-weight: 500; border-radius: 9999px; padding: 0.125rem 0.5rem; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);">
+                  {{ time_display }}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    ignore_line_breaks: true
+  - type: heading
+    icon: ""
+    heading_style: subtitle
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set phase = states('sensor.after_school_phase') %} {% set is_active =
+      is_state('input_boolean.after_school_active', 'on') %} {% set
+      phase_override = states('input_select.after_school_phase_override') %} {%
+      set show_animations = is_active or phase_override != 'Auto' %}
+
+      {# Define phase-specific color themes #}
+      {% if phase == 'Welcome Home' %}
+        {% set primary_color = 'rgb(34 197 94)' %}
+        {% set secondary_color = 'rgb(16 185 129)' %}
+        {% set glow_color = 'rgb(34 197 94 / 0.4)' %}
+        {% set accent_color = 'rgb(134 239 172)' %}
+      {% elif phase == 'Homework & Chores' %}
+        {% set primary_color = 'rgb(251 146 60)' %}
+        {% set secondary_color = 'rgb(249 115 22)' %}
+        {% set glow_color = 'rgb(251 146 60 / 0.4)' %}
+        {% set accent_color = 'rgb(254 215 170)' %}
+      {% elif phase == 'Parent Review' %}
+        {% set primary_color = 'rgb(168 85 247)' %}
+        {% set secondary_color = 'rgb(147 51 234)' %}
+        {% set glow_color = 'rgb(168 85 247 / 0.4)' %}
+        {% set accent_color = 'rgb(196 181 253)' %}
+      {% elif phase == 'Relax' %}
+        {% set primary_color = 'rgb(236 72 153)' %}
+        {% set secondary_color = 'rgb(219 39 119)' %}
+        {% set glow_color = 'rgb(236 72 153 / 0.4)' %}
+        {% set accent_color = 'rgb(251 207 232)' %}
+      {% else %}
+        {% set primary_color = 'rgb(59 130 246)' %}
+        {% set secondary_color = 'rgb(37 99 235)' %}
+        {% set glow_color = 'rgb(59 130 246 / 0.4)' %}
+        {% set accent_color = 'rgb(147 197 253)' %}
+      {% endif %}
+
+      <!-- Enhanced After School Card with Phase-Specific Colors --> <div
+      style="background: {{ 'rgb(17 24 39)' if show_animations else 'rgb(31 41
+      55)' }};
+                  border: {{ '1px solid ' + glow_color if show_animations else '1px solid rgb(55 65 81 / 0.5)' }};
+                  border-radius: 1.25rem; padding: 2rem;
+                  box-shadow: {{ '0 25px 50px -12px rgb(0 0 0 / 0.4), inset 0 0 80px ' + glow_color.replace('0.4', '0.15') + ', inset 0 0 40px ' + accent_color.replace('rgb(', 'rgb(').replace(')', ' / 0.1)') if show_animations else '0 25px 50px -12px rgb(0 0 0 / 0.25)' }};
+                  position: relative; overflow: hidden;
+                  transform: {{ 'scale(1.02)' if show_animations else 'scale(1)' }};
+                  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);">
+
+        <!-- Animated Inner Glow Effects for Active State -->
+        {% if show_animations %}
+        <!-- Primary animated glow ring -->
+        <div style="position: absolute; top: 50%; left: 50%; width: 300px; height: 300px;
+                    transform: translate(-50%, -50%); border-radius: 9999px;
+                    background: radial-gradient(circle, {{ glow_color }} 0%, {{ accent_color.replace(')', ' / 0.2)') }} 30%, transparent 70%);
+                    animation: innerGlow 4s infinite ease-in-out;"></div>
+
+        <!-- Secondary slower glow pulse -->
+        <div style="position: absolute; top: 50%; left: 50%; width: 200px; height: 200px;
+                    transform: translate(-50%, -50%); border-radius: 9999px;
+                    background: radial-gradient(circle, {{ secondary_color.replace(')', ' / 0.3)') }} 0%, {{ primary_color.replace(')', ' / 0.15)') }} 40%, transparent 70%);
+                    animation: innerGlow 6s infinite ease-in-out reverse;"></div>
+
+        <!-- Subtle outer rim glow -->
+        <div style="position: absolute; inset: -2px; border-radius: 1.25rem;
+                    background: linear-gradient(45deg, transparent, {{ glow_color.replace('0.4', '0.1') }}, transparent, {{ accent_color.replace(')', ' / 0.1)') }}, transparent);
+                    animation: rimGlow 8s infinite linear; z-index: -1;"></div>
+
+        <!-- Floating glow particles -->
+        <div style="position: absolute; top: 20%; right: 15%; width: 8px; height: 8px;
+                    background: {{ accent_color.replace(')', ' / 0.6)') }}; border-radius: 9999px;
+                    animation: floatParticle 5s infinite ease-in-out;"></div>
+        <div style="position: absolute; bottom: 25%; left: 20%; width: 6px; height: 6px;
+                    background: {{ primary_color.replace(')', ' / 0.7)') }}; border-radius: 9999px;
+                    animation: floatParticle 7s infinite ease-in-out reverse;"></div>
+        <div style="position: absolute; top: 60%; right: 25%; width: 4px; height: 4px;
+                    background: {{ secondary_color.replace(')', ' / 0.8)') }}; border-radius: 9999px;
+                    animation: floatParticle 6s infinite ease-in-out 2s;"></div>
+        {% endif %}
+
+        <!-- Header with Enhanced Styling -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; position: relative; z-index: 10;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 3.5rem; height: 3.5rem;
+                        background: {{ 'rgb(255 255 255 / 0.2)' if show_animations else 'rgb(59 130 246)' }};
+                        border: {{ '2px solid rgb(255 255 255 / 0.3)' if show_animations else 'none' }};
+                        border-radius: 1rem; display: flex; align-items: center; justify-content: center;
+                        box-shadow: {{ '0 8px 32px rgb(0 0 0 / 0.2)' if show_animations else 'none' }};">
+              <ha-icon icon="mdi:home-account" style="color: white; font-size: 1.5rem; filter: {{ 'drop-shadow(0 2px 4px rgb(0 0 0 / 0.3))' if show_animations else 'none' }};"></ha-icon>
+            </div>
+            <div>
+              <h2 style="font-size: 2rem; font-weight: 700; color: white; margin: 0;
+                         text-shadow: {{ '0 2px 4px rgb(0 0 0 / 0.3)' if show_animations else 'none' }};
+                         letter-spacing: -0.025em;">After School Mode</h2>
+              {% if show_animations %}
+              <div style="font-size: 0.875rem; color: rgb(255 255 255 / 0.8); margin-top: 0.25rem; font-weight: 500;">
+                Active Session • {{ phase }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <!-- Status Indicator -->
+            <div style="background: {{ 'rgb(255 255 255 / 0.2)' if show_animations else 'rgb(59 130 246 / 0.2)' }};
+                        color: {{ 'white' if show_animations else 'rgb(147 197 253)' }};
+                        padding: 0.5rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 600;
+                        border: {{ '1px solid rgb(255 255 255 / 0.3)' if show_animations else '1px solid rgb(59 130 246 / 0.3)' }};
+                        backdrop-filter: blur(8px);">
+              {{ phase if show_animations else 'Inactive' }}
+            </div>
+            {% if show_animations %}
+            <!-- Pulsing Active Indicator -->
+            <div style="width: 1rem; height: 1rem; background: rgb(34 197 94); border-radius: 9999px;
+                        animation: pulse 2s infinite; box-shadow: 0 0 0 0.25rem rgb(34 197 94 / 0.3);"></div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Enhanced Phase Timeline -->
+        <div style="margin-bottom: 2rem; position: relative; z-index: 10;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            {% set phases = [
+              {'name': 'Welcome', 'time': '3:30', 'icon': 'mdi:home-heart', 'active': phase == 'Welcome Home'},
+              {'name': 'Study Time', 'time': '4:30', 'icon': 'mdi:book-open-variant', 'active': phase == 'Homework & Chores'},
+              {'name': 'Review', 'time': '5:00', 'icon': 'mdi:account-check', 'active': phase == 'Parent Review'},
+              {'name': 'Relax', 'time': '6:00', 'icon': 'mdi:chair-rolling', 'active': phase == 'Relax'}
+            ] %}
+            {% for p in phases %}
+            <div style="flex: 1; text-align: center; position: relative;">
+              <!-- Connection Line -->
+              {% if not loop.last %}
+              <div style="position: absolute; top: 1.25rem; left: 60%; right: -40%; height: 2px;
+                          background: {{ 'rgb(255 255 255 / 0.3)' if show_animations else 'rgb(55 65 81)' }}; z-index: 0;"></div>
+              {% endif %}
+
+              <!-- Phase Circle -->
+              <div style="width: 3rem; height: 3rem; margin: 0 auto 0.5rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+                          background: {{ 'linear-gradient(135deg, ' + primary_color + ', ' + secondary_color + ')' if (p.active and show_animations) else ('rgb(255 255 255 / 0.1)' if show_animations else 'rgb(55 65 81 / 0.5)') }};
+                          border: {{ '2px solid ' + accent_color if (p.active and show_animations) else ('1px solid rgb(255 255 255 / 0.2)' if show_animations else '1px solid rgb(107 114 128)') }};
+                          position: relative; z-index: 10;
+                          box-shadow: {{ '0 0 20px ' + glow_color.replace('0.4', '0.6') + ', 0 4px 16px rgb(0 0 0 / 0.3)' if (p.active and show_animations) else 'none' }};
+                          transform: {{ 'scale(1.15)' if (p.active and show_animations) else 'scale(1)' }};
+                          transition: all 0.3s ease;">
+                <ha-icon icon="{{ p.icon }}" style="color: {{ 'white' if (p.active and show_animations) else 'white' }}; font-size: 1.125rem;
+                         filter: {{ 'drop-shadow(0 2px 4px rgb(0 0 0 / 0.5))' if (p.active and show_animations) else 'none' }};"></ha-icon>
+
+                <!-- Active pulse ring for current phase -->
+                {% if p.active and show_animations %}
+                <div style="position: absolute; inset: -4px; border-radius: 9999px;
+                           background: linear-gradient(45deg, transparent, {{ glow_color }}, transparent, {{ accent_color.replace(')', ' / 0.4)') }}, transparent);
+                           animation: pulse 2s infinite; z-index: -1;"></div>
+                {% endif %}
+              </div>
+
+              <!-- Phase Labels -->
+              <div style="color: {{ 'white' if (p.active and show_animations) else ('rgb(255 255 255 / 0.8)' if show_animations else 'rgb(156 163 175)') }};
+                          font-size: 0.875rem; font-weight: {{ '700' if (p.active and show_animations) else '500' }};
+                          text-shadow: {{ '0 1px 2px rgb(0 0 0 / 0.3)' if show_animations else 'none' }};">
+                {{ p.name }}
+              </div>
+              <div style="color: {{ 'rgb(255 255 255 / 0.7)' if show_animations else 'rgb(107 114 128)' }};
+                          font-size: 0.75rem; margin-top: 0.25rem; font-weight: 500;">
+                {{ p.time }}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Current Mode Instructions with Enhanced Styling -->
+        <div style="background: {{ 'rgb(255 255 255 / 0.1)' if show_animations else 'rgb(55 65 81 / 0.3)' }};
+                    border: {{ '1px solid rgb(255 255 255 / 0.2)' if show_animations else '1px solid rgb(75 85 99 / 0.3)' }};
+                    border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem;
+                    backdrop-filter: blur(8px); position: relative; z-index: 10;">
+          <h3 style="color: {{ 'white' if show_animations else 'rgb(147 197 253)' }}; font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem;
+                     text-shadow: {{ '0 1px 2px rgb(0 0 0 / 0.3)' if show_animations else 'none' }};">
+            <ha-icon icon="mdi:information-outline" style="font-size: 1.125rem;"></ha-icon>
+            Current Instructions
+          </h3>
+
+          {% if phase == 'Welcome Home' %}
+          <div style="color: {{ 'rgb(255 255 255 / 0.9)' if show_animations else 'rgb(203 213 225)' }}; font-size: 0.875rem; line-height: 1.6;">
+            <p style="margin: 0 0 0.75rem 0;">🏠 <strong>Welcome home!</strong> You've made it through another school day.</p>
+            <p style="margin: 0 0 0.75rem 0;">🥤 Get a healthy snack and some water</p>
+            <p style="margin: 0;">⏰ Take a few minutes to decompress</p>
+          </div>
+
+          {% elif phase == 'Homework & Chores' %}
+          <div style="color: {{ 'rgb(255 255 255 / 0.9)' if show_animations else 'rgb(203 213 225)' }}; font-size: 0.875rem; line-height: 1.6;">
+            <p style="margin: 0 0 0.75rem 0;">📚 <strong>Focus time!</strong> Start with your most challenging homework first</p>
+            <p style="margin: 0 0 0.75rem 0;">🎯 Try setting a 10 minute work timer and then a 5 minute break</p>
+            <p style="margin: 0 0 0.75rem 0;">🧹 Complete any daily chores between homework/study sessions</p>
+            <p style="margin: 0 0 0.75rem 0;">📝 Update your todo list as you complete items</p>
+            <p style="margin: 0;">🔔 Request parent review when everything is finished</p>
+          </div>
+
+          {% elif phase == 'Parent Review' %}
+          <div style="color: {{ 'rgb(255 255 255 / 0.9)' if show_animations else 'rgb(203 213 225)' }}; font-size: 0.875rem; line-height: 1.6;">
+            <p style="margin: 0 0 0.75rem 0;">👥 <strong>Review time!</strong> Show parents your completed work</p>
+            <p style="margin: 0 0 0.75rem 0;">📋 Go through your checklist together</p>
+            <p style="margin: 0 0 0.75rem 0;">🗣️ Discuss any challenges you faced today</p>
+            <p style="margin: 0 0 0.75rem 0;">📅 Plan for tomorrow's activities</p>
+            <p style="margin: 0;">⭐ Celebrate your accomplishments!</p>
+          </div>
+
+          {% elif phase == 'Relax' %}
+          <div style="color: {{ 'rgb(255 255 255 / 0.9)' if show_animations else 'rgb(203 213 225)' }}; font-size: 0.875rem; line-height: 1.6;">
+            <p style="margin: 0 0 0.75rem 0;">🎉 <strong>Excellent work!</strong> All your tasks have been completed and approved</p>
+            <p style="margin: 0 0 0.75rem 0;">📱 Enjoy the rest of your screentime - you've earned it!</p>
+            <p style="margin: 0 0 0.75rem 0;">🎮 Play games, watch videos, or chat with friends</p>
+            <p style="margin: 0 0 0.75rem 0;">🧘‍♀️ Take time to relax and unwind</p>
+            <p style="margin: 0;">✨ Reward yourself for a productive day!</p>
+          </div>
+
+          {% else %}
+          <div style="color: {{ 'rgb(255 255 255 / 0.9)' if show_animations else 'rgb(203 213 225)' }}; font-size: 0.875rem; line-height: 1.6;">
+            <p style="margin: 0;">🤔 <strong>After school mode is inactive.</strong> The routine will begin automatically at 3:30 PM on weekdays.</p>
+          </div>
+          {% endif %}
+        </div>
+
+
+        <!-- Enhanced Action Buttons -->
+        {% if phase == 'Homework & Chores' and is_active %}
+        <div style="display: flex; gap: 0.75rem; position: relative; z-index: 10;">
+          {% if not is_state('input_boolean.after_school_parent_review_requested', 'on') %}
+          <button style="flex: 1; background: linear-gradient(135deg, rgb(16 185 129), rgb(5 150 105)); color: white;
+                         padding: 1rem 1.5rem; border-radius: 0.75rem; border: none; font-weight: 600; font-size: 0.875rem;
+                         cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgb(5 150 105 / 0.3);
+                         border: 1px solid rgb(255 255 255 / 0.2);"
+                  onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 24px rgb(5 150 105 / 0.4)'"
+                  onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 16px rgb(5 150 105 / 0.3)'"
+                  onclick="hass.callService('script', 'after_school_request_review')">
+            <ha-icon icon="mdi:eye-check" style="font-size: 1rem; margin-right: 0.5rem;"></ha-icon>
+            I'm Ready for Review!
+          </button>
+          {% else %}
+          <div style="flex: 1; background: rgb(251 146 60 / 0.3); color: rgb(254 240 138);
+                      padding: 1rem 1.5rem; border-radius: 0.75rem; text-align: center; font-size: 0.875rem; font-weight: 600;
+                      border: 1px solid rgb(251 146 60 / 0.4); backdrop-filter: blur(8px);">
+            <ha-icon icon="mdi:clock-outline" style="font-size: 1rem; margin-right: 0.5rem;"></ha-icon>
+            Waiting for Parent Review
+          </div>
+          {% endif %}
+        </div>
+        {% elif phase == 'Parent Review' and is_active %}
+        <div style="background: rgb(168 85 247 / 0.3); color: rgb(196 181 253);
+                    padding: 1rem 1.5rem; border-radius: 0.75rem; text-align: center; font-size: 0.875rem; font-weight: 600;
+                    border: 1px solid rgb(168 85 247 / 0.4); backdrop-filter: blur(8px); position: relative; z-index: 10;">
+          <ha-icon icon="mdi:account-check" style="font-size: 1rem; margin-right: 0.5rem;"></ha-icon>
+          Parent Review in Progress
+        </div>
+        {% elif phase == 'Welcome Home' and is_active %}
+        <div style="background: rgb(34 197 94 / 0.3); color: rgb(134 239 172);
+                    padding: 1rem 1.5rem; border-radius: 0.75rem; text-align: center; font-size: 0.875rem; font-weight: 600;
+                    border: 1px solid rgb(34 197 94 / 0.4); backdrop-filter: blur(8px); position: relative; z-index: 10;">
+          <ha-icon icon="mdi:home-heart" style="font-size: 1rem; margin-right: 0.5rem;"></ha-icon>
+          Welcome Home! Transition to Study Time Soon
+        </div>
+        {% elif phase == 'Relax' and is_active %}
+        <div style="background: rgb(168 85 247 / 0.3); color: rgb(196 181 253);
+                    padding: 1rem 1.5rem; border-radius: 0.75rem; text-align: center; font-size: 0.875rem; font-weight: 600;
+                    border: 1px solid rgb(168 85 247 / 0.4); backdrop-filter: blur(8px); position: relative; z-index: 10;">
+          <ha-icon icon="mdi:party-popper" style="font-size: 1rem; margin-right: 0.5rem;"></ha-icon>
+          All Done! Enjoy Your Free Time 🎉
+        </div>
+        {% endif %}
+      </div>
+
+      <style>
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.1; }
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-10px); }
+        }
+        @keyframes innerGlow {
+          0%, 100% {
+            opacity: 0.3;
+            transform: translate(-50%, -50%) scale(2.5);
+          }
+          50% {
+            opacity: 0.6;
+            transform: translate(-50%, -50%) scale(5);
+          }
+        }
+
+        @keyframes floatParticle {
+          0%, 100% {
+            transform: translateY(0px) translateX(0px);
+            opacity: 0.4;
+          }
+          25% {
+            transform: translateY(-8px) translateX(4px);
+            opacity: 0.8;
+          }
+          50% {
+            transform: translateY(-12px) translateX(-2px);
+            opacity: 1;
+          }
+          75% {
+            transform: translateY(-6px) translateX(6px);
+            opacity: 0.6;
+          }
+        }
+      </style>
+    entities:
+      - sensor.after_school_phase
+      - input_boolean.after_school_active
+      - input_boolean.after_school_parent_review_requested
+      - binary_sensor.after_school_screentime_available
+    ignore_line_breaks: true
+  - type: heading
+    icon: ""
+    heading_style: subtitle
+  - type: custom:tailwindcss-template-card
+    entities:
+      - sensor.bird_buddy_recent_visitor
+      - sensor.bird_buddy_battery
+    content: >
+      <!-- Consistent Card Styles - Green Nature Theme --> <div
+      style="background-color: rgb(31 41 55); border: 1px solid rgb(55 65 81 /
+      0.5); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 25px 50px -12px
+      rgb(0 0 0 / 0.25); position: relative; overflow: hidden; height: 100%;
+      display: flex; flex-direction: column;">
+        <!-- Background Gradient -->
+        <div style="position: absolute; inset: 0; background: linear-gradient(to bottom right, rgb(34 197 94 / 0.1), transparent, rgb(16 185 129 / 0.1));"></div>
+
+        <!-- Header -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; position: relative; z-index: 10;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 2.5rem; height: 2.5rem; background-color: rgb(34 197 94); border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;">
+              <ha-icon icon="mdi:bird" style="color: white; font-size: 1.125rem;"></ha-icon>
+            </div>
+            <h2 style="font-size: 1.5rem; font-weight: 600; color: white;">Bird Buddy</h2>
+          </div>
+
+          <!-- Battery Status -->
+          {% set battery = states('sensor.bird_buddy_battery') | int(default=0) %}
+          {% if battery >= 70 %}
+            {% set battery_bg = 'rgb(22 101 52 / 0.2)' %}
+            {% set battery_text = 'rgb(134 239 172)' %}
+            {% set battery_icon = 'mdi:battery' %}
+          {% elif battery >= 30 %}
+            {% set battery_bg = 'rgb(234 179 8 / 0.2)' %}
+            {% set battery_text = 'rgb(254 240 138)' %}
+            {% set battery_icon = 'mdi:battery-60' %}
+          {% else %}
+            {% set battery_bg = 'rgb(220 38 38 / 0.2)' %}
+            {% set battery_text = 'rgb(248 113 113)' %}
+            {% set battery_icon = 'mdi:battery-20' %}
+          {% endif %}
+
+          <div style="background-color: {{ battery_bg }}; color: {{ battery_text }}; padding: 0.375rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;">
+            <ha-icon icon="{{ battery_icon }}" style="font-size: 0.875rem;"></ha-icon>
+            <span style="font-weight: 500;">{{ battery }}%</span>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div style="flex: 1; position: relative; z-index: 10;">
+          {% set species = states('sensor.bird_buddy_recent_visitor') %}
+          {% set image_url = state_attr('sensor.bird_buddy_recent_visitor', 'entity_picture') %}
+          {% if species not in ['unknown', 'unavailable', ''] and image_url %}
+            <!-- Recent Visitor Display -->
+            <div style="display: flex; flex-direction: column; gap: 1rem; height: 100%;">
+              <!-- Bird Image Container -->
+              <div style="position: relative; border-radius: 0.75rem; overflow: hidden; background-color: rgb(55 65 81 / 0.2); border: 1px solid rgb(107 114 128 / 0.3); flex: 1; min-height: 320px;">
+                <!-- Dark background for contrast -->
+                <div style="background: linear-gradient(to bottom right, rgb(17 24 39), rgb(31 41 55)); height: 100%; display: flex; align-items: center; justify-content: center;">
+                  <img src="{{ image_url }}"
+                       style="width: 100%; height: 100%; object-fit: contain; max-height: 400px;"
+                       alt="{{ species }}">
+                </div>
+
+                <!-- Species Label Overlay -->
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 1rem; background: linear-gradient(to top, rgb(17 24 39 / 0.9), rgb(17 24 39 / 0.6), transparent);">
+                  <div style="display: flex; align-items: end; justify-content: space-between;">
+                    <div>
+                      <span style="font-size: 0.75rem; color: rgb(134 239 172); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em;">Recent Visitor</span>
+                      <h3 style="font-size: 1.25rem; font-weight: bold; color: white; margin-top: 0.25rem;">{{ species }}</h3>
+                    </div>
+                    <div style="width: 2rem; height: 2rem; background-color: rgb(34 197 94 / 0.3); border: 1px solid rgb(34 197 94 / 0.4); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                      <ha-icon icon="mdi:check-circle" style="color: rgb(134 239 172); font-size: 1rem;"></ha-icon>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          {% else %}
+            <!-- No Visitor State -->
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 320px; padding: 2rem 0;">
+              <div style="width: 5rem; height: 5rem; background-color: rgb(75 85 99 / 0.3); border-radius: 9999px; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                <ha-icon icon="mdi:bird" style="color: rgb(107 114 128); font-size: 2.5rem;"></ha-icon>
+              </div>
+              <h3 style="font-size: 1.125rem; font-weight: 500; color: rgb(156 163 175); margin-bottom: 0.5rem;">No Recent Visitors</h3>
+              <p style="font-size: 0.875rem; color: rgb(107 114 128); text-align: center;">Waiting for feathered friends...</p>
+
+              <!-- Decorative Loading Dots -->
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <div style="width: 0.5rem; height: 0.5rem; background-color: rgb(34 197 94 / 0.3); border-radius: 9999px; animation: pulse 2s infinite;"></div>
+                <div style="width: 0.5rem; height: 0.5rem; background-color: rgb(34 197 94 / 0.3); border-radius: 9999px; animation: pulse 2s infinite; animation-delay: 0.2s;"></div>
+                <div style="width: 0.5rem; height: 0.5rem; background-color: rgb(34 197 94 / 0.3); border-radius: 9999px; animation: pulse 2s infinite; animation-delay: 0.4s;"></div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    ignore_line_breaks: true
+    visibility:
+      - condition: not
+        conditions:
+          - condition: state
+            entity: sensor.after_school_phase
+            state_not:
+              - Inactive
+              - unavailable
+              - unknown
+          - condition: state
+            entity: sensor.after_school_phase
+            state:
+              - Welcome Home
+              - Homework & Chores

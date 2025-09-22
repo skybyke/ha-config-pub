@@ -1,0 +1,4 @@
+- platform: command_line
+  name: "Test Command Sensor"
+  command: 'echo "test_success"'
+  scan_interval: 60

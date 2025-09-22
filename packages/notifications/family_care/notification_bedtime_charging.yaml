@@ -1,0 +1,144 @@
+# =============================================================================
+# BEDTIME CHARGING PACKAGE
+# =============================================================================
+# Reminder to put devices on charger at bedtime
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  Child_devices_bedtime_charging:
+    name: "Child's Devices on Bedtime Charger"
+    icon: mdi:battery-charging-100
+    initial: false
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  bedtime_charging_reminder:
+    alias: "Bedtime Charging Reminder"
+    description: "Remind to put devices on charger at bedtime"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "🔋 Bedtime Charging Reminder"
+          message: "Time to put Child's phone, watch, and chromebook on the charger for the night! (long-press this notification for response options)"
+          data:
+            tag: "bedtime_charging"
+            priority: "default"
+            actions:
+              - action: "DEVICES_CHARGING"
+                title: "✅ On charger"
+              - action: "CHARGING_SNOOZE_15M"
+                title: "⏰ Remind in 15 min"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "🔋 Bedtime Charging Reminder"
+          message: "Time to put Child's phone, watch, and chromebook on the charger for the night! (long-press this notification for response options)"
+          data:
+            tag: "bedtime_charging"
+            priority: "default"
+            actions:
+              - action: "DEVICES_CHARGING"
+                title: "✅ On charger"
+              - action: "CHARGING_SNOOZE_15M"
+                title: "⏰ Remind in 15 min"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "🔋 Bedtime Charging Reminder"
+          message: "Time to put Child's phone, watch, and chromebook on the charger for the night! (long-press this notification for response options)"
+          data:
+            tag: "bedtime_charging"
+            priority: "default"
+            actions:
+              - action: "DEVICES_CHARGING"
+                title: "✅ On charger"
+              - action: "CHARGING_SNOOZE_15M"
+                title: "⏰ Remind in 15 min"
+
+      - service: logbook.log
+        data:
+          name: "Bedtime Charging"
+          message: "Bedtime charging reminder sent"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Daily bedtime charging reminder at 8:30 PM
+  - id: bedtime_charging_daily
+    alias: "Bedtime Charging - Daily Reminder"
+    description: "Send bedtime charging reminder at 8:30 PM if not done"
+    trigger:
+      - platform: time
+        at: "20:30:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.Child_devices_bedtime_charging
+        state: 'off'
+    action:
+      - service: script.bedtime_charging_reminder
+
+  # Handle notification responses
+  - id: bedtime_charging_responses
+    alias: "Bedtime Charging - Handle Responses"
+    description: "Process responses from bedtime charging notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "DEVICES_CHARGING"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "CHARGING_SNOOZE_15M"
+    action:
+      - choose:
+          # Devices charging
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'DEVICES_CHARGING' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.Child_devices_bedtime_charging
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Devices marked as charging"
+                  data:
+                    tag: "charging_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Devices marked as charging"
+                  data:
+                    tag: "charging_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Devices marked as charging"
+                  data:
+                    tag: "charging_confirmation"
+
+          # Snooze 15 minutes
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'CHARGING_SNOOZE_15M' }}"
+            sequence:
+              - delay:
+                  minutes: 15
+              - condition: state
+                entity_id: input_boolean.Child_devices_bedtime_charging
+                state: 'off'
+              - service: script.bedtime_charging_reminder
+
+  # Reset at midnight
+  - id: bedtime_charging_reset
+    alias: "Bedtime Charging - Reset Daily"
+    description: "Reset charging status at midnight"
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_devices_bedtime_charging

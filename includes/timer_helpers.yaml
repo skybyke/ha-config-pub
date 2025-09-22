@@ -1,0 +1,37 @@
+# ==============================================================================
+# Timer Helper Entities
+# ==============================================================================
+# Timer helpers for various Home Assistant functions
+# ==============================================================================
+
+# Timer used for daily screentime limits
+daily_screentime_limit:
+  name: Daily Screentime Limit
+  duration: '00:45:00' # Set to 45 minutes initially
+  icon: mdi:timer
+
+# Alert system promise timers
+garbage_rollout_promise:
+  name: "Promise to Roll Out Garbage"
+  duration: "00:10:00"
+  icon: mdi:timer-outline
+
+watch_charging_promise:
+  name: "Promise to Charge Watch"
+  duration: "01:00:00"
+  icon: mdi:timer-outline
+
+dog_feeding_morning_promise:
+  name: "Promise to Feed Dogs (Morning)"
+  duration: "00:15:00"
+  icon: mdi:timer-outline
+
+dog_feeding_evening_promise:
+  name: "Promise to Feed Dogs (Evening)"
+  duration: "00:15:00"
+  icon: mdi:timer-outline
+
+bird_buddy_charging_promise:
+  name: "Promise to Charge Bird Buddy"
+  duration: "02:00:00"
+  icon: mdi:timer-outline

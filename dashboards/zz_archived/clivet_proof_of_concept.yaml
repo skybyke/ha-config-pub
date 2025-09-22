@@ -1,0 +1,535 @@
+title: "🎯 CLIVET PROOF OF CONCEPT"
+path: clivet-proof
+icon: mdi:design
+
+views:
+  - type: sections
+    path: clivet-test
+    title: "🎯 CLIVET TEST"
+    cards:
+      - type: custom:button-card
+        name: "Dog Activity"
+        show_icon: false
+        show_state: false
+        custom_fields:
+          activity_indicators: |
+            [[[
+              // Activity definitions with same logic as original
+              const activities = [
+                {entity: 'input_datetime.m1_last_pee', icon: 'mdi:water-outline', dog: 'M1', type: 'pee', script: 'script.update_m1_pee', max_hours: 5, color: '#3498DB'},
+                {entity: 'input_datetime.m1_last_poo', icon: 'mdi:emoticon-poop-outline', dog: 'M1', type: 'poo', script: 'script.update_m1_poo', max_hours: 5, color: '#3498DB'},
+                {entity: 'input_datetime.m2_last_pee', icon: 'mdi:water-outline', dog: 'M2', type: 'pee', script: 'script.update_m2_pee', max_hours: 5, color: '#2ECC71'},
+                {entity: 'input_datetime.m2_last_poo', icon: 'mdi:emoticon-poop-outline', dog: 'M2', type: 'poo', script: 'script.update_m2_poo', max_hours: 5, color: '#2ECC71'},
+                {entity: 'input_datetime.dogs_last_fed', icon: 'mdi:food-drumstick-outline', dog: 'Both', type: 'fed', script: 'script.dogs_last_fed', max_hours: 10, color: '#E67E22'}
+              ];
+
+              return `
+                <div style="
+                  display: grid;
+                  grid-template-columns: repeat(5, 1fr);
+                  gap: 20px;
+                  margin-top: 32px;
+                  padding: 0 8px;
+                ">
+                  ${activities.map(activity => {
+                    // Get entity state and calculate progress (same logic as original)
+                    const entityState = this.hass.states[activity.entity];
+                    let timeDisplay = 'N/A';
+                    let progress = 0;
+                    let statusColor = '#BDC3C7'; // Default gray
+                    
+                    if (entityState && entityState.state && entityState.state !== 'unavailable') {
+                      const lastTimestamp = new Date(entityState.state).getTime() / 1000;
+                      const currentTimestamp = new Date().getTime() / 1000;
+                      const hoursSince = (currentTimestamp - lastTimestamp) / 3600;
+                      const minutesSince = Math.round((currentTimestamp - lastTimestamp) / 60);
+                      
+                      // Calculate progress (same logic)
+                      progress = Math.max(0, Math.min(100, (1 - (hoursSince / activity.max_hours)) * 100));
+                      
+                      // Time display
+                      if (minutesSince < 60) {
+                        timeDisplay = minutesSince + 'm';
+                        statusColor = '#2ECC71'; // Fresh
+                      } else {
+                        timeDisplay = Math.floor(hoursSince) + 'h';
+                        
+                        // Status color logic (same thresholds as original)
+                        if (activity.entity === 'input_datetime.dogs_last_fed') {
+                          if (hoursSince < 8) statusColor = '#2ECC71'; // Good
+                          else if (hoursSince < 10) statusColor = '#F39C12'; // Warning
+                          else statusColor = '#E74C3C'; // Overdue
+                        } else {
+                          if (hoursSince < 6) statusColor = '#2ECC71'; // Good
+                          else if (hoursSince < 8) statusColor = '#F39C12'; // Warning
+                          else statusColor = '#E74C3C'; // Overdue
+                        }
+                      }
+                    }
+
+                    // Calculate SVG progress
+                    const circumference = 188.4; // 2 * π * 30
+                    const dashoffset = circumference * (1 - progress/100);
+                    
+                    return `
+                      <div style="
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 12px;
+                      ">
+                        <div style="
+                          position: relative;
+                          width: 72px;
+                          height: 72px;
+                          cursor: pointer;
+                          transition: all 0.2s ease;
+                        " onclick="
+                          this.hass.callService('script', '${activity.script.replace('script.', '')}');
+                        " onmouseover="
+                          this.style.transform = 'translateY(-2px)';
+                          this.style.filter = 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15))';
+                        " onmouseout="
+                          this.style.transform = 'translateY(0)';
+                          this.style.filter = 'drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1))';
+                        ">
+                          <!-- Background circle -->
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            background: #FFFFFF;
+                            border: 1px solid #ECF0F1;
+                            border-radius: 50%;
+                            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+                          "></div>
+                          
+                          <!-- Progress SVG -->
+                          <svg style="
+                            position: absolute;
+                            inset: 0;
+                            width: 100%;
+                            height: 100%;
+                            transform: rotate(-90deg);
+                          " viewBox="0 0 72 72">
+                            <!-- Background track -->
+                            <circle
+                              cx="36"
+                              cy="36"
+                              r="30"
+                              fill="none"
+                              stroke="#F8F9FA"
+                              stroke-width="4"
+                            />
+                            <!-- Progress circle -->
+                            <circle
+                              cx="36"
+                              cy="36"
+                              r="30"
+                              fill="none"
+                              stroke="${activity.color}"
+                              stroke-width="4"
+                              stroke-linecap="round"
+                              stroke-dasharray="${circumference}"
+                              stroke-dashoffset="${dashoffset}"
+                              style="transition: stroke-dashoffset 0.5s ease;"
+                            />
+                          </svg>
+                          
+                          <!-- Center icon -->
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          ">
+                            <ha-icon 
+                              icon="${activity.icon}" 
+                              style="
+                                color: ${activity.color};
+                                font-size: 24px;
+                              "
+                            ></ha-icon>
+                          </div>
+                          
+                          <!-- Time badge -->
+                          <div style="
+                            position: absolute;
+                            top: -8px;
+                            right: -8px;
+                            background: ${statusColor};
+                            color: #FFFFFF;
+                            font-size: 10px;
+                            font-weight: 600;
+                            padding: 3px 6px;
+                            border-radius: 8px;
+                            border: 2px solid #FFFFFF;
+                            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+                            min-width: 24px;
+                            text-align: center;
+                          ">${timeDisplay}</div>
+                        </div>
+                        
+                        <!-- Dog label -->
+                        <div style="
+                          color: #7F8C8D;
+                          font-size: 11px;
+                          font-weight: 500;
+                          text-align: center;
+                          letter-spacing: 0.02em;
+                          text-transform: uppercase;
+                        ">${activity.dog}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            ]]]
+        styles:
+          card:
+            - background: "#FFFFFF"
+            - border: "1px solid #ECF0F1"
+            - border-radius: "12px"
+            - padding: "24px"
+            - box-shadow: "0 1px 3px rgba(0, 0, 0, 0.1)"
+            - min-height: "180px"
+            - transition: "all 0.2s ease"
+          card:hover:
+            - box-shadow: "0 4px 12px rgba(0, 0, 0, 0.15)"
+            - transform: "translateY(-1px)"
+            - border-color: "rgba(46, 204, 113, 0.2)"
+          name:
+            - color: "#2C3E50"
+            - font-size: "18px"
+            - font-weight: "600"
+            - text-align: "left"
+            - letter-spacing: "-0.01em"
+            - font-family: "'Inter', 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          custom_fields:
+            activity_indicators:
+              - position: "absolute"
+              - top: "60px"
+              - left: "24px"
+              - right: "24px"
+              - bottom: "24px"
+
+        # Alternative: Compact Row Layout (if you prefer horizontal)
+      - type: custom:button-card
+        name: "Dog Activity"
+        show_icon: false
+        show_state: false
+        custom_fields:
+          compact_indicators: |
+            [[[
+              const activities = [
+                {entity: 'input_datetime.m1_last_pee', icon: 'mdi:water-outline', label: 'M1 Pee', script: 'script.update_m1_pee', max_hours: 5, color: '#3498DB'},
+                {entity: 'input_datetime.m1_last_poo', icon: 'mdi:emoticon-poop-outline', label: 'M1 Poo', script: 'script.update_m1_poo', max_hours: 5, color: '#3498DB'},
+                {entity: 'input_datetime.m2_last_pee', icon: 'mdi:water-outline', label: 'M2 Pee', script: 'script.update_m2_pee', max_hours: 5, color: '#2ECC71'},
+                {entity: 'input_datetime.m2_last_poo', icon: 'mdi:emoticon-poop-outline', label: 'M2 Poo', script: 'script.update_m2_poo', max_hours: 5, color: '#2ECC71'},
+                {entity: 'input_datetime.dogs_last_fed', icon: 'mdi:food-drumstick-outline', label: 'Fed', script: 'script.dogs_last_fed', max_hours: 10, color: '#E67E22'}
+              ];
+
+              return `
+                <div style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-top: 24px;
+                  gap: 16px;
+                ">
+                  ${activities.map(activity => {
+                    const entityState = this.hass.states[activity.entity];
+                    let timeDisplay = 'N/A';
+                    let progress = 0;
+                    let statusColor = '#BDC3C7';
+                    
+                    if (entityState && entityState.state && entityState.state !== 'unavailable') {
+                      const lastTimestamp = new Date(entityState.state).getTime() / 1000;
+                      const currentTimestamp = new Date().getTime() / 1000;
+                      const hoursSince = (currentTimestamp - lastTimestamp) / 3600;
+                      const minutesSince = Math.round((currentTimestamp - lastTimestamp) / 60);
+                      
+                      progress = Math.max(0, Math.min(100, (1 - (hoursSince / activity.max_hours)) * 100));
+                      
+                      if (minutesSince < 60) {
+                        timeDisplay = minutesSince + 'm';
+                        statusColor = '#2ECC71';
+                      } else {
+                        timeDisplay = Math.floor(hoursSince) + 'h';
+                        if (activity.entity === 'input_datetime.dogs_last_fed') {
+                          if (hoursSince < 8) statusColor = '#2ECC71';
+                          else if (hoursSince < 10) statusColor = '#F39C12';
+                          else statusColor = '#E74C3C';
+                        } else {
+                          if (hoursSince < 6) statusColor = '#2ECC71';
+                          else if (hoursSince < 8) statusColor = '#F39C12';
+                          else statusColor = '#E74C3C';
+                        }
+                      }
+                    }
+
+                    const circumference = 125.6; // 2 * π * 20
+                    const dashoffset = circumference * (1 - progress/100);
+                    
+                    return `
+                      <div style="
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 8px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        padding: 8px;
+                        border-radius: 8px;
+                      " onclick="
+                        this.hass.callService('script', '${activity.script.replace('script.', '')}');
+                      " onmouseover="
+                        this.style.background = '#F8F9FA';
+                        this.style.transform = 'translateY(-1px)';
+                      " onmouseout="
+                        this.style.background = 'transparent';
+                        this.style.transform = 'translateY(0)';
+                      ">
+                        <div style="position: relative; width: 48px; height: 48px;">
+                          <svg style="
+                            position: absolute;
+                            inset: 0;
+                            width: 100%;
+                            height: 100%;
+                            transform: rotate(-90deg);
+                          " viewBox="0 0 48 48">
+                            <circle
+                              cx="24"
+                              cy="24"
+                              r="20"
+                              fill="none"
+                              stroke="#F8F9FA"
+                              stroke-width="3"
+                            />
+                            <circle
+                              cx="24"
+                              cy="24"
+                              r="20"
+                              fill="none"
+                              stroke="${activity.color}"
+                              stroke-width="3"
+                              stroke-linecap="round"
+                              stroke-dasharray="${circumference}"
+                              stroke-dashoffset="${dashoffset}"
+                              style="transition: stroke-dashoffset 0.5s ease;"
+                            />
+                          </svg>
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          ">
+                            <ha-icon 
+                              icon="${activity.icon}" 
+                              style="color: ${activity.color}; font-size: 18px;"
+                            ></ha-icon>
+                          </div>
+                          <div style="
+                            position: absolute;
+                            top: -6px;
+                            right: -6px;
+                            background: ${statusColor};
+                            color: #FFFFFF;
+                            font-size: 9px;
+                            font-weight: 600;
+                            padding: 2px 4px;
+                            border-radius: 6px;
+                            border: 1px solid #FFFFFF;
+                            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+                            min-width: 18px;
+                            text-align: center;
+                          ">${timeDisplay}</div>
+                        </div>
+                        <div style="
+                          color: #7F8C8D;
+                          font-size: 10px;
+                          font-weight: 500;
+                          text-align: center;
+                          letter-spacing: 0.02em;
+                          text-transform: uppercase;
+                        ">${activity.label}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            ]]]
+        styles:
+          card:
+            - background: "#FFFFFF"
+            - border: "1px solid #ECF0F1"
+            - border-radius: "8px"
+            - padding: "20px"
+            - box-shadow: "0 1px 3px rgba(0, 0, 0, 0.1)"
+            - height: "120px"
+          name:
+            - color: "#2C3E50"
+            - font-size: "16px"
+            - font-weight: "600"
+            - text-align: "left"
+            - letter-spacing: "-0.01em"
+            - font-family: "'Inter', 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          custom_fields:
+            compact_indicators:
+              - position: "absolute"
+              - top: "50px"
+              - left: "20px"
+              - right: "20px"
+              - bottom: "20px"        
+
+
+      - type: custom:tailwindcss-template-card
+        entities:
+          - climate.living_room
+          - sensor.upstairs_temperature
+          - sensor.upstairs_humidity
+        content: |
+          <div class="min-h-screen flex items-center justify-center" style="
+            background: linear-gradient(135deg, #0a1929 0%, #1a2332 100%);
+            font-family: 'General Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            padding: 40px;
+          ">
+            <!-- CLIMATE CONTROL CARD - PROOF OF CONCEPT -->
+            <div style="
+              background: rgba(26, 35, 50, 0.8);
+              backdrop-filter: blur(20px);
+              border: 1px solid rgba(77, 208, 225, 0.2);
+              border-radius: 24px;
+              padding: 32px;
+              width: 380px;
+              height: 280px;
+              position: relative;
+              box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(77, 208, 225, 0.1);
+            ">
+              <!-- HEADER WITH ICON -->
+              <div style="display: flex; align-items: center; margin-bottom: 24px;">
+                <div style="
+                  width: 12px;
+                  height: 12px;
+                  background: #4dd0e1;
+                  border-radius: 50%;
+                  margin-right: 12px;
+                  box-shadow: 0 0 12px rgba(77, 208, 225, 0.6);
+                "></div>
+                <span style="
+                  color: #ffffff;
+                  font-size: 0.9rem;
+                  font-weight: 500;
+                  letter-spacing: 0.5px;
+                ">Living Room</span>
+                <div style="margin-left: auto;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="3" stroke="#4dd0e1" stroke-width="1.5"/>
+                    <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1" stroke="#4dd0e1" stroke-width="1.5"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- MAIN TEMPERATURE DISPLAY -->
+              <div style="text-align: center; margin-bottom: 32px;">
+                <div style="
+                  color: rgba(255, 255, 255, 0.7);
+                  font-size: 0.8rem;
+                  font-weight: 400;
+                  margin-bottom: 8px;
+                  letter-spacing: 1px;
+                  text-transform: uppercase;
+                ">Current</div>
+                <div style="
+                  color: #ffffff;
+                  font-size: 4rem;
+                  font-weight: 300;
+                  line-height: 1;
+                  margin-bottom: 4px;
+                ">{{ states('sensor.upstairs_temperature') | round(0) }}</div>
+                <div style="
+                  color: rgba(255, 255, 255, 0.5);
+                  font-size: 0.9rem;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 16px;
+                ">
+                  <span>{{ states('sensor.upstairs_humidity') }}% Humidity</span>
+                  <span style="
+                    background: #4dd0e1;
+                    color: #0a1929;
+                    padding: 2px 8px;
+                    border-radius: 8px;
+                    font-size: 0.7rem;
+                    font-weight: 600;
+                  ">ECO</span>
+                </div>
+              </div>
+
+              <!-- BOTTOM CONTROLS -->
+              <div style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                position: absolute;
+                bottom: 24px;
+                left: 32px;
+                right: 32px;
+              ">
+                <!-- SET POINT -->
+                <div style="text-align: center;">
+                  <div style="
+                    color: rgba(255, 255, 255, 0.6);
+                    font-size: 0.7rem;
+                    margin-bottom: 4px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                  ">Set</div>
+                  <div style="
+                    color: #4dd0e1;
+                    font-size: 1.5rem;
+                    font-weight: 600;
+                  ">21°</div>
+                </div>
+
+                <!-- VISUAL TEMPERATURE BAR -->
+                <div style="
+                  flex: 1;
+                  margin: 0 24px;
+                  height: 6px;
+                  background: rgba(255, 255, 255, 0.1);
+                  border-radius: 3px;
+                  position: relative;
+                  overflow: hidden;
+                ">
+                  <div style="
+                    width: 74%;
+                    height: 100%;
+                    background: linear-gradient(90deg, #4dd0e1 0%, #00bcd4 100%);
+                    border-radius: 3px;
+                  "></div>
+                </div>
+
+                <!-- COMFORT INDICATOR -->
+                <div style="text-align: center;">
+                  <div style="
+                    color: rgba(255, 255, 255, 0.6);
+                    font-size: 0.7rem;
+                    margin-bottom: 4px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                  ">Comfort</div>
+                  <div style="
+                    color: #4dd0e1;
+                    font-size: 0.9rem;
+                    font-weight: 500;
+                  ">74%</div>
+                </div>
+              </div>
+            </div>
+          </div>

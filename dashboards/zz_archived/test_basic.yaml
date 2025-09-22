@@ -1,0 +1,46 @@
+title: "Test Dashboard"
+path: test-basic
+icon: mdi:test-tube
+
+
+
+views:
+  - type: sections
+    max_columns: 4
+    path: mjk
+    sections:
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            content: >
+
+
+
+
+
+
+
+
+
+
+
+
+
+  - type: grid
+
+
+cards:
+  - type: entities
+    title: "Basic Test"
+    entities:
+      - sun.sun
+      - entity: sensor.time
+        name: "Current Time"
+  
+  - type: markdown
+    content: |
+      # This is a test
+      If you can see this, the dashboard is working!
+      
+  - type: weather-forecast
+    entity: weather.home

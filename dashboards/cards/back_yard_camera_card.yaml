@@ -1,0 +1,75 @@
+type: vertical-stack
+cards:
+  # Header Card - Tailwind styled
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-t-2xl border border-gray-700/50 border-b-0 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-teal-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between p-4 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:tree" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-white">Back Yard Camera</h2>
+              <p class="text-gray-400 text-sm">Outdoor monitoring • Updates automatically</p>
+            </div>
+          </div>
+
+          <!-- Last Updated -->
+          <div class="text-xs text-gray-400 bg-gray-700/50 px-2 py-1 rounded">
+            {{ now().strftime('%H:%M') }}
+          </div>
+        </div>
+      </div>
+    entities: []
+    ignore_line_breaks: true
+
+  # Camera Feed - Native Home Assistant
+  - type: picture-entity
+    entity: camera.back_yard
+    camera_view: live
+    show_state: false
+    show_name: false
+    aspect_ratio: "16:9"
+    style: |
+      ha-card {
+        border-radius: 0px !important;
+        border: 1px solid rgb(55 65 81 / 0.5) !important;
+        border-top: none !important;
+        background: rgb(31 41 55) !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+      .camera-image {
+        border-radius: 0px !important;
+      }
+
+  # Footer Card - Tailwind styled status
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-b-2xl border border-gray-700/50 border-t-0 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-teal-600/10"></div>
+
+        <!-- Status Info -->
+        <div class="flex items-center justify-between p-4 relative z-10">
+          <div class="flex items-center space-x-2">
+            <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+            <span class="text-gray-300 text-sm">Outdoor monitoring active</span>
+          </div>
+          <div class="flex items-center space-x-4">
+            <span class="text-gray-400 text-xs">{{ states('camera.back_yard') }}</span>
+            <div class="flex items-center space-x-1">
+              <ha-icon icon="mdi:refresh" class="text-gray-400 text-sm"></ha-icon>
+              <span class="text-gray-400 text-xs">Auto-refresh</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    entities:
+      - camera.back_yard
+    ignore_line_breaks: true

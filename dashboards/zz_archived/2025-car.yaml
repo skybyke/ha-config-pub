@@ -1,0 +1,733 @@
+title: Car
+views:
+  - icon: mdi:car
+    max_columns: 3
+    icon: mdi:car
+    title: Car
+    path: car
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - sensor.eva_battery_level
+              - sensor.eva_battery_range
+              - sensor.eva_charging
+              - sensor.eva_time_to_full_charge
+              - binary_sensor.eva_charge_cable
+              - input_text.eva_last_battery
+              - input_text.eva_last_charging
+              - sensor.eva_s_last_recorded_charge
+            content: >
+              {% set battery = states('sensor.eva_battery_level')|int(0) %}
+
+              {% set range = states('sensor.eva_battery_range')|int(0) %}
+
+              {% set charging_status = states('sensor.eva_charging') %}
+
+              {% set cable_connected = states('binary_sensor.eva_charge_cable') ==
+              'on' %}
+
+              {% set time_to_full = states('sensor.eva_time_to_full_charge') %}
+
+              {% set last_battery = states('input_text.eva_last_battery')|float(0)
+              %}
+
+
+              <div class="p-6 bg-gradient-to-br from-yellow-900/40 via-orange-900/40
+              to-red-900/40 rounded-3xl backdrop-blur-sm border border-white/10">
+                <div class="flex items-center space-x-3 mb-6">
+                  {% if charging_status == 'charging' %}
+                    <ha-icon icon="mdi:battery-charging" class="text-yellow-400 text-2xl animate-pulse"></ha-icon>
+                  {% else %}
+                    <ha-icon icon="mdi:battery" class="text-blue-400 text-2xl"></ha-icon>
+                  {% endif %}
+                  <h2 class="text-xl font-bold text-white">Eva Charging Dashboard</h2>
+                </div>
+                
+                <div class="bg-white/5 rounded-2xl p-6 mb-6">
+                  <div class="text-center mb-4">
+                    <div class="relative inline-block mb-4">
+                      {% if battery > 80 %}
+                        {% set battery_icon = 'mdi:battery-high' %}
+                      {% elif battery > 50 %}
+                        {% set battery_icon = 'mdi:battery-medium' %}
+                      {% elif battery > 20 %}
+                        {% set battery_icon = 'mdi:battery-low' %}
+                      {% else %}
+                        {% set battery_icon = 'mdi:battery-alert' %}
+                      {% endif %}
+                      
+                      <ha-icon icon="{{ battery_icon }}" 
+                               class="text-6xl {% if charging_status == 'charging' %}text-yellow-400 animate-pulse{% elif battery > 50 %}text-green-400{% elif battery > 20 %}text-yellow-400{% else %}text-red-400{% endif %}"></ha-icon>
+                      
+                      {% if charging_status == 'charging' %}
+                        <ha-icon icon="mdi:lightning-bolt" class="absolute -top-1 -right-1 text-yellow-300 text-lg"></ha-icon>
+                      {% endif %}
+                    </div>
+                    
+                    <div class="text-4xl font-bold text-white mb-2">{{ battery }}%</div>
+                    <div class="text-lg text-gray-300">{{ range }} miles range</div>
+                    
+                    <div class="mt-3">
+                      {% if charging_status == 'charging' %}
+                        <div class="bg-green-500/20 text-green-300 px-4 py-2 rounded-full text-sm font-medium">
+                          CHARGING{% if time_to_full != 'unknown' %} • {{ time_to_full }}h to full{% endif %}
+                        </div>
+                      {% elif cable_connected %}
+                        <div class="bg-blue-500/20 text-blue-300 px-4 py-2 rounded-full text-sm font-medium">
+                          CONNECTED • Ready to charge
+                        </div>
+                      {% else %}
+                        <div class="bg-gray-500/20 text-gray-300 px-4 py-2 rounded-full text-sm font-medium">
+                          NOT CONNECTED
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                  
+                  <div class="w-full bg-gray-700/50 rounded-full h-3 mb-4">
+                    {% if charging_status == 'charging' %}
+                      {% set progress_color = 'from-yellow-400 to-green-400' %}
+                    {% elif battery > 50 %}
+                      {% set progress_color = 'from-green-400 to-green-500' %}
+                    {% elif battery > 20 %}
+                      {% set progress_color = 'from-yellow-400 to-yellow-500' %}
+                    {% else %}
+                      {% set progress_color = 'from-red-400 to-red-500' %}
+                    {% endif %}
+                    
+                    <div class="bg-gradient-to-r {{ progress_color }} h-3 rounded-full transition-all duration-500"
+                         style="width: {{ battery }}%;"></div>
+                  </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                  <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-sm text-gray-400 mb-1">Previous Level</div>
+                    <div class="text-xl font-bold text-white">{{ last_battery|round(1) }}%</div>
+                  </div>
+                  
+                  <div class="bg-white/5 rounded-lg p-4">
+                    <div class="text-sm text-gray-400 mb-1">Last Charge</div>
+                    <div class="text-sm text-white">{{ states('sensor.eva_s_last_recorded_charge') or 'N/A' }}</div>
+                  </div>
+                </div>
+                
+                <div class="pt-4 border-t border-white/10">
+                  <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-400">Cable Status:</span>
+                    <span class="{{ 'text-green-300' if cable_connected else 'text-gray-300' }}">
+                      {{ 'Connected' if cable_connected else 'Disconnected' }}
+                    </span>
+                  </div>
+                  
+                  {% if charging_status == 'charging' and time_to_full != 'unknown' %}
+                  <div class="flex justify-between items-center text-sm mt-2">
+                    <span class="text-gray-400">Time to Full:</span>
+                    <span class="text-yellow-300">{{ time_to_full }} hours</span>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+          - type: custom:tailwindcss-template-card
+            entities:
+              - cover.eva_frunk
+              - cover.eva_trunk
+              - lock.eva_lock
+              - number.eva_charge_limit
+              - binary_sensor.eva_user_present
+              - device_tracker.eva_route
+            content: >
+              {% set frunk_state = states('cover.eva_frunk') %}
+
+              {% set trunk_state = states('cover.eva_trunk') %}
+
+              {% set lock_state = states('lock.eva_lock') %}
+
+              {% set charge_limit = states('number.eva_charge_limit')|int(80) %}
+
+              {% set user_present = states('binary_sensor.eva_user_present') == 'on'
+              %}
+
+              {% set route_state = states('device_tracker.eva_route') %}
+
+
+              <div class="p-6 bg-gradient-to-br from-purple-900/40 via-pink-900/40
+              to-rose-900/40 rounded-3xl backdrop-blur-sm border border-white/10">
+                <div class="flex items-center space-x-3 mb-6">
+                  <ha-icon icon="mdi:car-cog" class="text-purple-400 text-2xl"></ha-icon>
+                  <h2 class="text-xl font-bold text-white">Vehicle Controls</h2>
+                </div>
+                
+                <!-- Main Control Grid -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                  
+                  <!-- Frunk Control -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center cursor-pointer hover:bg-white/10 transition-all duration-300"
+                       onclick="hass.callService('cover', '{{ 'open' if frunk_state == 'closed' else 'close' }}', { entity_id: 'cover.eva_frunk' });">
+                    {% set frunk_open = frunk_state == 'open' %}
+                    <ha-icon icon="mdi:car-back" class="{{ 'text-orange-400' if frunk_open else 'text-gray-400' }} text-3xl mb-2"></ha-icon>
+                    <div class="text-lg font-bold text-white">Frunk</div>
+                    <div class="text-sm {{ 'text-orange-300' if frunk_open else 'text-gray-300' }}">
+                      {{ 'Open' if frunk_open else 'Closed' }}
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">Tap to {{ 'close' if frunk_open else 'open' }}</div>
+                  </div>
+                  
+                  <!-- Trunk Control -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center cursor-pointer hover:bg-white/10 transition-all duration-300"
+                       onclick="hass.callService('cover', '{{ 'open' if trunk_state == 'closed' else 'close' }}', { entity_id: 'cover.eva_trunk' });">
+                    {% set trunk_open = trunk_state == 'open' %}
+                    <ha-icon icon="mdi:car-back" class="{{ 'text-orange-400' if trunk_open else 'text-gray-400' }} text-3xl mb-2"></ha-icon>
+                    <div class="text-lg font-bold text-white">Trunk</div>
+                    <div class="text-sm {{ 'text-orange-300' if trunk_open else 'text-gray-300' }}">
+                      {{ 'Open' if trunk_open else 'Closed' }}
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">Tap to {{ 'close' if trunk_open else 'open' }}</div>
+                  </div>
+                  
+                  <!-- Lock Control -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center cursor-pointer hover:bg-white/10 transition-all duration-300"
+                       onclick="hass.callService('lock', '{{ 'unlock' if lock_state == 'locked' else 'lock' }}', { entity_id: 'lock.eva_lock' });">
+                    {% set locked = lock_state == 'locked' %}
+                    <ha-icon icon="mdi:{{ 'lock' if locked else 'lock-open' }}" class="{{ 'text-green-400' if locked else 'text-red-400' }} text-3xl mb-2"></ha-icon>
+                    <div class="text-lg font-bold text-white">Doors</div>
+                    <div class="text-sm {{ 'text-green-300' if locked else 'text-red-300' }}">
+                      {{ 'Locked' if locked else 'Unlocked' }}
+                    </div>
+                    <div class="text-xs text-gray-400 mt-1">Tap to {{ 'unlock' if locked else 'lock' }}</div>
+                  </div>
+                  
+                  <!-- Charge Limit Control -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center">
+                    <ha-icon icon="mdi:battery-charging-90" class="text-yellow-400 text-3xl mb-2"></ha-icon>
+                    <div class="text-lg font-bold text-white">Charge Limit</div>
+                    <div class="text-2xl font-bold text-yellow-300">{{ charge_limit }}%</div>
+                    <div class="flex justify-center space-x-2 mt-2">
+                      {% set new_limit_down = [charge_limit - 5, 50]|max %}
+                      {% set new_limit_up = [charge_limit + 5, 100]|min %}
+                      <button class="bg-red-500/20 text-red-300 px-2 py-1 rounded text-xs hover:bg-red-500/30"
+                              onclick="hass.callService('number', 'set_value', { entity_id: 'number.eva_charge_limit', value: {{ new_limit_down }} });">-5%</button>
+                      <button class="bg-green-500/20 text-green-300 px-2 py-1 rounded text-xs hover:bg-green-500/30"
+                              onclick="hass.callService('number', 'set_value', { entity_id: 'number.eva_charge_limit', value: {{ new_limit_up }} });">+5%</button>
+                    </div>
+                  </div>
+                  
+                </div>
+                
+                <!-- Status Information -->
+                <div class="bg-white/5 rounded-2xl p-4">
+                  <h3 class="text-lg font-semibold text-white mb-3">Vehicle Status</h3>
+                  <div class="grid grid-cols-2 gap-4">
+                    
+                    <!-- User Presence -->
+                    <div class="flex items-center justify-between">
+                      <span class="text-gray-400 text-sm">Occupancy:</span>
+                      <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if user_present else 'bg-gray-400' }}"></div>
+                        <span class="text-sm {{ 'text-green-300' if user_present else 'text-gray-300' }}">
+                          {{ 'Occupied' if user_present else 'Empty' }}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <!-- Route Status -->
+                    <div class="flex items-center justify-between">
+                      <span class="text-gray-400 text-sm">Navigation:</span>
+                      <span class="text-sm text-white">
+                        {% set route_active = route_state not in ['unknown', 'unavailable', 'none', 'home'] %}
+                        {{ 'Active' if route_active else 'Inactive' }}
+                      </span>
+                    </div>
+                    
+                    <!-- Combined Status -->
+                    <div class="col-span-2 pt-2 border-t border-white/10">
+                      <span class="text-gray-400 text-sm">Overall Status:</span>
+                      <div class="text-sm text-white mt-1">
+                        {% if user_present and route_active %}
+                          In Transit
+                        {% elif user_present %}
+                          Driver Present
+                        {% elif route_active %}
+                          Navigation Active
+                        {% else %}
+                          Ready
+                        {% endif %}
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+              </div>
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - binary_sensor.eva_battery_low_warning_condition
+              - binary_sensor.eva_charging_status_alert
+              - binary_sensor.eva_tire_pressure_warning_front_left
+              - binary_sensor.eva_tire_pressure_warning_front_right
+              - binary_sensor.eva_tire_pressure_warning_rear_left
+              - binary_sensor.eva_tire_pressure_warning_rear_right
+              - sensor.eva_s_last_recorded_charge
+            content: >
+              {% set battery_warning =
+              states('binary_sensor.eva_battery_low_warning_condition') == 'on' %}
+
+              {% set charging_alert =
+              states('binary_sensor.eva_charging_status_alert') == 'on' %}
+
+              {% set tire_warnings = [
+                states('binary_sensor.eva_tire_pressure_warning_front_left') == 'on',
+                states('binary_sensor.eva_tire_pressure_warning_front_right') == 'on',
+                states('binary_sensor.eva_tire_pressure_warning_rear_left') == 'on',
+                states('binary_sensor.eva_tire_pressure_warning_rear_right') == 'on'
+              ] %}
+
+              {% set any_tire_warning = tire_warnings|select('equalto',
+              true)|list|length > 0 %}
+
+              {% set total_alerts = ([battery_warning, charging_alert,
+              any_tire_warning]|select('equalto', true)|list|length) %}
+
+
+              <div class="p-6 bg-gradient-to-br from-red-900/40 via-orange-900/40
+              to-yellow-900/40 rounded-3xl backdrop-blur-sm border border-white/10">
+                <div class="flex items-center justify-between mb-6">
+                  <div class="flex items-center space-x-3">
+                    <ha-icon icon="mdi:alert-octagon" class="{{ 'text-red-400 animate-pulse' if total_alerts > 0 else 'text-gray-400' }} text-2xl"></ha-icon>
+                    <h2 class="text-xl font-bold text-white">System Alerts</h2>
+                  </div>
+                  <div class="bg-{{ 'red' if total_alerts > 0 else 'green' }}-500/20 text-{{ 'red' if total_alerts > 0 else 'green' }}-300 px-3 py-1 rounded-full text-sm font-medium">
+                    {% if total_alerts > 0 %}{{ total_alerts }} Alert{{ 's' if total_alerts != 1 else '' }}{% else %}All Clear{% endif %}
+                  </div>
+                </div>
+                
+                <!-- Alert Status Grid -->
+                <div class="grid grid-cols-1 gap-3 mb-6">
+                  
+                  <!-- Battery Warning -->
+                  <div class="bg-white/5 rounded-lg p-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <ha-icon icon="mdi:battery-alert" class="{{ 'text-red-400' if battery_warning else 'text-green-400' }} text-lg"></ha-icon>
+                      <div>
+                        <div class="text-sm font-medium text-white">Battery Level</div>
+                        <div class="text-xs text-gray-400">Low battery warning</div>
+                      </div>
+                    </div>
+                    <div class="text-sm {{ 'text-red-300' if battery_warning else 'text-green-300' }} font-medium">
+                      {{ 'WARNING' if battery_warning else 'OK' }}
+                    </div>
+                  </div>
+                  
+                  <!-- Charging Status Alert -->
+                  <div class="bg-white/5 rounded-lg p-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <ha-icon icon="mdi:lightning-bolt-circle" class="{{ 'text-red-400' if charging_alert else 'text-green-400' }} text-lg"></ha-icon>
+                      <div>
+                        <div class="text-sm font-medium text-white">Charging System</div>
+                        <div class="text-xs text-gray-400">Charging status alert</div>
+                      </div>
+                    </div>
+                    <div class="text-sm {{ 'text-red-300' if charging_alert else 'text-green-300' }} font-medium">
+                      {{ 'ALERT' if charging_alert else 'OK' }}
+                    </div>
+                  </div>
+                  
+                  <!-- Tire Pressure Warning -->
+                  <div class="bg-white/5 rounded-lg p-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <ha-icon icon="mdi:car-tire-alert" class="{{ 'text-red-400' if any_tire_warning else 'text-green-400' }} text-lg"></ha-icon>
+                      <div>
+                        <div class="text-sm font-medium text-white">Tire Pressure</div>
+                        <div class="text-xs text-gray-400">
+                          {% if any_tire_warning %}
+                            {{ tire_warnings|select('equalto', true)|list|length }} tire{{ 's' if tire_warnings|select('equalto', true)|list|length != 1 else '' }} low
+                          {% else %}
+                            All tires normal
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-sm {{ 'text-red-300' if any_tire_warning else 'text-green-300' }} font-medium">
+                      {{ 'WARNING' if any_tire_warning else 'OK' }}
+                    </div>
+                  </div>
+                  
+                </div>
+                
+                <!-- Last Charge Info -->
+                <div class="bg-white/5 rounded-lg p-4">
+                  <h3 class="text-sm font-semibold text-white mb-2">Charging History</h3>
+                  <div class="text-sm text-gray-300">
+                    Last Recorded Charge: {{ states('sensor.eva_s_last_recorded_charge') or 'No data available' }}
+                  </div>
+                </div>
+                
+                {% if total_alerts > 0 %}
+                <!-- Quick Actions for Alerts -->
+                <div class="mt-4 pt-4 border-t border-white/10">
+                  <div class="text-sm text-yellow-300 font-medium mb-2">⚠️ Action Required:</div>
+                  <div class="text-xs text-gray-400">
+                    {% if battery_warning %}• Check charging schedule or plug in Eva<br/>{% endif %}
+                    {% if charging_alert %}• Verify charging cable connection<br/>{% endif %}
+                    {% if any_tire_warning %}• Check tire pressure and inflate as needed<br/>{% endif %}
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+          - type: custom:tailwindcss-template-card
+            entities:
+              - sensor.eva_tire_pressure_front_left
+              - sensor.eva_tire_pressure_front_right
+              - sensor.eva_tire_pressure_rear_left
+              - sensor.eva_tire_pressure_rear_right
+              - binary_sensor.eva_tire_pressure_warning_front_left
+              - binary_sensor.eva_tire_pressure_warning_front_right
+              - binary_sensor.eva_tire_pressure_warning_rear_left
+              - binary_sensor.eva_tire_pressure_warning_rear_right
+            content: >
+              {% set tires = [
+                {'name': 'Front Left', 'sensor': 'sensor.eva_tire_pressure_front_left', 'warning': 'binary_sensor.eva_tire_pressure_warning_front_left', 'pos': 'top-left'},
+                {'name': 'Front Right', 'sensor': 'sensor.eva_tire_pressure_front_right', 'warning': 'binary_sensor.eva_tire_pressure_warning_front_right', 'pos': 'top-right'},
+                {'name': 'Rear Left', 'sensor': 'sensor.eva_tire_pressure_rear_left', 'warning': 'binary_sensor.eva_tire_pressure_warning_rear_left', 'pos': 'bottom-left'},
+                {'name': 'Rear Right', 'sensor': 'sensor.eva_tire_pressure_rear_right', 'warning': 'binary_sensor.eva_tire_pressure_warning_rear_right', 'pos': 'bottom-right'}
+              ] %}
+
+
+              <div class="p-6 bg-gradient-to-br from-gray-900/40 via-slate-900/40
+              to-gray-800/40 rounded-3xl backdrop-blur-sm border border-white/10">
+                <div class="flex items-center space-x-3 mb-6">
+                  <ha-icon icon="mdi:car-tire-alert" class="text-blue-400 text-2xl"></ha-icon>
+                  <h2 class="text-xl font-bold text-white">Tire Pressure Monitor</h2>
+                </div>
+                
+                <!-- Car Visual with PSI Layout -->
+                <div class="relative mx-auto mb-6 bg-gradient-to-br from-gray-800/30 to-gray-900/40 rounded-2xl p-6" style="max-width: 400px;">
+                  
+                  <!-- Tesla Car Representation -->
+                  <div class="relative mx-auto" style="width: 320px; height: 200px;">
+                    
+                    <!-- Car Body -->
+                    <div class="absolute inset-0 bg-gradient-to-b from-blue-600/20 to-blue-800/30 rounded-3xl border border-blue-400/20"></div>
+                    
+                    <!-- Front Left Tire PSI -->
+                    {% set fl_pressure = states('sensor.eva_tire_pressure_front_left')|float(0) %}
+                    {% set fl_warning = states('binary_sensor.eva_tire_pressure_warning_front_left') == 'on' %}
+                    <div class="absolute top-2 left-2 bg-gray-900/80 rounded-lg px-2 py-1 border border-gray-600/50">
+                      <div class="text-center">
+                        <div class="text-lg font-bold {% if fl_warning %}text-red-400{% elif fl_pressure > 30 %}text-green-400{% else %}text-yellow-400{% endif %}">
+                          {{ fl_pressure|round(1) }}
+                        </div>
+                        <div class="text-xs text-gray-400">PSI</div>
+                      </div>
+                    </div>
+                    
+                    <!-- Front Right Tire PSI -->
+                    {% set fr_pressure = states('sensor.eva_tire_pressure_front_right')|float(0) %}
+                    {% set fr_warning = states('binary_sensor.eva_tire_pressure_warning_front_right') == 'on' %}
+                    <div class="absolute top-2 right-2 bg-gray-900/80 rounded-lg px-2 py-1 border border-gray-600/50">
+                      <div class="text-center">
+                        <div class="text-lg font-bold {% if fr_warning %}text-red-400{% elif fr_pressure > 30 %}text-green-400{% else %}text-yellow-400{% endif %}">
+                          {{ fr_pressure|round(1) }}
+                        </div>
+                        <div class="text-xs text-gray-400">PSI</div>
+                      </div>
+                    </div>
+                    
+                    <!-- Rear Left Tire PSI -->
+                    {% set rl_pressure = states('sensor.eva_tire_pressure_rear_left')|float(0) %}
+                    {% set rl_warning = states('binary_sensor.eva_tire_pressure_warning_rear_left') == 'on' %}
+                    <div class="absolute bottom-2 left-2 bg-gray-900/80 rounded-lg px-2 py-1 border border-gray-600/50">
+                      <div class="text-center">
+                        <div class="text-lg font-bold {% if rl_warning %}text-red-400{% elif rl_pressure > 30 %}text-green-400{% else %}text-yellow-400{% endif %}">
+                          {{ rl_pressure|round(1) }}
+                        </div>
+                        <div class="text-xs text-gray-400">PSI</div>
+                      </div>
+                    </div>
+                    
+                    <!-- Rear Right Tire PSI -->
+                    {% set rr_pressure = states('sensor.eva_tire_pressure_rear_right')|float(0) %}
+                    {% set rr_warning = states('binary_sensor.eva_tire_pressure_warning_rear_right') == 'on' %}
+                    <div class="absolute bottom-2 right-2 bg-gray-900/80 rounded-lg px-2 py-1 border border-gray-600/50">
+                      <div class="text-center">
+                        <div class="text-lg font-bold {% if rr_warning %}text-red-400{% elif rr_pressure > 30 %}text-green-400{% else %}text-yellow-400{% endif %}">
+                          {{ rr_pressure|round(1) }}
+                        </div>
+                        <div class="text-xs text-gray-400">PSI</div>
+                      </div>
+                    </div>
+                    
+                    <!-- Center Car Icon and Name -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="text-center">
+                        <ha-icon icon="mdi:car-electric" class="text-blue-400 text-4xl mb-2"></ha-icon>
+                        <div class="text-white text-lg font-semibold">Eva</div>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </div>
+                
+                <!-- Tire Details Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                  {% for tire in tires %}
+                    {% set pressure = states(tire.sensor)|float(0) %}
+                    {% set warning = states(tire.warning) == 'on' %}
+                    
+                    <div class="bg-white/5 rounded-lg p-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-300">{{ tire.name }}</span>
+                        {% if warning %}
+                          <ha-icon icon="mdi:alert" class="text-red-400 text-sm"></ha-icon>
+                        {% endif %}
+                      </div>
+                      <div class="text-lg font-bold {{ 'text-red-400' if warning else ('text-green-400' if pressure > 30 else 'text-yellow-400') }}">
+                        {{ pressure|round(1) }} PSI
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - sensor.eva_battery_level
+              - sensor.eva_battery_range
+              - sensor.eva_charging
+              - sensor.eva_inside_temperature
+              - sensor.eva_outside_temperature
+              - device_tracker.eva_location
+              - binary_sensor.eva_user_present
+              - lock.eva_lock
+              - sensor.eva_time_to_full_charge
+            content: >
+              {% set battery = states('sensor.eva_battery_level')|int(0) %}
+
+              {% set range = states('sensor.eva_battery_range')|int(0) %}
+
+              {% set charging = states('sensor.eva_charging') %}
+
+              {% set location = states('device_tracker.eva_location') %}
+
+              {% set user_present = states('binary_sensor.eva_user_present') == 'on'
+              %}
+
+              {% set locked = states('lock.eva_lock') == 'locked' %}
+
+              {% set inside_temp = states('sensor.eva_inside_temperature')|float(0)
+              %}
+
+              {% set time_to_full = states('sensor.eva_time_to_full_charge') %}
+
+
+              <div class="p-6 bg-gradient-to-br from-blue-900/40 via-purple-900/40
+              to-indigo-900/40 rounded-3xl backdrop-blur-sm border border-white/10">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center space-x-3">
+                    <ha-icon icon="mdi:car-electric" class="text-blue-400 text-2xl"></ha-icon>
+                    <h2 class="text-xl font-bold text-white">Eva Status</h2>
+                  </div>
+                  <div class="flex items-center space-x-2">
+                    {% if charging == 'charging' %}
+                      <div class="bg-green-500/20 text-green-300 px-2 py-1 rounded-full text-xs font-medium">
+                        CHARGING
+                      </div>
+                    {% elif user_present %}
+                      <div class="bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full text-xs font-medium">
+                        IN USE
+                      </div>
+                    {% else %}
+                      <div class="bg-gray-500/20 text-gray-300 px-2 py-1 rounded-full text-xs font-medium">
+                        PARKED
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+                
+                <!-- Main Stats Grid -->
+                <div class="grid grid-cols-3 gap-4 mb-4">
+                  <!-- Battery -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center">
+                    {% if battery > 80 %}
+                      {% set battery_icon = 'mdi:battery-high' %}
+                      {% set battery_color = 'text-green-400' %}
+                    {% elif battery > 50 %}
+                      {% set battery_icon = 'mdi:battery-medium' %}
+                      {% set battery_color = 'text-green-400' %}
+                    {% elif battery > 20 %}
+                      {% set battery_icon = 'mdi:battery-low' %}
+                      {% set battery_color = 'text-yellow-400' %}
+                    {% else %}
+                      {% set battery_icon = 'mdi:battery-alert' %}
+                      {% set battery_color = 'text-red-400' %}
+                    {% endif %}
+                    
+                    <ha-icon icon="{{ battery_icon }}" class="text-3xl {{ battery_color }} mb-2"></ha-icon>
+                    <div class="text-2xl font-bold text-white">{{ battery }}%</div>
+                    <div class="text-xs text-gray-300">{{ range }} mi</div>
+                  </div>
+                  
+                  <!-- Location -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center">
+                    <ha-icon icon="mdi:map-marker" class="text-blue-400 text-3xl mb-2"></ha-icon>
+                    <div class="text-lg font-bold text-white capitalize">{{ location|replace('_', ' ') }}</div>
+                    <div class="text-xs text-gray-300">Location</div>
+                  </div>
+                  
+                  <!-- Temperature -->
+                  <div class="bg-white/5 rounded-2xl p-4 text-center">
+                    <ha-icon icon="mdi:thermometer" class="text-purple-400 text-3xl mb-2"></ha-icon>
+                    <div class="text-lg font-bold text-white">{{ inside_temp|round(1) }}°</div>
+                    <div class="text-xs text-gray-300">Interior</div>
+                  </div>
+                </div>
+                
+                <!-- Security & Charging Info -->
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:{% if locked %}lock{% else %}lock-open{% endif %}" 
+                             class="{% if locked %}text-green-400{% else %}text-red-400{% endif %}"></ha-icon>
+                    <span class="text-sm text-white">{{ 'Locked' if locked else 'Unlocked' }}</span>
+                  </div>
+                  
+                  {% if charging == 'charging' and time_to_full != 'unknown' %}
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:lightning-bolt" class="text-green-400"></ha-icon>
+                    <span class="text-sm text-green-300">{{ time_to_full }}h to full</span>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+          - type: custom:tailwindcss-template-card
+            entities:
+              - sensor.eva_inside_temperature
+              - sensor.eva_outside_temperature
+              - binary_sensor.eva_front_driver_door
+              - binary_sensor.eva_front_passenger_door
+              - binary_sensor.eva_rear_driver_door
+              - binary_sensor.eva_rear_passenger_door
+              - binary_sensor.eva_front_driver_window
+              - binary_sensor.eva_front_passenger_window
+              - binary_sensor.eva_rear_driver_window
+              - binary_sensor.eva_rear_passenger_window
+              - cover.eva_frunk
+              - cover.eva_trunk
+              - lock.eva_lock
+            content: >
+              {% set doors = [
+                {'name': 'Driver', 'door': 'binary_sensor.eva_front_driver_door', 'window': 'binary_sensor.eva_front_driver_window', 'side': 'Front'},
+                {'name': 'Passenger', 'door': 'binary_sensor.eva_front_passenger_door', 'window': 'binary_sensor.eva_front_passenger_window', 'side': 'Front'},
+                {'name': 'Rear Driver', 'door': 'binary_sensor.eva_rear_driver_door', 'window': 'binary_sensor.eva_rear_driver_window', 'side': 'Rear'},
+                {'name': 'Rear Pass.', 'door': 'binary_sensor.eva_rear_passenger_door', 'window': 'binary_sensor.eva_rear_passenger_window', 'side': 'Rear'}
+              ] %}
+
+
+              {% set inside_temp = states('sensor.eva_inside_temperature')|float(0)
+              %}
+
+              {% set outside_temp =
+              states('sensor.eva_outside_temperature')|float(0) %}
+
+              {% set frunk_state = states('cover.eva_frunk') %}
+
+              {% set trunk_state = states('cover.eva_trunk') %}
+
+              {% set lock_state = states('lock.eva_lock') %}
+
+
+              <div class="p-6 bg-gradient-to-br from-green-900/40 via-emerald-900/40
+              to-teal-900/40 rounded-3xl backdrop-blur-sm border border-white/10">
+                <div class="flex items-center space-x-3 mb-6">
+                  <ha-icon icon="mdi:car-door" class="text-green-400 text-2xl"></ha-icon>
+                  <h2 class="text-xl font-bold text-white">Vehicle Status</h2>
+                </div>
+                
+                <!-- Temperature Display -->
+                <div class="bg-white/5 rounded-2xl p-4 mb-6">
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center">
+                      <ha-icon icon="mdi:thermometer" class="text-blue-400 text-2xl mb-2"></ha-icon>
+                      <div class="text-lg font-bold text-white">{{ inside_temp|round(1) }}°F</div>
+                      <div class="text-xs text-gray-300">Interior</div>
+                    </div>
+                    <div class="text-center">
+                      <ha-icon icon="mdi:weather-partly-cloudy" class="text-orange-400 text-2xl mb-2"></ha-icon>
+                      <div class="text-lg font-bold text-white">{{ outside_temp|round(1) }}°F</div>
+                      <div class="text-xs text-gray-300">Exterior</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Door & Window Status -->
+                <div class="mb-6">
+                  <h3 class="text-lg font-semibold text-white mb-3">Access Points</h3>
+                  <div class="grid grid-cols-2 gap-3">
+                    {% for item in doors %}
+                      {% set door_open = states(item.door) == 'on' %}
+                      {% set window_open = states(item.window) == 'on' %}
+                      
+                      <div class="bg-white/5 rounded-lg p-3">
+                        <div class="text-sm font-medium text-gray-300 mb-2">{{ item.name }}</div>
+                        
+                        <!-- Door Status -->
+                        <div class="flex items-center justify-between mb-1">
+                          <span class="text-xs text-gray-400">Door</span>
+                          <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 rounded-full {{ 'bg-red-400' if door_open else 'bg-green-400' }}"></div>
+                            <span class="text-xs {{ 'text-red-300' if door_open else 'text-green-300' }}">
+                              {{ 'Open' if door_open else 'Closed' }}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <!-- Window Status -->
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs text-gray-400">Window</span>
+                          <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 rounded-full {{ 'bg-blue-400' if window_open else 'bg-gray-400' }}"></div>
+                            <span class="text-xs {{ 'text-blue-300' if window_open else 'text-gray-300' }}">
+                              {{ 'Open' if window_open else 'Closed' }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+                
+                <!-- Storage & Security -->
+                <div class="grid grid-cols-3 gap-3">
+                  <!-- Frunk -->
+                  <div class="bg-white/5 rounded-lg p-3 text-center">
+                    {% set frunk_open = frunk_state == 'open' %}
+                    <ha-icon icon="mdi:car-back" class="{{ 'text-orange-400' if frunk_open else 'text-gray-400' }} text-lg mb-1"></ha-icon>
+                    <div class="text-xs {{ 'text-orange-300' if frunk_open else 'text-gray-300' }}">
+                      Frunk {{ 'Open' if frunk_open else 'Closed' }}
+                    </div>
+                  </div>
+                  
+                  <!-- Trunk -->
+                  <div class="bg-white/5 rounded-lg p-3 text-center">
+                    {% set trunk_open = trunk_state == 'open' %}
+                    <ha-icon icon="mdi:car-back" class="{{ 'text-orange-400' if trunk_open else 'text-gray-400' }} text-lg mb-1"></ha-icon>
+                    <div class="text-xs {{ 'text-orange-300' if trunk_open else 'text-gray-300' }}">
+                      Trunk {{ 'Open' if trunk_open else 'Closed' }}
+                    </div>
+                  </div>
+                  
+                  <!-- Lock Status -->
+                  <div class="bg-white/5 rounded-lg p-3 text-center">
+                    {% set locked = lock_state == 'locked' %}
+                    <ha-icon icon="mdi:{{ 'lock' if locked else 'lock-open' }}" class="{{ 'text-green-400' if locked else 'text-red-400' }} text-lg mb-1"></ha-icon>
+                    <div class="text-xs {{ 'text-green-300' if locked else 'text-red-300' }}">
+                      {{ 'Locked' if locked else 'Unlocked' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+    cards: []

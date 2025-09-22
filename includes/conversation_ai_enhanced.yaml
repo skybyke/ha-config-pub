@@ -1,0 +1,130 @@
+# ==============================================================================
+# Enhanced AI Conversation Integration
+# ==============================================================================
+# Advanced conversation intents with AI-powered responses and context awareness
+# Integrates with OpenAI for natural language understanding and generation
+# ==============================================================================
+
+intents:
+
+  # ----------------------------------------------------------------------------
+  # Smart Home Control with Natural Language
+  # ----------------------------------------------------------------------------
+
+  SmartLightControl:
+    - "turn on the lights in {area}"
+    - "dim the {room} lights to {percentage} percent"
+    - "set the mood lighting for {activity}"
+    - "make it brighter in here"
+    - "turn off all the lights"
+    - "lighting for movie time"
+    - "reading lights please"
+
+  SmartClimateControl:
+    - "it's too hot in here"
+    - "make it cooler"
+    - "set temperature to {degrees}"
+    - "turn on the {room} fan"
+    - "what's the temperature like"
+    - "is it humid today"
+
+  # ----------------------------------------------------------------------------
+  # AI-Powered Information Queries
+  # ----------------------------------------------------------------------------
+
+  IntelligentWeatherQuery:
+    - "what's the weather like"
+    - "should I bring an umbrella"
+    - "what should I wear today"
+    - "will it rain later"
+    - "how's the weather for {activity}"
+    - "is it a good day for {activity}"
+
+  SmartScheduleQuery:
+    - "what's my schedule"
+    - "what do I have coming up"
+    - "when is my next {appointment_type}"
+    - "am I free at {time}"
+    - "what's happening {day}"
+    - "remind me about {task}"
+
+  ContextualHomeStatus:
+    - "how's everything at home"
+    - "give me a home status report"
+    - "what needs attention"
+    - "any issues I should know about"
+    - "are there any alerts"
+    - "system health check"
+
+  # ----------------------------------------------------------------------------
+  # Advanced Family & Pet Management
+  # ----------------------------------------------------------------------------
+
+  IntelligentPetCare:
+    - "how are the dogs doing"
+    - "pet care status"
+    - "do the dogs need anything"
+    - "schedule dog care reminder"
+    - "track {pet_name} {activity}"
+
+  FamilyLocationIntelligence:
+    - "where is everyone"
+    - "family location status"
+    - "who's home"
+    - "when will {person} be back"
+    - "notify me when {person} arrives"
+
+  # ----------------------------------------------------------------------------
+  # Screentime & Automation Intelligence
+  # ----------------------------------------------------------------------------
+
+  SmartScreentimeManagement:
+    - "how much screen time is left"
+    - "extend screen time for {reason}"
+    - "pause screen time for {activity}"
+    - "screen time report"
+    - "manage {device} access"
+
+  AutomationIntelligence:
+    - "run my {time_of_day} routine"
+    - "activate {mode} mode"
+    - "what automations are running"
+    - "disable {automation_name}"
+    - "create automation for {scenario}"
+
+  # ----------------------------------------------------------------------------
+  # Learning & Adaptive Responses
+  # ----------------------------------------------------------------------------
+
+  ContextualHelp:
+    - "help me with {task}"
+    - "how do I {action}"
+    - "what can you do"
+    - "show me {feature}"
+    - "explain {concept}"
+
+  PersonalizedRecommendations:
+    - "what should I do now"
+    - "suggest something for {mood}"
+    - "recommend {category}"
+    - "based on my routine what's next"
+    - "optimize my {area}"
+
+  # ----------------------------------------------------------------------------
+  # Advanced System Integration
+  # ----------------------------------------------------------------------------
+
+  AISystemQuery:
+    - "run diagnostics"
+    - "system performance report"
+    - "optimize home settings"
+    - "energy usage report"
+    - "security status check"
+    - "backup home data"
+
+  PredictiveInsights:
+    - "predict my energy usage"
+    - "when should I {activity}"
+    - "optimize for {goal}"
+    - "what patterns do you see"
+    - "suggest improvements"

@@ -1,0 +1,502 @@
+# =============================================================================
+# ALERT SYSTEM HELPER ENTITIES
+# Input booleans, counters, and datetime helpers for alert state tracking
+# =============================================================================
+
+# Master alert system controls (keep existing ones)
+input_boolean:
+  # Global alert system control
+  alert_system_master_enabled:
+    name: "Alert System Master Enabled"
+    icon: mdi:alert-decagram
+    initial: true
+
+  alert_system_quiet_hours_enabled:
+    name: "Quiet Hours Mode"
+    icon: mdi:sleep
+    initial: true
+
+  alert_system_test_mode:
+    name: "Alert Test Mode"
+    icon: mdi:test-tube
+    initial: false
+
+  # Recipient controls (keep existing ones)
+  alert_recipient_mjk_primary_enabled:
+    name: "Alert Recipient - User Enabled"
+    icon: mdi:account-check
+    initial: false
+
+  alert_recipient_Partner_primary_enabled:
+    name: "Alert Recipient - Partner Enabled"
+    icon: mdi:account-check
+    initial: false
+
+  alert_recipient_Child_primary_enabled:
+    name: "Alert Recipient - Child Enabled"
+    icon: mdi:account-check
+    initial: false
+
+  # Category controls (keep existing ones)
+  alert_category_battery_enabled:
+    name: "Battery Alerts Enabled"
+    icon: mdi:battery-alert
+    initial: true
+
+  alert_category_family_enabled:
+    name: "Family Care Alerts Enabled"
+    icon: mdi:home-heart
+    initial: true
+
+  alert_category_security_enabled:
+    name: "Security Alerts Enabled"
+    icon: mdi:shield-alert
+    initial: true
+
+  alert_category_system_enabled:
+    name: "System Alerts Enabled"
+    icon: mdi:cog-outline
+    initial: true
+
+  alert_category_maintenance_enabled:
+    name: "Maintenance Alerts Enabled"
+    icon: mdi:wrench
+    initial: true
+
+  alert_category_temperature_enabled:
+    name: "Temperature Alerts Enabled"
+    icon: mdi:thermometer-alert
+    initial: true
+
+  # =====================================================================
+  # INDIVIDUAL ALERT ACKNOWLEDGMENT FLAGS
+  # =====================================================================
+  
+  # Garbage alerts
+  alert_garbage_tomorrow_acknowledged:
+    name: "Garbage Tomorrow Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_garbage_today_acknowledged:
+    name: "Garbage Today Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_recycling_tomorrow_acknowledged:
+    name: "Recycling Tomorrow Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # Battery alerts
+  alert_Child_watch_critical_acknowledged:
+    name: "Child Watch Critical Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_Child_watch_warning_acknowledged:
+    name: "Child Watch Warning Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_bird_buddy_dead_acknowledged:
+    name: "Bird Buddy Dead Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_eva_battery_low_acknowledged:
+    name: "Eva Battery Low Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # Medicine alerts
+  alert_morning_medicine_acknowledged:
+    name: "Morning Medicine Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_evening_medicine_acknowledged:
+    name: "Evening Medicine Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # Dog feeding alerts
+  alert_dog_feeding_morning_acknowledged:
+    name: "Morning Dog Feeding Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_dog_feeding_evening_acknowledged:
+    name: "Evening Dog Feeding Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # Temperature alerts
+  alert_fridge_temperature_warning_acknowledged:
+    name: "Fridge Temperature Warning Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  alert_freezer_temperature_critical_acknowledged:
+    name: "Freezer Temperature Critical Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # Window/security alerts
+  alert_windows_open_bedtime_acknowledged:
+    name: "Windows Open Bedtime Alert Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # Test alert
+  alert_alert_system_test_acknowledged:
+    name: "Alert System Test Acknowledged"
+    icon: mdi:check-circle
+    initial: false
+
+  # =====================================================================
+  # RESPONSE-SPECIFIC FLAGS
+  # =====================================================================
+  
+  # Garbage management
+  garbage_rolled_out:
+    name: "Garbage Can Rolled Out"
+    icon: mdi:delete-outline
+    initial: false
+
+  recycling_rolled_out:
+    name: "Recycling Bin Rolled Out"
+    icon: mdi:recycle
+    initial: false
+
+  # Watch charging
+  Child_watch_charging:
+    name: "Child's Watch is Charging"
+    icon: mdi:battery-charging
+    initial: false
+
+  # Medicine tracking (moved to notification packages)
+  # Child_medicine_morning_taken: (moved to packages/notifications/family_care/notification_medicine_morning.yaml)
+  # Child_medicine_evening_taken: (moved to packages/notifications/family_care/notification_medicine_evening.yaml)
+  # Child_medicine_morning_skipped: (moved to packages/notifications/family_care/notification_medicine_morning.yaml)
+
+  # Dog feeding tracking (keep existing)
+  dogs_morning_fed:
+    name: "Dogs Morning Fed"
+    icon: mdi:food-dog-bowl
+    initial: false
+
+  dogs_evening_fed:
+    name: "Dogs Evening Fed"
+    icon: mdi:food-dog-bowl
+    initial: false
+
+  # Temperature monitoring
+  fridge_temp_being_checked:
+    name: "Fridge Temperature Being Checked"
+    icon: mdi:thermometer
+    initial: false
+
+  freezer_temp_being_checked:
+    name: "Freezer Temperature Being Checked"
+    icon: mdi:thermometer
+    initial: false
+
+  power_outage_confirmed:
+    name: "Power Outage Confirmed"
+    icon: mdi:power-plug-off
+    initial: false
+
+# =====================================================================
+# REPEAT COUNTERS
+# =====================================================================
+counter:
+  # Track how many times each alert has been sent
+  alert_garbage_tomorrow_repeat_count:
+    name: "Garbage Tomorrow Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_garbage_today_repeat_count:
+    name: "Garbage Today Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_recycling_tomorrow_repeat_count:
+    name: "Recycling Tomorrow Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_Child_watch_critical_repeat_count:
+    name: "Child Watch Critical Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_Child_watch_warning_repeat_count:
+    name: "Child Watch Warning Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_bird_buddy_dead_repeat_count:
+    name: "Bird Buddy Dead Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_eva_battery_low_repeat_count:
+    name: "Eva Battery Low Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_morning_medicine_repeat_count:
+    name: "Morning Medicine Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_evening_medicine_repeat_count:
+    name: "Evening Medicine Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_dog_feeding_morning_repeat_count:
+    name: "Morning Dog Feeding Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_dog_feeding_evening_repeat_count:
+    name: "Evening Dog Feeding Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_fridge_temperature_warning_repeat_count:
+    name: "Fridge Temperature Warning Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_freezer_temperature_critical_repeat_count:
+    name: "Freezer Temperature Critical Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_windows_open_bedtime_repeat_count:
+    name: "Windows Open Bedtime Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+  alert_alert_system_test_repeat_count:
+    name: "Alert System Test Repeat Count"
+    icon: mdi:counter
+    initial: 0
+    step: 1
+
+# =====================================================================
+# DATETIME HELPERS FOR TIMESTAMPS
+# =====================================================================
+input_datetime:
+  # Quiet hours configuration
+  alert_quiet_hours_start:
+    name: "Alert Quiet Hours Start"
+    has_date: false
+    has_time: true
+    initial: "22:00"
+
+  alert_quiet_hours_end:
+    name: "Alert Quiet Hours End"
+    has_date: false
+    has_time: true
+    initial: "08:00"
+
+  # Last sent timestamps for each alert
+  alert_garbage_tomorrow_last_sent:
+    name: "Garbage Tomorrow Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_garbage_today_last_sent:
+    name: "Garbage Today Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_recycling_tomorrow_last_sent:
+    name: "Recycling Tomorrow Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_Child_watch_critical_last_sent:
+    name: "Child Watch Critical Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_Child_watch_warning_last_sent:
+    name: "Child Watch Warning Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_bird_buddy_dead_last_sent:
+    name: "Bird Buddy Dead Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_eva_battery_low_last_sent:
+    name: "Eva Battery Low Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_morning_medicine_last_sent:
+    name: "Morning Medicine Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_evening_medicine_last_sent:
+    name: "Evening Medicine Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_dog_feeding_morning_last_sent:
+    name: "Morning Dog Feeding Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_dog_feeding_evening_last_sent:
+    name: "Evening Dog Feeding Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_fridge_temperature_warning_last_sent:
+    name: "Fridge Temperature Warning Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_freezer_temperature_critical_last_sent:
+    name: "Freezer Temperature Critical Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_windows_open_bedtime_last_sent:
+    name: "Windows Open Bedtime Last Sent"
+    has_date: true
+    has_time: true
+
+  alert_alert_system_test_last_sent:
+    name: "Alert System Test Last Sent"
+    has_date: true
+    has_time: true
+
+  # Snooze until timestamps
+  alert_garbage_tomorrow_snooze_until:
+    name: "Garbage Tomorrow Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_garbage_today_snooze_until:
+    name: "Garbage Today Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_recycling_tomorrow_snooze_until:
+    name: "Recycling Tomorrow Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_Child_watch_critical_snooze_until:
+    name: "Child Watch Critical Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_Child_watch_warning_snooze_until:
+    name: "Child Watch Warning Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_bird_buddy_dead_snooze_until:
+    name: "Bird Buddy Dead Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_eva_battery_low_snooze_until:
+    name: "Eva Battery Low Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_morning_medicine_snooze_until:
+    name: "Morning Medicine Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_evening_medicine_snooze_until:
+    name: "Evening Medicine Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_dog_feeding_morning_snooze_until:
+    name: "Morning Dog Feeding Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_dog_feeding_evening_snooze_until:
+    name: "Evening Dog Feeding Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_fridge_temperature_warning_snooze_until:
+    name: "Fridge Temperature Warning Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_freezer_temperature_critical_snooze_until:
+    name: "Freezer Temperature Critical Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_windows_open_bedtime_snooze_until:
+    name: "Windows Open Bedtime Snooze Until"
+    has_date: true
+    has_time: true
+
+  alert_alert_system_test_snooze_until:
+    name: "Alert System Test Snooze Until"
+    has_date: true
+    has_time: true
+
+# =====================================================================
+# TIMERS FOR PROMISES
+# =====================================================================
+timer:
+  # Promises to do things within a certain timeframe
+  garbage_rollout_promise:
+    name: "Promise to Roll Out Garbage"
+    duration: "00:10:00"
+    icon: mdi:timer-outline
+
+  watch_charging_promise:
+    name: "Promise to Charge Watch"
+    duration: "01:00:00"
+    icon: mdi:timer-outline
+
+  dog_feeding_morning_promise:
+    name: "Promise to Feed Dogs (Morning)"
+    duration: "00:15:00"
+    icon: mdi:timer-outline
+
+  dog_feeding_evening_promise:
+    name: "Promise to Feed Dogs (Evening)"
+    duration: "00:15:00"
+    icon: mdi:timer-outline
+
+  bird_buddy_charging_promise:
+    name: "Promise to Charge Bird Buddy"
+    duration: "02:00:00"
+    icon: mdi:timer-outline

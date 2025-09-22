@@ -1,0 +1,91 @@
+title: TV Content Monitoring
+type: sections
+sections:
+  - type: grid
+    title: Content Monitoring Status
+    cards:
+      - type: tile
+        entity: input_boolean.tv_content_monitoring_enabled
+        name: Content Monitoring
+        icon: mdi:shield-check
+        features:
+          - type: toggle
+        
+      - type: tile
+        entity: input_boolean.tv_content_alert_active
+        name: Content Alert
+        icon: mdi:alert-circle
+        color: red
+        
+      - type: statistics-graph
+        entities:
+          - entity: counter.tv_content_violations
+            name: Content Violations
+        chart_type: line
+        period: week
+        
+  - type: grid
+    title: Analysis Results
+    cards:
+      - type: markdown
+        content: |
+          ## Latest Analysis
+          {% set result = states('input_text.tv_content_analysis_result') %}
+          {% if result and result != '{"status": "not_initialized"}' %}
+            {% set data = result | from_json %}
+            **Timestamp:** {{ data.timestamp | default('N/A') }}
+            
+            **Risk Level:** {{ data.overall_risk | default('Unknown') | title }}
+            
+            **Scores:**
+            - Violence: {{ data.violence_score | default(0) }}/100
+            - Sexual Content: {{ data.sexual_content_score | default(0) }}/100
+            - Offensive Language: {{ 'Yes' if data.offensive_language_detected else 'No' }}
+            
+            **Detected Text Preview:**
+            {{ data.detected_text[:100] | default('None') }}...
+          {% else %}
+            No analysis results available yet.
+          {% endif %}
+
+  - type: grid
+    title: Controls & Actions
+    cards:
+      - type: tile
+        entity: script.setup_content_monitoring
+        name: Initialize System
+        icon: mdi:cog
+        tap_action:
+          action: call-service
+          service: script.setup_content_monitoring
+          
+      - type: button
+        name: Take Manual Snapshot
+        icon: mdi:camera
+        tap_action:
+          action: call-service
+          service: camera.snapshot
+          service_data:
+            entity_id: camera.living_room  # Replace with your camera
+            filename: "/config/www/tv_snapshots/manual_snapshot_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+            
+      - type: button
+        name: Clear Alert
+        icon: mdi:alert-off
+        tap_action:
+          action: call-service
+          service: input_boolean.turn_off
+          service_data:
+            entity_id: input_boolean.tv_content_alert_active
+            
+  - type: grid
+    title: TV Status
+    cards:
+      - type: tile
+        entity: media_player.tv_upstairs_sts  # Replace with your TV entity
+        name: Living Room TV
+        
+      - type: tile
+        entity: camera.living_room  # Replace with your camera entity
+        name: Living Room Camera
+        show_state: true

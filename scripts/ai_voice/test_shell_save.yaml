@@ -1,0 +1,58 @@
+# ==============================================================================
+# Test Shell Command Save
+# ==============================================================================
+# Test the shell command file save functionality separately
+# ==============================================================================
+
+test_shell_save:
+  alias: "🔧 Test Shell Save"
+  description: "Test shell command file save with sample base64 data"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Testing Shell Save"
+        message: "Testing shell command with sample base64 data"
+        notification_id: shell_save_start
+    
+    # Test with minimal base64 data (represents a tiny MP3)
+    - variables:
+        test_audio: "SUQzBAAAAAAAI1RJVDIAAAAAAwAAAAx0ZXN0"
+        test_filename: "shell_test.mp3"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Variables Set"
+        message: |
+          Test audio: {{ test_audio[:20] }}...
+          Test filename: {{ test_filename }}
+          About to run shell command
+        notification_id: shell_save_vars
+    
+    # Test the shell command directly
+    - service: shell_command.save_hume_audio_local
+      data:
+        audio_data: "{{ test_audio }}"
+        filename: "{{ test_filename }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Shell Command Done"
+        message: |
+          Shell command executed
+          Check /config/www/tts_cache/{{ test_filename }}
+        notification_id: shell_save_complete
+    
+    # Wait a moment then check if file exists
+    - delay:
+        seconds: 2
+        
+    - service: shell_command.test_simple_command
+      response_variable: ls_result
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Test Complete"
+        message: |
+          Basic shell test: {{ ls_result.status if ls_result else 'failed' }}
+          File should be in tts_cache directory
+        notification_id: shell_save_final

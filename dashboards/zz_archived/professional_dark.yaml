@@ -1,0 +1,496 @@
+title: "📊 PROFESSIONAL DASHBOARD"
+path: professional-dark
+icon: mdi:monitor-dashboard
+
+views:
+  - type: sections
+    max_columns: 4
+    path: pro-dashboard
+    title: "📊 PROFESSIONAL DASHBOARD"
+    card_mod:
+      style: |
+        ha-view {
+          background: #1a1a1a !important;
+        }
+        hui-view {
+          background: #1a1a1a !important;
+        }
+        hui-sections-view {
+          background: #1a1a1a !important;
+        }
+    sections:
+
+      # HIDDEN DARK BACKGROUND
+      - type: grid
+        title: ""
+        cards:
+          - type: markdown
+            content: " "
+            card_mod:
+              style: |
+                ha-card {
+                  background: #1a1a1a !important;
+                  border: none !important;
+                  box-shadow: none !important;
+                  height: 100vh !important;
+                  width: 100vw !important;
+                  position: fixed !important;
+                  top: 0 !important;
+                  left: 0 !important;
+                  z-index: -1 !important;
+                }
+
+      # EVENTS CHART (Top Row)
+      - type: grid
+        title: ""
+        cards:
+          - type: custom:mini-graph-card
+            entities:
+              - entity: sensor.upstairs_temperature
+            name: "EVENTS • LAST HOUR"
+            hours_to_show: 24
+            points_per_hour: 4
+            line_color: "#D4AF37"
+            line_width: 2
+            fill: true
+            animate: true
+            show:
+              name: true
+              icon: false
+              state: false
+              legend: false
+              labels: false
+              fill: true
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%) !important;
+                  border: 1px solid #404040 !important;
+                  border-radius: 8px !important;
+                  color: #D4AF37 !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  font-weight: 500 !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+                  margin: 4px !important;
+                  height: 120px !important;
+                }
+                .name {
+                  color: #999999 !important;
+                  font-size: 0.8em !important;
+                  font-weight: 400 !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+
+      # TOP METRICS ROW
+      - type: grid
+        title: ""
+        cards:
+          # TODAY STATUS
+          - type: custom:mushroom-entity-card
+            entity: sensor.upstairs_temperature
+            name: "TODAY"
+            icon: mdi:circle
+            primary_info: state
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #D4AF37 0%, #B8941F 100%) !important;
+                  border: none !important;
+                  border-radius: 8px !important;
+                  color: #2a2a2a !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3) !important;
+                  margin: 4px !important;
+                  height: 140px !important;
+                  position: relative !important;
+                }
+                .primary {
+                  font-size: 2.5em !important;
+                  font-weight: 700 !important;
+                  color: #2a2a2a !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #2a2a2a !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::before {
+                  content: "STATUS: GOOD ✓" !important;
+                  position: absolute !important;
+                  top: 8px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #2a2a2a !important;
+                  font-weight: 500 !important;
+                }
+                ha-card::after {
+                  content: "UPTIME: 100%" !important;
+                  position: absolute !important;
+                  bottom: 8px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #2a2a2a !important;
+                  font-weight: 400 !important;
+                }
+
+          # ACTIVE USERS
+          - type: custom:mushroom-entity-card
+            entity: sensor.screentime_remaining
+            name: "ACTIVE USERS"
+            icon: mdi:account-multiple
+            primary_info: state
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #B8941F 0%, #8B7355 100%) !important;
+                  border: none !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(184, 148, 31, 0.2) !important;
+                  margin: 4px !important;
+                  height: 140px !important;
+                  position: relative !important;
+                }
+                .primary {
+                  font-size: 2.5em !important;
+                  font-weight: 700 !important;
+                  color: #ffffff !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #ffffff !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::after {
+                  content: "MO. OVER MO. +318" !important;
+                  position: absolute !important;
+                  bottom: 8px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #ffffff !important;
+                  font-weight: 400 !important;
+                }
+
+      # BOTTOM METRICS ROW
+      - type: grid
+        title: ""
+        cards:
+          # TOTAL CONSUMERS
+          - type: custom:mushroom-entity-card
+            entity: counter.tv_total_minutes
+            name: "TOTAL CONSUMERS"
+            icon: mdi:account-group
+            primary_info: state
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #CC6B3A 0%, #B8541F 100%) !important;
+                  border: none !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(204, 107, 58, 0.3) !important;
+                  margin: 4px !important;
+                  height: 140px !important;
+                  position: relative !important;
+                }
+                .primary {
+                  font-size: 2.5em !important;
+                  font-weight: 700 !important;
+                  color: #ffffff !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #ffffff !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::after {
+                  content: "MO. OVER MO. +5,209" !important;
+                  position: absolute !important;
+                  bottom: 8px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #ffffff !important;
+                  font-weight: 400 !important;
+                }
+
+          # USERS
+          - type: custom:mushroom-entity-card
+            entity: sensor.missing_assignments
+            name: "USERS"
+            icon: mdi:account
+            primary_info: state
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #8B7355 0%, #6B5940 100%) !important;
+                  border: none !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(139, 115, 85, 0.3) !important;
+                  margin: 4px !important;
+                  height: 140px !important;
+                  position: relative !important;
+                }
+                .primary {
+                  font-size: 2.5em !important;
+                  font-weight: 700 !important;
+                  color: #ffffff !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #ffffff !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::after {
+                  content: "MO. OVER MO. +672" !important;
+                  position: absolute !important;
+                  bottom: 8px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #ffffff !important;
+                  font-weight: 400 !important;
+                }
+
+      # RIGHT SIDEBAR METRICS
+      - type: grid
+        title: ""
+        cards:
+          # SECURITY STATUS
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.temperatures_in_safe_range
+            name: "SECURITY STATUS"
+            icon: mdi:shield-check
+            primary_info: none
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%) !important;
+                  border: 1px solid #404040 !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+                  margin: 4px !important;
+                  height: 200px !important;
+                  position: relative !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #999999 !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::before {
+                  content: "Last 7 days" !important;
+                  position: absolute !important;
+                  top: 35px !important;
+                  left: 12px !important;
+                  font-size: 0.7em !important;
+                  color: #666666 !important;
+                  font-weight: 400 !important;
+                }
+                ha-card::after {
+                  content: "TOTAL QUERIES\A\A3,949" !important;
+                  position: absolute !important;
+                  top: 70px !important;
+                  left: 12px !important;
+                  font-size: 0.7em !important;
+                  color: #999999 !important;
+                  font-weight: 400 !important;
+                  white-space: pre !important;
+                  line-height: 1.8 !important;
+                }
+
+          # POLICIES TRIGGERED
+          - type: custom:mushroom-entity-card
+            entity: sensor.ha_database_size_raw
+            name: "POLICIES TRIGGERED"
+            icon: mdi:alert-circle
+            primary_info: none
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%) !important;
+                  border: 1px solid #404040 !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+                  margin: 4px !important;
+                  height: 120px !important;
+                  position: relative !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #999999 !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::after {
+                  content: "53" !important;
+                  position: absolute !important;
+                  top: 45px !important;
+                  left: 12px !important;
+                  font-size: 2.5em !important;
+                  color: #ffffff !important;
+                  font-weight: 700 !important;
+                }
+
+          # POLICIES SUSPENSION REQUESTS
+          - type: custom:mushroom-entity-card
+            entity: switch.coffee_switch
+            name: "POLICIES SUSPENSION REQUESTS"
+            icon: mdi:pause-circle
+            primary_info: none
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%) !important;
+                  border: 1px solid #404040 !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+                  margin: 4px !important;
+                  height: 120px !important;
+                  position: relative !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #999999 !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::after {
+                  content: "25" !important;
+                  position: absolute !important;
+                  top: 45px !important;
+                  left: 12px !important;
+                  font-size: 2.5em !important;
+                  color: #ffffff !important;
+                  font-weight: 700 !important;
+                }
+
+      # HEALTHY SIDECARS & RESOURCES
+      - type: grid
+        title: ""
+        cards:
+          # HEALTHY SIDECARS
+          - type: custom:mushroom-entity-card
+            entity: input_datetime.dogs_last_fed
+            name: "HEALTHY SIDECARS"
+            icon: mdi:server
+            primary_info: none
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%) !important;
+                  border: 1px solid #404040 !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+                  margin: 4px !important;
+                  height: 180px !important;
+                  position: relative !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #999999 !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::before {
+                  content: "8,550\A/1046" !important;
+                  position: absolute !important;
+                  top: 40px !important;
+                  left: 12px !important;
+                  font-size: 2.2em !important;
+                  color: #ffffff !important;
+                  font-weight: 700 !important;
+                  white-space: pre !important;
+                  line-height: 1.1 !important;
+                }
+                ha-card::after {
+                  content: "RECENT\A\A• DROPBOX-POSTGRES-SQL\A• DJANGO-ROB\A• DROPBOX-STAGING" !important;
+                  position: absolute !important;
+                  top: 110px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #D4AF37 !important;
+                  font-weight: 400 !important;
+                  white-space: pre !important;
+                  line-height: 1.5 !important;
+                }
+
+          # RESOURCES SIDEBAR
+          - type: custom:mushroom-entity-card
+            entity: sensor.home_assistant_core_update
+            name: "QUICKSTART GUIDE"
+            icon: mdi:book-open
+            primary_info: none
+            secondary_info: none
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%) !important;
+                  border: 1px solid #404040 !important;
+                  border-radius: 8px !important;
+                  color: #ffffff !important;
+                  font-family: 'SF Pro Display', -apple-system, sans-serif !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+                  margin: 4px !important;
+                  height: 180px !important;
+                  position: relative !important;
+                }
+                .header {
+                  font-size: 0.7em !important;
+                  font-weight: 500 !important;
+                  color: #999999 !important;
+                  text-transform: uppercase !important;
+                  letter-spacing: 1px !important;
+                }
+                ha-card::after {
+                  content: "1. ACTIVATE YOUR ACCOUNT ✓\A2. COMPANY INFORMATION ✓\A3. API INTEGRATION ✓\A4. MAP SECURITY LOGS ✓\A5. SET UP TEAMS\A6. DISTRIBUTE USER ACCESS\A\ARESOURCES\A\AAR KEYS\AREFERENCE DOCUMENTS\ADEVELOPER DOCUMENTS\ASECURITY SETUP GUIDE" !important;
+                  position: absolute !important;
+                  top: 35px !important;
+                  left: 12px !important;
+                  font-size: 0.6em !important;
+                  color: #999999 !important;
+                  font-weight: 400 !important;
+                  white-space: pre !important;
+                  line-height: 1.4 !important;
+                }

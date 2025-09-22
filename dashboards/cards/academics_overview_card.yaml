@@ -1,0 +1,237 @@
+type: vertical-stack
+cards:
+  # Header Card
+  - type: markdown
+    content: |
+      # 🎓 Enhanced Academic System Overview
+      **Complete view of all academic data with advanced analytics and AI insights**
+
+  # System Status
+  - type: entities
+    title: 📊 System Status
+    show_header_toggle: false
+    entities:
+      - entity: sensor.academic_system_status
+        name: Academic System
+        icon: mdi:server
+      - entity: sensor.academic_api_health
+        name: API Health
+        icon: mdi:heart-pulse
+      - entity: sensor.academic_course_data
+        name: Course Data
+        icon: mdi:database
+      - entity: sensor.academic_courses_with_grades
+        name: Courses with Grades
+        icon: mdi:school
+      - entity: sensor.academic_total_missing_assignments
+        name: Missing Assignments
+        icon: mdi:clipboard-alert
+      - entity: sensor.academic_courses_detailed
+        name: Enhanced Course Data
+        icon: mdi:school-outline
+      - entity: sensor.academic_system_statistics
+        name: System Statistics
+        icon: mdi:chart-timeline-variant
+
+  # Course Grades with Trends
+  - type: entities
+    title: 📚 Course Grades & Trends
+    show_header_toggle: false
+    entities:
+      - entity: sensor.environmental_science_grade
+        name: Environmental Science
+        icon: mdi:leaf
+        secondary_info: attribute
+        attribute: current_theme
+      - entity: sensor.environmental_science_trend
+        name: "  └─ Trend"
+        icon: mdi:trending-up
+      - type: divider
+      - entity: sensor.social_studies_grade
+        name: Social Studies
+        icon: mdi:earth
+        secondary_info: attribute
+        attribute: current_theme
+      - entity: sensor.social_studies_trend
+        name: "  └─ Trend"
+        icon: mdi:trending-up
+      - type: divider
+      - entity: sensor.math_grade
+        name: Math
+        icon: mdi:calculator
+        secondary_info: attribute
+        attribute: current_theme
+      - entity: sensor.math_trend
+        name: "  └─ Trend"
+        icon: mdi:trending-up
+      - type: divider
+      - entity: sensor.spanish_grade
+        name: Spanish
+        icon: mdi:translate
+        secondary_info: attribute
+        attribute: current_theme
+      - entity: sensor.spanish_trend
+        name: "  └─ Trend"
+        icon: mdi:trending-up
+      - type: divider
+      - entity: sensor.pe_grade
+        name: PE
+        icon: mdi:run
+        secondary_info: attribute
+        attribute: current_theme
+      - entity: sensor.pe_trend
+        name: "  └─ Trend"
+        icon: mdi:trending-up
+
+  # Next Assignments
+  - type: entities
+    title: 📝 Upcoming Assignments
+    show_header_toggle: false
+    entities:
+      - entity: sensor.environmental_science_next_assignment
+        name: Environmental Science
+        icon: mdi:leaf
+        secondary_info: attribute
+        attribute: due_date
+      - entity: sensor.social_studies_next_assignment
+        name: Social Studies
+        icon: mdi:earth
+      - entity: sensor.math_next_assignment
+        name: Math
+        icon: mdi:calculator
+      - entity: sensor.spanish_next_assignment
+        name: Spanish
+        icon: mdi:translate
+      - entity: sensor.pe_next_assignment
+        name: PE
+        icon: mdi:run
+
+  # AI Analysis
+  - type: entities
+    title: 🤖 AI Academic Analysis
+    show_header_toggle: false
+    entities:
+      - entity: sensor.academic_ai_analysis
+        name: AI Analysis Status
+        icon: mdi:brain
+      - entity: sensor.academic_overall_assessment
+        name: Overall Assessment
+        icon: mdi:school
+      - entity: sensor.academic_top_achievement
+        name: Top Achievement
+        icon: mdi:trophy
+      - entity: sensor.academic_priority_focus
+        name: Priority Focus Area
+        icon: mdi:target
+      - entity: sensor.academic_missing_assignments_count
+        name: Missing Count
+        icon: mdi:clipboard-alert
+      - entity: sensor.academic_current_assignments_count
+        name: Current Count
+        icon: mdi:clipboard-text
+      - entity: sensor.academic_study_question_of_the_day
+        name: Study Question
+        icon: mdi:help-circle
+
+  # Schoology Course Content
+  - type: entities
+    title: 🏫 Schoology Course Content
+    show_header_toggle: false
+    entities:
+      - entity: sensor.schoology_course_content
+        name: Content Status
+        icon: mdi:schoology
+      - entity: sensor.schoology_advisory_content
+        name: Advisory
+        icon: mdi:account-group
+        secondary_info: attribute
+        attribute: course_name
+      - entity: sensor.schoology_pe_content
+        name: PE
+        icon: mdi:run
+        secondary_info: attribute
+        attribute: course_name
+      - entity: sensor.schoology_spanish_content
+        name: Spanish
+        icon: mdi:translate
+        secondary_info: attribute
+        attribute: course_name
+      - entity: sensor.schoology_math_content
+        name: Math
+        icon: mdi:calculator
+        secondary_info: attribute
+        attribute: course_name
+      - entity: sensor.schoology_environmental_science_content
+        name: Environmental Science
+        icon: mdi:leaf
+        secondary_info: attribute
+        attribute: course_name
+      - entity: sensor.schoology_social_studies_content
+        name: Social Studies
+        icon: mdi:earth
+        secondary_info: attribute
+        attribute: course_name
+
+  # Enhanced Performance Analytics
+  - type: entities
+    title: 📈 Performance Analytics
+    show_header_toggle: false
+    entities:
+      - entity: sensor.academic_course_performance_summary
+        name: Course Performance
+        icon: mdi:chart-line
+        secondary_info: attribute
+        attribute: total_courses
+      - entity: sensor.academic_engagement_score
+        name: Engagement Score
+        icon: mdi:account-check
+        secondary_info: attribute
+        attribute: participation_rate
+      - entity: sensor.academic_performance_trend
+        name: Performance Trend
+        icon: mdi:trending-up
+        secondary_info: attribute
+        attribute: prediction
+      - entity: sensor.academic_course_statistics_overview
+        name: Course Statistics
+        icon: mdi:chart-box
+        secondary_info: attribute
+        attribute: course_progress
+
+  # Enhanced Assignment Analytics
+  - type: entities
+    title: ⚡ Assignment Analytics
+    show_header_toggle: false
+    entities:
+      - entity: sensor.academic_assignments_enhanced
+        name: Enhanced Assignments
+        icon: mdi:clipboard-check-multiple
+      - entity: sensor.academic_assignment_urgency_summary
+        name: Urgency Summary
+        icon: mdi:speedometer
+        secondary_info: attribute
+        attribute: critical_count
+      - entity: sensor.academic_high_priority_assignments
+        name: High Priority Count
+        icon: mdi:alert-circle
+        secondary_info: attribute
+        attribute: high_priority_list
+
+  # Enhanced Content Analytics
+  - type: entities
+    title: 💡 Content Analytics & AI Insights
+    show_header_toggle: false
+    entities:
+      - entity: sensor.academic_content_enhanced
+        name: Enhanced Content
+        icon: mdi:file-document-multiple
+      - entity: sensor.academic_content_quality_score
+        name: Content Quality Score
+        icon: mdi:star-box
+        secondary_info: attribute
+        attribute: ai_analyzed_items
+      - entity: sensor.academic_ai_content_insights
+        name: AI Insights
+        icon: mdi:lightbulb-on
+        secondary_info: attribute
+        attribute: recommendations

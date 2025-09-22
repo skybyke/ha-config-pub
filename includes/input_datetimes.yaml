@@ -1,0 +1,113 @@
+
+# Medicine Tracking
+Child_medicine_morning_last_taken:
+  name: "Child's Morning Medicine Last Taken"
+  has_date: true
+  has_time: true
+  icon: mdi:pill
+
+Child_medicine_evening_last_taken:
+  name: "Child's Evening Medicine Last Taken"
+  has_date: true
+  has_time: true
+  icon: mdi:pill-multiple
+
+# Dog Feeding Tracking
+dogs_morning_last_fed:
+  name: "Dogs Morning Last Fed"
+  has_date: true
+  has_time: true
+  icon: mdi:dog
+
+dogs_evening_last_fed:
+  name: "Dogs Evening Last Fed"
+  has_date: true
+  has_time: true
+  icon: mdi:dog
+
+# Hume.ai Voice Assistant  
+last_ai_interaction:
+  name: "Last AI Interaction"
+  has_date: true
+  has_time: true
+  icon: mdi:robot-outline
+
+porch_palm_last_watered:
+  name: Porch Palm Last Watered
+  has_date: true
+  has_time: true
+
+porch_planter_last_watered:
+  name: Porch Planter Last Watered
+  has_date: true
+  has_time: true
+
+garage_planter_last_watered:
+  name: Garage Planter Last Watered
+  has_date: true
+  has_time: true
+
+front_fern_last_watered:
+  name: Porch Fern Last Watered
+  has_date: true
+  has_time: true
+
+back_fern_last_watered:
+  name: Porch Fern Last Watered
+  has_date: true
+  has_time: true
+
+
+## DOGS
+
+m1_last_pee:
+  name: M1 Last Pee
+  has_date: true
+  has_time: true
+
+m1_last_poo:
+  name: M1 Last Poo
+  has_date: true
+  has_time: true
+
+m1_nothing:
+  name: M1 Nothing
+  has_date: true
+  has_time: true
+
+m2_last_pee:
+  name: M2 Last Pee
+  has_date: true
+  has_time: true
+
+m2_nothing:
+  name: M2 Last Poo
+  has_date: true
+  has_time: true
+
+m2_last_poo:
+  name: M2 Nothing
+  has_date: true
+  has_time: true
+
+# dogs_last_fed: (moved to packages/notifications/family_care/notification_dog_feeding.yaml)
+
+# Alert System Quiet Hours
+alert_quiet_hours_start:
+  name: "Alert Quiet Hours Start"
+  has_date: false
+  has_time: true
+  icon: mdi:sleep
+
+alert_quiet_hours_end:
+  name: "Alert Quiet Hours End"
+  has_date: false
+  has_time: true
+  icon: mdi:sleep-off
+
+# TV Power Monitoring
+tv_power_first_change:
+  name: "TV Power First Change"
+  has_date: true
+  has_time: true
+  icon: mdi:television-classic

@@ -1,0 +1,278 @@
+# =============================================================================
+# EV CHARGING NOTIFICATION PACKAGE
+# =============================================================================
+# Smart EV charging reminder when Eva arrives home with low battery
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  eva_charging_reminder_active:
+    name: "Eva Charging Reminder Active"
+    icon: mdi:car-electric
+
+  eva_charging_acknowledged:
+    name: "Eva Charging Acknowledged"
+    icon: mdi:check-circle
+
+# =============================================================================
+# TIMERS
+# =============================================================================
+timer:
+  eva_charging_grace_period:
+    name: "Eva Charging Grace Period"
+    duration: "00:10:00"
+    icon: mdi:timer
+
+  eva_charging_snooze:
+    name: "Eva Charging Snooze"
+    duration: "00:20:00"
+    icon: mdi:timer-sand
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  eva_charging_reminder:
+    alias: "Eva Charging Reminder"
+    description: "Remind to plug in Eva when battery is low"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "🔌 Eva Needs Charging"
+          message: "Eva is home with {{ states('sensor.eva_battery_level') | default('unknown') }}% battery. Please plug it in!"
+          data:
+            tag: "eva_charging"
+            priority: "default"
+            actions:
+              - action: "EVA_CHARGING_HANDLED"
+                title: "✅ I've got it"
+              - action: "EVA_CHARGING_SNOOZE"
+                title: "⏰ Snooze 20 min"
+
+      - service: logbook.log
+        data:
+          name: "EV Charging"
+          message: "Eva charging reminder sent - Battery: {{ states('sensor.eva_battery_level') }}%, Charging: {{ states('sensor.eva_charging') }}"
+
+  eva_charging_stop_reminders:
+    alias: "Stop Eva Charging Reminders"
+    description: "Stop all Eva charging reminders"
+    sequence:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.eva_charging_reminder_active
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.eva_charging_acknowledged
+      - service: timer.cancel
+        entity_id: timer.eva_charging_grace_period
+      - service: timer.cancel
+        entity_id: timer.eva_charging_snooze
+      - service: logbook.log
+        data:
+          name: "EV Charging"
+          message: "Eva charging reminders stopped"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Trigger when Eva arrives home with low battery
+  - id: eva_arrives_home_low_battery
+    alias: "EV Charging - Eva Arrives Home Low Battery"
+    description: "Start charging reminder process when Eva arrives home with <40% battery"
+    trigger:
+      - platform: zone
+        entity_id: device_tracker.eva_location
+        zone: zone.home
+        event: enter
+    condition:
+      - condition: numeric_state
+        entity_id: sensor.eva_battery_level
+        below: 40
+      - condition: template
+        value_template: "{{ states('sensor.eva_charging') != 'charging' }}"
+    action:
+      # Start the grace period timer (10 minutes)
+      - service: timer.start
+        entity_id: timer.eva_charging_grace_period
+
+      # Set reminder as active
+      - service: input_boolean.turn_on
+        entity_id: input_boolean.eva_charging_reminder_active
+
+      - service: logbook.log
+        data:
+          name: "EV Charging"
+          message: "Eva arrived home with {{ states('sensor.eva_battery_level') }}% battery - starting 10-minute grace period"
+
+  # Grace period expired - send first reminder
+  - id: eva_charging_grace_period_expired
+    alias: "EV Charging - Grace Period Expired"
+    description: "Send first charging reminder after 10-minute grace period"
+    trigger:
+      - platform: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.eva_charging_grace_period
+    condition:
+      - condition: state
+        entity_id: input_boolean.eva_charging_reminder_active
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('sensor.eva_charging') != 'charging' }}"
+      - condition: state
+        entity_id: input_boolean.eva_charging_acknowledged
+        state: 'off'
+    action:
+      - service: script.eva_charging_reminder
+
+  # Snooze timer expired - send repeat reminder
+  - id: eva_charging_snooze_expired
+    alias: "EV Charging - Snooze Expired"
+    description: "Send repeat charging reminder after snooze period"
+    trigger:
+      - platform: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.eva_charging_snooze
+    condition:
+      - condition: state
+        entity_id: input_boolean.eva_charging_reminder_active
+        state: 'on'
+      - condition: template
+        value_template: "{{ states('sensor.eva_charging') != 'charging' }}"
+      - condition: state
+        entity_id: input_boolean.eva_charging_acknowledged
+        state: 'off'
+    action:
+      - service: script.eva_charging_reminder
+
+  # Auto-stop when charging starts
+  - id: eva_charging_started
+    alias: "EV Charging - Auto Stop When Charging"
+    description: "Automatically stop reminders when Eva starts charging"
+    trigger:
+      - platform: state
+        entity_id: sensor.eva_charging
+        to: 'charging'
+    condition:
+      - condition: state
+        entity_id: input_boolean.eva_charging_reminder_active
+        state: 'on'
+    action:
+      - service: script.eva_charging_stop_reminders
+      - service: notify.mobile_app_device
+        data:
+          message: "✅ Eva is now charging - reminders stopped"
+          data:
+            tag: "eva_charging_confirmation"
+
+  # Auto-stop when battery level increases (charging detected indirectly)
+  - id: eva_battery_increasing
+    alias: "EV Charging - Auto Stop When Battery Increasing"
+    description: "Stop reminders when battery level increases (charging detected)"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.eva_battery_level
+        above: 45
+        for: "00:05:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.eva_charging_reminder_active
+        state: 'on'
+    action:
+      - service: script.eva_charging_stop_reminders
+      - service: logbook.log
+        data:
+          name: "EV Charging"
+          message: "Eva battery increased to {{ states('sensor.eva_battery_level') }}% - charging detected, reminders stopped"
+
+  # Handle notification responses
+  - id: eva_charging_responses
+    alias: "EV Charging - Handle Responses"
+    description: "Process responses from Eva charging notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "EVA_CHARGING_HANDLED"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "EVA_CHARGING_SNOOZE"
+    action:
+      - choose:
+          # User says they've got it - stop all reminders
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'EVA_CHARGING_HANDLED' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.eva_charging_acknowledged
+              - service: script.eva_charging_stop_reminders
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Eva charging handled - reminders stopped"
+                  data:
+                    tag: "eva_charging_confirmation"
+
+          # User wants to snooze - wait 20 minutes then remind again
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'EVA_CHARGING_SNOOZE' }}"
+            sequence:
+              - service: timer.start
+                entity_id: timer.eva_charging_snooze
+              - service: logbook.log
+                data:
+                  name: "EV Charging"
+                  message: "Eva charging reminder snoozed for 20 minutes"
+
+  # Reset when Eva leaves home
+  - id: eva_leaves_home_reset
+    alias: "EV Charging - Reset When Eva Leaves"
+    description: "Reset charging reminders when Eva leaves home"
+    trigger:
+      - platform: zone
+        entity_id: device_tracker.eva_location
+        zone: zone.home
+        event: leave
+    condition:
+      - condition: state
+        entity_id: input_boolean.eva_charging_reminder_active
+        state: 'on'
+    action:
+      - service: script.eva_charging_stop_reminders
+      - service: logbook.log
+        data:
+          name: "EV Charging"
+          message: "Eva left home - charging reminders reset"
+
+# =============================================================================
+# SENSORS
+# =============================================================================
+sensor:
+  - platform: template
+    sensors:
+      eva_charging_status:
+        friendly_name: "Eva Charging Reminder Status"
+        value_template: >
+          {% if is_state('input_boolean.eva_charging_reminder_active', 'on') %}
+            {% if is_state('input_boolean.eva_charging_acknowledged', 'on') %}
+              Acknowledged
+            {% elif is_state('timer.eva_charging_grace_period', 'active') %}
+              Grace Period
+            {% elif is_state('timer.eva_charging_snooze', 'active') %}
+              Snoozed
+            {% else %}
+              Reminder Active
+            {% endif %}
+          {% else %}
+            Idle
+          {% endif %}
+        icon_template: >
+          {% if is_state('input_boolean.eva_charging_reminder_active', 'on') %}
+            mdi:car-electric-outline
+          {% else %}
+            mdi:car-electric
+          {% endif %}

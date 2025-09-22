@@ -1,0 +1,91 @@
+# Tesla Status Card - Horizontal layout matching Pet Care card
+- type: custom:tailwindcss-template-card
+  content: >
+    <div class="bg-gray-800 rounded-2xl p-4 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+      <!-- Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-r from-red-600/10 via-transparent to-blue-600/10"></div>
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-3 relative z-10">
+        <div class="flex items-center space-x-2">
+          <div class="w-6 h-6 bg-red-500 rounded-lg flex items-center justify-center">
+            <ha-icon icon="mdi:car-electric" class="text-white text-sm"></ha-icon>
+          </div>
+          <h2 class="text-sm font-semibold text-white">Tesla EVA</h2>
+        </div>
+        <div class="text-xs px-2 py-1 bg-gray-700 text-gray-300 rounded">
+          {{ now().strftime('%I:%M %p') }}
+        </div>
+      </div>
+      
+      <!-- Horizontal Status Grid -->
+      <div class="grid grid-cols-4 gap-2 mb-3 relative z-10">
+        <!-- Battery -->
+        <div class="p-2 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
+          <ha-icon icon="mdi:battery-high" class="text-green-400 text-lg mb-1"></ha-icon>
+          <div class="text-white text-sm font-bold">
+            {{ states('sensor.eva_battery_level') or 'unknown' }}%
+          </div>
+          <div class="text-gray-400 text-xs">Battery</div>
+        </div>
+
+        <!-- Range -->
+        <div class="p-2 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
+          <ha-icon icon="mdi:map-marker-distance" class="text-blue-400 text-lg mb-1"></ha-icon>
+          <div class="text-white text-sm font-bold">
+            {{ states('sensor.eva_range') or 'unknown' }}
+          </div>
+          <div class="text-gray-400 text-xs">Miles</div>
+        </div>
+
+        <!-- Charging -->
+        <div class="p-2 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
+          <ha-icon icon="{% if states('binary_sensor.eva_charging') == 'on' %}mdi:lightning-bolt{% else %}mdi:ev-station{% endif %}" 
+            class="{% if states('binary_sensor.eva_charging') == 'on' %}text-green-400{% else %}text-gray-400{% endif %} text-lg mb-1"></ha-icon>
+          <div class="text-white text-sm font-bold">
+            {% if states('binary_sensor.eva_charging') == 'on' %}
+              {{ states('sensor.eva_charge_rate') or '0' }}kW
+            {% else %}
+              Idle
+            {% endif %}
+          </div>
+          <div class="text-gray-400 text-xs">Charging</div>
+        </div>
+
+        <!-- Temperature -->
+        <div class="p-2 rounded-lg bg-gray-700/30 border border-gray-600/30 text-center">
+          <ha-icon icon="mdi:thermometer" class="text-orange-400 text-lg mb-1"></ha-icon>
+          <div class="text-white text-sm font-bold">
+            {{ states('sensor.eva_inside_temperature') or 'unknown' }}°
+          </div>
+          <div class="text-gray-400 text-xs">Interior</div>
+        </div>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <div class="flex items-center justify-between p-2 rounded-lg bg-gray-700/20 relative z-10">
+        <div class="flex items-center space-x-2">
+          <ha-icon icon="mdi:map-marker" class="text-blue-400 text-xs"></ha-icon>
+          <span class="text-gray-300 text-xs">{{ states('sensor.eva_location') or 'unknown' }}</span>
+        </div>
+        <div class="flex items-center space-x-1">
+          {% if states('binary_sensor.eva_charging') == 'on' %}
+            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+            <span class="text-green-400 text-xs">Charging</span>
+          {% elif states('binary_sensor.eva_plugged_in') == 'on' %}
+            <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+            <span class="text-blue-400 text-xs">Plugged</span>
+          {% else %}
+            <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
+            <span class="text-gray-400 text-xs">Parked</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  entities:
+    - sensor.eva_battery_level
+    - sensor.eva_range
+    - binary_sensor.eva_charging
+    - sensor.eva_charge_rate
+    - sensor.eva_inside_temperature
+  ignore_line_breaks: true

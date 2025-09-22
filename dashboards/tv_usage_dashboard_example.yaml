@@ -1,0 +1,62 @@
+# TV Usage Dashboard Example
+# Shows how to integrate the TV session tracking cards
+
+title: TV Usage Tracking
+path: tv-usage-example
+icon: mdi:television
+cards:
+  - type: vertical-stack
+    cards:
+      # Full TV Session Tracking Card
+      - !include cards/tv_session_tracking_card.yaml
+      
+      # Action Buttons for Testing/Management
+      - type: horizontal-stack
+        cards:
+          - type: button
+            entity: script.simulate_tv_upstairs_session
+            name: Test Upstairs
+            icon: mdi:television
+            tap_action:
+              action: call-service
+              service: script.simulate_tv_upstairs_session
+          - type: button  
+            entity: script.simulate_tv_downstairs_session
+            name: Test Downstairs
+            icon: mdi:television-play
+            tap_action:
+              action: call-service
+              service: script.simulate_tv_downstairs_session
+          - type: button
+            entity: script.clear_tv_session_data
+            name: Clear Data
+            icon: mdi:delete
+            tap_action:
+              action: call-service
+              service: script.clear_tv_session_data
+            hold_action:
+              action: call-service
+              service: script.clear_tv_session_data
+
+  # Compact version for comparison
+  - !include cards/tv_session_compact_card.yaml
+  
+  # Current TV States for Reference
+  - type: entities
+    title: Current TV States
+    entities:
+      - sensor.tv_upstairs_session_log
+      - sensor.tv_downstairs_session_log
+      - input_text.tv_upstairs_sessions_today
+      - input_text.tv_downstairs_sessions_today
+      - media_player.tv_upstairs_sts
+      - media_player.tv_downstairs
+
+  # Session Management Scripts
+  - type: entities
+    title: Session Management
+    entities:
+      - script.simulate_tv_upstairs_session
+      - script.simulate_tv_downstairs_session
+      - script.clear_tv_session_data
+      - script.test_tv_session_display

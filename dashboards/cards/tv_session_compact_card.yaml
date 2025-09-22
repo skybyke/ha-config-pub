@@ -1,0 +1,43 @@
+# TV Session Tracking Card - Compact Version
+# Compact display for mobile or smaller card areas
+
+type: markdown  
+content: |
+  ## 📺 TV Today
+  
+  **Upstairs:** {{ states('sensor.tv_upstairs_session_log') | int(0) }} sessions, {{ state_attr('sensor.tv_upstairs_session_log', 'total_minutes') | int(0) }}min  
+  **Downstairs:** {{ states('sensor.tv_downstairs_session_log') | int(0) }} sessions, {{ state_attr('sensor.tv_downstairs_session_log', 'total_minutes') | int(0) }}min  
+  **Total:** {{ state_attr('sensor.tv_upstairs_session_log', 'total_minutes') | int(0) + state_attr('sensor.tv_downstairs_session_log', 'total_minutes') | int(0) }}min
+  
+  {% set upstairs_sessions = state_attr('sensor.tv_upstairs_session_log', 'formatted_sessions') %}
+  {% if states('sensor.tv_upstairs_session_log') | int(0) > 0 and upstairs_sessions and upstairs_sessions not in ['No sessions today', 'No completed sessions today'] %}
+  ### Upstairs Sessions
+  {% for session in upstairs_sessions.split('\n') %}
+  {% if session and session != '' %}
+  `{{ session }}`
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  
+  {% set downstairs_sessions = state_attr('sensor.tv_downstairs_session_log', 'formatted_sessions') %}
+  {% if states('sensor.tv_downstairs_session_log') | int(0) > 0 and downstairs_sessions and downstairs_sessions not in ['No sessions today', 'No completed sessions today'] %}
+  ### Downstairs Sessions  
+  {% for session in downstairs_sessions.split('\n') %}
+  {% if session and session != '' %}
+  `{{ session }}`
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  
+  *{{ now().strftime('%H:%M') }}*
+title: TV Usage
+card_mod:
+  style: |
+    ha-card {
+      background: rgba(68, 115, 158, 0.08);
+      border-radius: 8px;
+      font-size: 0.9em;
+    }
+    ha-markdown {
+      padding: 12px;
+    }

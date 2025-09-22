@@ -1,0 +1,122 @@
+
+# Weather
+forecast_json:
+  name: Forecast JSON Scratchpad
+  max: 255
+
+weather_summary:
+  name: Weather Summary
+  initial: "Weather summary will appear here shortly..."
+  max: 255
+
+# Bird Buddy
+bird_buddy_full_url:
+  name: "Bird Buddy Full URL"
+
+last_detected_bird_species:
+  name: Last Detected Bird Species
+  initial: Unknown
+
+# Messages
+main_family_message:
+  name: Main Family Message
+
+# Calendar
+calendar_events_json:
+  name: Calendar Events JSON
+  max: 255
+
+# Alerts
+alert_message:
+  name: Alert Message
+  initial: ""
+active_alerts:
+  name: Active Alerts
+  initial: "[]"
+
+
+# Childs Daily Todo 
+monday_todo:
+  name: Monday Todo Task
+  initial: "Yard pickup, tools and debris"
+tuesday_todo:
+  name: Tuesday Todo Task
+  initial: "Clear TV area"
+wednesday_todo:
+  name: Wednesday Todo Task
+  initial: "Vacuum hardwood floor area"
+thursday_todo:
+  name: Thursday Todo Task
+  initial: "Laundry and towels to laundry room"
+friday_todo:
+  name: Friday Todo Task
+  initial: "Remove trash from car"
+saturday_todo:
+  name: Saturday Todo Task
+  initial: ""
+sunday_todo:
+  name: Sunday Todo Task
+  initial: "Family outdoor event"
+
+# Scenes  
+active_scene:
+  name: Active Office Scene
+  initial: ""
+  max: 50
+
+eva_last_battery:
+  name: Eva Last Battery
+
+eva_last_charging:
+  name: Eva Last Charging
+
+lockdown_screentime_previous:
+  name: Pre-Lockdown Screen States
+
+lockdown_internet_previous:
+  name: Pre-Lockdown Internet States
+
+# TV Content Monitoring
+tv_content_analysis_result:
+  name: "TV Content Analysis Result"
+  max: 255
+  initial: '{"status": "not_initialized"}'
+
+
+# TV Session Tracking - stores daily on/off events (compact format)
+# Format: HH:MM-HH:MM:DDD|HH:MM-HH:MM:DDD where DDD = duration in minutes
+tv_upstairs_sessions_today:
+  name: "TV Upstairs Sessions Today"
+  max: 255
+  initial: ""
+
+tv_downstairs_sessions_today:
+  name: "TV Downstairs Sessions Today"  
+  max: 255
+  initial: ""
+
+# Additional storage for overflow sessions if needed
+tv_upstairs_sessions_overflow:
+  name: "TV Upstairs Sessions Overflow"
+  max: 255
+  initial: ""
+
+tv_downstairs_sessions_overflow:
+  name: "TV Downstairs Sessions Overflow"
+  max: 255
+  initial: ""
+
+# Bird Tracking
+bird_species_list:
+  name: "Bird Species List"
+  max: 255
+  initial: "[]"
+  icon: mdi:bird
+
+# Testing
+test_message:
+  name: "Test Message"
+  max: 255
+  initial: "Test message for system validation"
+  icon: mdi:test-tube
+

@@ -1,0 +1,43 @@
+- actions:
+  - action: homeassistant.update_entity
+    target:
+      entity_id: sensor.bird_buddy_recent_visitor
+  - action: input_text.set_value
+    data:
+      entity_id: input_text.last_detected_bird_species
+      value: '{{ trigger.event.data.species }}'
+  alias: Update Bird Buddy Species
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.event.data.species is defined and trigger.event.data.species
+      != None }}'
+  id: update_bird_buddy_species
+  triggers:
+  - event_type: birdbuddy_new_postcard_sighting
+    trigger: event
+- actions:
+  - action: input_datetime.set_datetime
+    data:
+      datetime: '{{ now().strftime("%Y-%m-%d %H:%M:%S") }}'
+    target:
+      entity_id: '{{ trigger.entity_id.replace(''sensor.'', ''input_datetime.'').replace(''_moisture'',
+        ''_last_watered'') }}'
+  alias: 'Plant Care: Auto-update Last Watered Time'
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.to_state.state | is_number and\n   trigger.from_state.state\
+      \ | is_number and\n   (trigger.to_state.state | int(0)) > (trigger.from_state.state\
+      \ | int(0) + 3) }}"
+  description: Updates a plant's last watered time when moisture level increases suddenly.
+  id: '1750080117209'
+  mode: single
+  triggers:
+  - entity_id:
+    - sensor.porch_planter_moisture
+    - sensor.garage_planter_moisture
+    - sensor.front_fern_moisture
+    - sensor.porch_palm_moisture
+    - sensor.back_fern_moisture
+    for:
+      seconds: 5
+    trigger: state

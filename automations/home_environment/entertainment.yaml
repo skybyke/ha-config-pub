@@ -1,0 +1,673 @@
+- actions:
+  - variables:
+      is_weekend: '{{ now().weekday() >= 4 }}'
+      tv_counters:
+      - counter.tv_screentime_minutes
+      - counter.tv_nonscreentime_minutes
+      - counter.tv_granted_minutes
+      - counter.tv_total_minutes
+      - counter.tv_upstairs_granted_minutes
+      - counter.tv_upstairs_on_minutes
+      - counter.tv_upstairs_screentime_minutes
+      - counter.tv_upstairs_unauthorized_minutes
+      - counter.tv_upstairs_time_used
+      - counter.iphone_minutes
+      weekday_minutes: 120
+      weekend_minutes: 150
+  - action: counter.reset
+    target:
+      entity_id: '{{ tv_counters }}'
+  - action: number.set_value
+    data:
+      value: 0
+    target:
+      entity_id: number.nintendo_switch_play_time_limit
+  - action: number.set_value
+    data:
+      value: '{{ weekend_minutes if is_weekend else weekday_minutes }}'
+    target:
+      entity_id: input_number.screentime_starting_minutes
+  alias: Daily Screentime Reset
+  conditions: []
+  description: Reset all screentime counters and set daily limits based on weekday
+  id: '1731131867794'
+  mode: single
+  triggers:
+  - at: 01:00:00
+    trigger: time
+- actions:
+  - action: media_player.play_media
+    data:
+      media_content_id: KEY_5+700+KEY_1+700+KEY_5+700+KEY_0
+      media_content_type: send_key
+    metadata: {}
+    target:
+      entity_id: media_player.tv_upstairs
+  alias: Enter TV Upstairs Code
+  conditions: []
+  description: ''
+  id: '1731281341623'
+  mode: single
+  triggers: []
+- actions:
+  - action: input_select.select_option
+    data:
+      option: Default
+    metadata: {}
+    target:
+      entity_id: input_select.screentime_mode
+  alias: Reset Manual Screentime Mode Change
+  conditions: []
+  description: ''
+  id: '1731508866385'
+  mode: single
+  triggers:
+  - enabled: false
+    entity_id:
+    - input_select.screentime_mode
+    for:
+      hours: 3
+      minutes: 0
+      seconds: 0
+    to: Blocked
+    trigger: state
+  - entity_id:
+    - input_select.screentime_mode
+    for:
+      hours: 4
+      minutes: 0
+      seconds: 0
+    to: Granted
+    trigger: state
+# REMOVED: Duplicate "Increment TV Time Counters" automation
+# This was conflicting with the correct version in automations.yaml 
+# which uses binary_sensor.tv_upstairs_active_basic (not binary_sensor.tv_upstairs_active)
+- actions:
+  - variables:
+      current_time: '{{ now() }}'
+      last_tv_off: '{{ states.input_datetime.last_tv_off_time.state if states.input_datetime.last_tv_off_time
+        else none }}'
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: template
+          value_template: '{{ last_tv_off == none }}'
+        - condition: template
+          value_template: "{% if last_tv_off and last_tv_off != 'unavailable' and\
+            \ last_tv_off != 'unknown' %}\n  {% set time_diff = (now() - strptime(last_tv_off,\
+            \ '%Y-%m-%d %H:%M:%S')).total_seconds() %}\n  {{ time_diff > 900 }}\n\
+            {% else %}\n  true\n{% endif %}\n"
+      sequence:
+      - action: input_datetime.set_datetime
+        data:
+          datetime: '{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}'
+        target:
+          entity_id: input_datetime.last_tv_off_time
+    - conditions:
+      - condition: template
+        value_template: "{% if last_tv_off and last_tv_off != 'unavailable' and last_tv_off\
+          \ != 'unknown' %}\n  {% set time_diff = (now() - strptime(last_tv_off, '%Y-%m-%d\
+          \ %H:%M:%S')).total_seconds() %}\n  {{ time_diff <= 900 }}\n{% else %}\n\
+          \  false\n{% endif %}\n"
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.tv_upstairs_outlet
+      - action: persistent_notification.create
+        data:
+          message: Detected attempt to bypass screentime restrictions. TV power outlet
+            has been turned off.
+          title: TV Restriction Enforcement
+      - action: input_datetime.set_datetime
+        data:
+          datetime: '{{ (now() - timedelta(seconds=901)).strftime(''%Y-%m-%d %H:%M:%S'')
+            }}'
+        target:
+          entity_id: input_datetime.last_tv_off_time
+  alias: TV Circumvention Prevention
+  conditions:
+  - below: 1
+    condition: numeric_state
+    entity_id: sensor.screentime_remaining
+  description: Detects if someone is trying to bypass screentime restrictions by turning
+    TV off and on
+  id: tv_circumvention_prevention
+  mode: single
+  triggers:
+  - entity_id: media_player.tv_upstairs
+    to: 'off'
+    trigger: state
+- actions:
+  - action: input_select.select_option
+    data:
+      option: Blocked
+    metadata: {}
+    target:
+      entity_id: input_select.screentime_mode
+  alias: Block Screentime after 45 min
+  conditions: []
+  description: ''
+  id: '1742306747926'
+  mode: single
+  triggers:
+  - above: 44
+    entity_id:
+    - sensor.total_actual_screentime
+    trigger: numeric_state
+- actions:
+  - variables:
+      trigger_count: "{{\n  state_attr('input_boolean.tv_power_jump_detected', 'count')\n\
+        \  | int(0) + 1\n}}\n"
+  - action: input_boolean.set_attributes
+    data:
+      attributes:
+        count: '{{ trigger_count }}'
+      entity_id: input_boolean.tv_power_jump_detected
+  - delay:
+      seconds: 30
+  - action: input_boolean.set_attributes
+    data:
+      attributes:
+        count: 0
+      entity_id: input_boolean.tv_power_jump_detected
+  - condition: template
+    value_template: '{{ state_attr(''input_boolean.tv_power_jump_detected'', ''count'')
+      | int(0) >= 4 }}'
+  - action: switch.turn_off
+    entity_id: switch.upstairs_tv_outlet
+  alias: TV Power Jump Detected
+  conditions: []
+  description: Turns off TV outlet if power jumps are detected.
+  id: '1745002322935'
+  mode: restart
+  triggers:
+  - entity_id: input_boolean.tv_power_jump_detected
+    from: 'off'
+    to: 'on'
+    trigger: state
+- actions:
+  - action: switch.turn_on
+    data: {}
+    target:
+      entity_id: switch.upstairs_tv_outlet
+  - delay:
+      hours: 0
+      milliseconds: 0
+      minutes: 0
+      seconds: 5
+    enabled: false
+  - delay:
+      seconds: 30
+    enabled: false
+  - action: media_player.play_media
+    data:
+      media_content_id: KEY_MUTE
+      media_content_type: send_key
+    enabled: false
+    target:
+      entity_id: media_player.tv_upstairs
+  - action: media_player.play_media
+    data:
+      media_content_id: KEY_POWER
+      media_content_type: send_key
+    enabled: false
+    target:
+      entity_id: media_player.tv_upstairs
+  - action: persistent_notification.create
+    data:
+      message: TV outlet was turned back on after 1 hour of downtime. TV has been
+        powered on and muted for next use.
+      title: TV System Reset
+    enabled: false
+  alias: TV Outlet Auto Recovery
+  conditions: []
+  description: After TV outlet has been off for 1 hour, turn it back on and mute the
+    TV to prepare for next use
+  id: '1745004465611'
+  mode: single
+  triggers:
+  - entity_id: switch.upstairs_tv_outlet
+    for:
+      hours: 1
+    to: 'off'
+    trigger: state
+- actions:
+  - action: counter.increment
+    target:
+      entity_id: counter.tv_power_changes
+  - delay:
+      seconds: 45
+  - action: counter.decrement
+    target:
+      entity_id: counter.tv_power_changes
+  alias: Track TV Power Consumption
+  conditions:
+  - above: 50
+    condition: numeric_state
+    entity_id: sensor.upstairs_tv_outlet_power
+  description: Tracks changes to the TV power consumption
+  id: '1745669468402'
+  triggers:
+  - entity_id: sensor.upstairs_tv_outlet_power
+    for:
+      seconds: 1
+    trigger: state
+- actions:
+  - action: counter.reset
+    target:
+      entity_id: counter.tv_power_changes
+  alias: Reset TV Power Changes
+  description: Resets the counter when TV is off
+  id: '1745669514153'
+  triggers:
+  - below: 49
+    entity_id: sensor.upstairs_tv_outlet_power
+    for:
+      seconds: 10
+    trigger: numeric_state
+- actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.tv_changed_from_art_mode
+  - delay:
+      minutes: 30
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.tv_changed_from_art_mode
+  alias: Detect TV Change from Art
+  description: Detects when TV channel changes from Art mode
+  id: '1745670328679'
+  triggers:
+  - entity_id: sensor.tv_upstairs_tv_channel_name
+    from: art
+    trigger: state
+- actions:
+  - action: media_player.turn_on
+    data: {}
+    enabled: false
+    metadata: {}
+    target:
+      entity_id: media_player.living_room_tv_cast
+  - action: cast.show_lovelace_view
+    data:
+      dashboard_path: dashboard-familys
+      entity_id: media_player.living_room_tv_cast
+      view_path: cast
+    metadata: {}
+  alias: Cast to Living Room TV
+  conditions: []
+  description: ''
+  id: '1745981719698'
+  mode: single
+  triggers: []
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - default
+      sequence:
+      - action: input_select.select_option
+        data:
+          option: Default
+        metadata: {}
+        target:
+          entity_id: input_select.screentime_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - block
+      sequence:
+      - action: input_select.select_option
+        data:
+          option: Blocked
+        metadata: {}
+        target:
+          entity_id: input_select.screentime_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - unlimited
+      sequence:
+      - action: input_select.select_option
+        data:
+          option: Granted
+        metadata: {}
+        target:
+          entity_id: input_select.screentime_mode
+    - conditions: []
+      sequence: []
+  alias: Screentime Mode Button Actions
+  conditions: []
+  description: ''
+  id: '1746569456744'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_button.screentime_mode_default
+    id: default
+    trigger: state
+  - entity_id:
+    - input_button.screentime_mode_block
+    id: block
+    trigger: state
+  - entity_id:
+    - input_button.screentime_mode_unlimited
+    id: unlimited
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - condition: state
+        entity_id: input_select.screentime_mode
+        state: Default
+      sequence:
+      - action: input_select.select_option
+        data:
+          option: Blocked
+        target:
+          entity_id: input_select.screentime_mode
+    - conditions:
+      - condition: state
+        entity_id: input_select.screentime_mode
+        state: Blocked
+      sequence:
+      - action: input_select.select_option
+        data:
+          option: Granted
+        target:
+          entity_id: input_select.screentime_mode
+    - conditions:
+      - condition: state
+        entity_id: input_select.screentime_mode
+        state: Granted
+      sequence:
+      - action: input_select.select_option
+        data:
+          option: Default
+        target:
+          entity_id: input_select.screentime_mode
+    default:
+    - action: input_select.select_option
+      data:
+        option: Default
+      target:
+        entity_id: input_select.screentime_mode
+  - action: persistent_notification.create
+    data:
+      message: 'Screentime mode is now: {{ states(''input_select.screentime_mode'')
+        }}'
+      title: Screentime Mode Changed
+  alias: Cycle Screentime Mode
+  conditions: []
+  description: Cycles through the available screentime mode options
+  id: cycle_screentime_mode
+  mode: single
+  triggers: []
+- actions:
+  - action: switch.turn_on
+    data: {}
+    metadata: {}
+    target:
+      entity_id: switch.upstairs_tv_outlet
+  alias: Ensure TV Outlet is On for Screentime
+  conditions: []
+  description: ''
+  id: '1749774282813'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_select.screentime_mode
+    to: Default
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: tv_turned_on
+      sequence:
+      - action: counter.increment
+        target:
+          entity_id: counter.tv_rapid_on_cycles
+      - if:
+        - above: 2
+          condition: numeric_state
+          entity_id: counter.tv_rapid_on_cycles
+        then:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.upstairs_tv_outlet
+        - action: persistent_notification.create
+          data:
+            message: TV turned on {{ states('counter.tv_rapid_on_cycles') }} times
+              in one minute. Outlet has been turned off to prevent damage.
+            title: TV Rapid Cycling Detected
+        - action: counter.reset
+          target:
+            entity_id: counter.tv_rapid_on_cycles
+    - conditions:
+      - condition: trigger
+        id: reset_counter
+      sequence:
+      - action: counter.reset
+        target:
+          entity_id: counter.tv_rapid_on_cycles
+  alias: TV Rapid Cycling Monitor
+  conditions: []
+  description: Monitors TV turning on and triggers outlet shutoff if it cycles too
+    rapidly
+  id: tv_rapid_cycling_monitor
+  mode: single
+  triggers:
+  - entity_id: media_player.tv_upstairs_sts
+    id: tv_turned_on
+    to: 'on'
+    trigger: state
+  - id: reset_counter
+    minutes: '*'
+    trigger: time_pattern
+- action:
+  - data:
+      filename: /config/www/tv_snapshots/tv_snapshot_{{ now().strftime('%Y%m%d_%H%M%S')
+        }}.jpg
+    service: camera.snapshot
+    target:
+      entity_id: camera.living_room
+  # - data:
+  #     image_path: /config/www/tv_snapshots/tv_snapshot_{{ now().strftime('%Y%m%d_%H%M%S')
+  #       }}.jpg
+  #   service: pyscript.analyze_tv_content  # DISABLED - Service not available
+  alias: TV Content Monitor - Take Snapshot
+  condition:
+  - condition: state
+    entity_id: input_boolean.tv_content_monitoring_enabled
+    state: 'on'
+  - condition: state
+    entity_id: media_player.tv_upstairs_sts
+    state: 'on'
+  description: Take a snapshot every 5 minutes when TV is playing to analyze content
+  id: tv_content_monitor_snapshot
+  trigger:
+  - minutes: /5
+    platform: time_pattern
+- action:
+  - service: shell_command.cleanup_old_snapshots
+  alias: TV Content Monitor - Cleanup Old Snapshots
+  description: Clean up snapshots older than 24 hours
+  id: tv_content_monitor_cleanup
+  trigger:
+  - at: 02:00:00
+    platform: time
+
+# TV Session Tracking Automations
+- alias: "TV Session Tracker - Upstairs"
+  description: "Track TV upstairs on/off sessions with timestamps and durations"
+  id: tv_session_tracker_upstairs
+  triggers:
+  - trigger: state
+    entity_id: media_player.tv_upstairs_sts
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.to_state is not none }}"
+  - condition: template  
+    value_template: "{{ trigger.from_state.state != trigger.to_state.state }}"
+  actions:
+  - variables:
+      current_sessions: "{{ states('input_text.tv_upstairs_sessions_today') }}"
+      current_overflow: "{{ states('input_text.tv_upstairs_sessions_overflow') }}"
+      current_time: "{{ now().strftime('%H:%M') }}"
+      is_turning_on: "{{ trigger.to_state.state == 'on' }}"
+      is_turning_off: "{{ trigger.from_state.state == 'on' and trigger.to_state.state == 'off' }}"
+  - choose:
+    # TV is turning ON - start new session (compact format: HH:MM-active)
+    - conditions:
+      - condition: template
+        value_template: "{{ is_turning_on }}"
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.tv_upstairs_sessions_today
+        data:
+          value: >
+            {% set new_session = current_time ~ '-active' %}
+            {% if current_sessions == '' %}
+              {{ new_session }}
+            {% elif (current_sessions ~ '|' ~ new_session) | length <= 250 %}
+              {{ current_sessions }}|{{ new_session }}
+            {% else %}
+              {{ current_sessions }}
+            {% endif %}
+    # TV is turning OFF - end current session (format: HH:MM-HH:MM:DDD)
+    - conditions:
+      - condition: template
+        value_template: "{{ is_turning_off }}"
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.tv_upstairs_sessions_today
+        data:
+          value: >
+            {% if current_sessions != '' %}
+              {% set session_list = current_sessions.split('|') %}
+              {% set updated_sessions = [] %}
+              {% for session in session_list %}
+                {% if session != '' and '-active' in session %}
+                  {% set start_time = session.split('-')[0] %}
+                  {% set start_hour = start_time.split(':')[0] | int(0) %}
+                  {% set start_min = start_time.split(':')[1] | int(0) %}
+                  {% set end_hour = now().hour %}
+                  {% set end_min = now().minute %}
+                  {% set duration_mins = (end_hour * 60 + end_min) - (start_hour * 60 + start_min) %}
+                  {% set duration_mins = duration_mins if duration_mins >= 0 else duration_mins + 1440 %}
+                  {% set completed_session = start_time ~ '-' ~ current_time ~ ':' ~ duration_mins %}
+                  {% set updated_sessions = updated_sessions + [completed_session] %}
+                {% elif session != '' %}
+                  {% set updated_sessions = updated_sessions + [session] %}
+                {% endif %}
+              {% endfor %}
+              {{ updated_sessions | join('|') }}
+            {% else %}
+              {{ current_sessions }}
+            {% endif %}
+  mode: queued
+
+- alias: "TV Session Tracker - Downstairs"
+  description: "Track TV downstairs on/off sessions with timestamps and durations"
+  id: tv_session_tracker_downstairs
+  triggers:
+  - trigger: state
+    entity_id: media_player.tv_downstairs
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.to_state is not none }}"
+  - condition: template  
+    value_template: "{{ trigger.from_state.state != trigger.to_state.state }}"
+  actions:
+  - variables:
+      current_sessions: "{{ states('input_text.tv_downstairs_sessions_today') }}"
+      current_overflow: "{{ states('input_text.tv_downstairs_sessions_overflow') }}"
+      current_time: "{{ now().strftime('%H:%M') }}"
+      is_turning_on: "{{ trigger.to_state.state == 'on' }}"
+      is_turning_off: "{{ trigger.from_state.state == 'on' and trigger.to_state.state == 'off' }}"
+  - choose:
+    # TV is turning ON - start new session (compact format: HH:MM-active)
+    - conditions:
+      - condition: template
+        value_template: "{{ is_turning_on }}"
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.tv_downstairs_sessions_today
+        data:
+          value: >
+            {% set new_session = current_time ~ '-active' %}
+            {% if current_sessions == '' %}
+              {{ new_session }}
+            {% elif (current_sessions ~ '|' ~ new_session) | length <= 250 %}
+              {{ current_sessions }}|{{ new_session }}
+            {% else %}
+              {{ current_sessions }}
+            {% endif %}
+    # TV is turning OFF - end current session (format: HH:MM-HH:MM:DDD)
+    - conditions:
+      - condition: template
+        value_template: "{{ is_turning_off }}"
+      sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.tv_downstairs_sessions_today
+        data:
+          value: >
+            {% if current_sessions != '' %}
+              {% set session_list = current_sessions.split('|') %}
+              {% set updated_sessions = [] %}
+              {% for session in session_list %}
+                {% if session != '' and '-active' in session %}
+                  {% set start_time = session.split('-')[0] %}
+                  {% set start_hour = start_time.split(':')[0] | int(0) %}
+                  {% set start_min = start_time.split(':')[1] | int(0) %}
+                  {% set end_hour = now().hour %}
+                  {% set end_min = now().minute %}
+                  {% set duration_mins = (end_hour * 60 + end_min) - (start_hour * 60 + start_min) %}
+                  {% set duration_mins = duration_mins if duration_mins >= 0 else duration_mins + 1440 %}
+                  {% set completed_session = start_time ~ '-' ~ current_time ~ ':' ~ duration_mins %}
+                  {% set updated_sessions = updated_sessions + [completed_session] %}
+                {% elif session != '' %}
+                  {% set updated_sessions = updated_sessions + [session] %}
+                {% endif %}
+              {% endfor %}
+              {{ updated_sessions | join('|') }}
+            {% else %}
+              {{ current_sessions }}
+            {% endif %}
+  mode: queued
+
+# Reset TV sessions at midnight
+- alias: "Reset TV Session Data Daily"
+  description: "Reset TV session tracking data at midnight"
+  id: reset_tv_session_data_daily
+  triggers:
+  - trigger: time
+    at: "00:00:01"
+  actions:
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.tv_upstairs_sessions_today
+    data:
+      value: ""
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.tv_downstairs_sessions_today
+    data:
+      value: ""
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.tv_upstairs_sessions_overflow
+    data:
+      value: ""
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.tv_downstairs_sessions_overflow
+    data:
+      value: ""

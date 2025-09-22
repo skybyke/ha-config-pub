@@ -1,0 +1,154 @@
+# Neo Dark Theme for Home Assistant
+# Inspired by modern task management aesthetics
+# Version 1.0
+
+neo-dark:
+  # Main Interface Colors
+  primary-color: "#6366f1"
+  accent-color: "#8b5cf6"
+  dark-primary-color: "#4f46e5"
+  light-primary-color: "#a5b4fc"
+  
+  # Text Colors
+  primary-text-color: "#f8fafc"
+  text-primary-color: "#f8fafc"
+  secondary-text-color: "#cbd5e1"
+  disabled-text-color: "#64748b"
+  label-badge-text-color: "#1e293b"
+  
+  # Background Colors
+  primary-background-color: "#0f0f0f"
+  secondary-background-color: "#1a1a1a"
+  divider-color: "#374151"
+  table-row-background-color: "#1f2937"
+  table-row-alternative-background-color: "#111827"
+  
+  # Paper Colors (Cards)
+  paper-card-background-color: "#1e1e1e"
+  paper-dialog-background-color: "#1e1e1e"
+  paper-item-icon-color: "#cbd5e1"
+  paper-item-icon-active-color: "#6366f1"
+  paper-item-selected-background-color: "#374151"
+  paper-tabs-selection-bar-color: "#6366f1"
+  
+  # Sidebar
+  sidebar-icon-color: "#9ca3af"
+  sidebar-text-color: "#f3f4f6"
+  sidebar-selected-background-color: "#374151"
+  sidebar-selected-icon-color: "#6366f1"
+  sidebar-selected-text-color: "#ffffff"
+  
+  # States
+  state-icon-color: "#9ca3af"
+  state-icon-active-color: "#34d399"
+  state-icon-unavailable-color: "#6b7280"
+  
+  # Switches
+  switch-checked-color: "#34d399"
+  switch-unchecked-color: "#6b7280"
+  switch-checked-button-color: "#ffffff"
+  switch-unchecked-button-color: "#9ca3af"
+  switch-checked-track-color: "#065f46"
+  switch-unchecked-track-color: "#374151"
+  
+  # Sliders
+  slider-color: "#6366f1"
+  slider-track-color: "#374151"
+  slider-bar-color: "#6366f1"
+  
+  # Labels
+  label-badge-background-color: "#6366f1"
+  label-badge-red: "#ef4444"
+  label-badge-green: "#22c55e"
+  label-badge-blue: "#3b82f6"
+  label-badge-yellow: "#eab308"
+  label-badge-orange: "#f97316"
+  
+  # Cards
+  card-background-color: "#1e1e1e"
+  ha-card-border-radius: "12px"
+  ha-card-box-shadow: "0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2)"
+  ha-card-background: "#1e1e1e"
+  
+  # Input Fields
+  input-idle-line-color: "#374151"
+  input-hover-line-color: "#6366f1"
+  input-disabled-line-color: "#6b7280"
+  input-outlined-idle-border-color: "#374151"
+  input-outlined-hover-border-color: "#6366f1"
+  input-outlined-disabled-border-color: "#6b7280"
+  input-fill-color: "#374151"
+  input-dropdown-icon-color: "#9ca3af"
+  input-ink-color: "#f8fafc"
+  
+  # Buttons
+  mdc-theme-primary: "#6366f1"
+  mdc-theme-secondary: "#8b5cf6"
+  mdc-theme-on-primary: "#ffffff"
+  mdc-theme-on-secondary: "#ffffff"
+  mdc-button-outline-color: "#6366f1"
+  
+  # Header
+  app-header-background-color: "#111111"
+  app-header-text-color: "#f8fafc"
+  app-header-selection-bar-color: "#6366f1"
+  
+  # Checkboxes
+  mdc-checkbox-unchecked-color: "#6b7280"
+  mdc-checkbox-checked-color: "#6366f1"
+  mdc-checkbox-ink-color: "#6366f1"
+  mdc-checkbox-mark-color: "#ffffff"
+  
+  # Radio buttons
+  mdc-radio-unchecked-color: "#6b7280"
+  mdc-radio-checked-color: "#6366f1"
+  mdc-radio-ink-color: "#6366f1"
+  
+  # Data Tables
+  data-table-background-color: "#1e1e1e"
+  data-table-row-highlight-color: "#374151"
+  
+  # Pre/Code
+  code-editor-background-color: "#111827"
+  codemirror-keyword: "#c084fc"
+  codemirror-operator: "#f472b6"
+  codemirror-variable: "#34d399"
+  codemirror-variable-2: "#60a5fa"
+  codemirror-variable-3: "#fbbf24"
+  codemirror-builtin: "#f87171"
+  codemirror-atom: "#a78bfa"
+  codemirror-number: "#fbbf24"
+  codemirror-def: "#34d399"
+  codemirror-string: "#fbbf24"
+  codemirror-string-2: "#fbbf24"
+  codemirror-comment: "#6b7280"
+  codemirror-meta: "#9ca3af"
+  codemirror-tag: "#f87171"
+  codemirror-attribute: "#34d399"
+  codemirror-qualifier: "#a78bfa"
+  codemirror-property: "#60a5fa"
+  codemirror-type: "#c084fc"
+  
+  # Energy Dashboard
+  energy-grid-consumption-color: "#fbbf24"
+  energy-grid-return-color: "#34d399"
+  energy-solar-color: "#f59e0b"
+  energy-non-fossil-color: "#10b981"
+  energy-battery-out-color: "#ef4444"
+  energy-battery-in-color: "#22c55e"
+  energy-gas-color: "#3b82f6"
+  energy-water-color: "#06b6d4"
+  
+  # Success/Info/Warning/Error
+  success-color: "#22c55e"
+  info-color: "#3b82f6"
+  warning-color: "#f59e0b"
+  error-color: "#ef4444"
+  
+  # RGB Colors for gradients and special effects
+  rgb-primary-color: "99, 102, 241"
+  rgb-accent-color: "139, 92, 246"
+  rgb-primary-text-color: "248, 250, 252"
+  rgb-secondary-text-color: "203, 213, 225"
+  rgb-primary-background-color: "15, 15, 15"
+  rgb-card-background-color: "30, 30, 30"

@@ -1,0 +1,402 @@
+# ==============================================================================
+# Emotional Intelligence Intent Scripts
+# ==============================================================================
+# AI-powered intent responses with emotional intelligence capabilities
+# These leverage the emotional AI REST commands and sensors
+# ==============================================================================
+
+# ----------------------------------------------------------------------------
+# Emotional Check-In Intent Responses
+# ----------------------------------------------------------------------------
+
+EmotionalCheckIn:
+  speech:
+    text: >-
+      {% set emotional_state = states('sensor.family_emotional_state') %}
+      {% set context = states('sensor.voice_assistant_context') %}
+      {% set family_connectivity = states('sensor.family_connectivity_status') %}
+      
+      {# Use AI to generate empathetic response based on current family emotional state #}
+      {{ states('sensor.ai_emotional_response') | default('Let me check on everyone\'s emotional state. ' + 
+         emotional_state.replace('_', ' ').title() + ' energy with ' + family_connectivity.lower() + ' present.') }}
+  action:
+    - service: rest_command.analyze_family_emotional_state
+      data:
+        weather_condition: "{{ states('weather.tomorrow_io_home_daily') }}"
+        activity_summary: "{{ states('sensor.family_connectivity_status') }}"
+        device_patterns: "{{ states('input_select.screentime_mode') }} screentime, {{ states('sensor.screentime_remaining') }} minutes remaining"
+        recent_home_events: "Dogs fed: {{ 'Yes' if (is_state('input_boolean.dogs_morning_fed', 'on') and is_state('input_boolean.dogs_evening_fed', 'on')) else 'Partial' }}"
+        family_presence_summary: "{{ states('sensor.family_connectivity_status') }}"
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.last_ai_interaction
+      data:
+        datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_conversation_topic
+      data:
+        value: "emotional_check_in"
+
+StressSupport:
+  speech:
+    text: >-
+      {# Immediate empathetic validation #}
+      I can hear that you're feeling overwhelmed right now, and that's completely valid.
+      
+      {# Generate personalized stress support response #}
+      {% set speaker = states('sensor.last_voice_speaker') | default('') %}
+      {% set stress_context = state_attr('sensor.family_emotional_state', 'stress_indicators') %}
+      {% set time_context = state_attr('sensor.family_emotional_state', 'time_context') %}
+      
+      Let me help you find some calm. {{ states('sensor.ai_stress_support_response') | default('Take a deep breath with me.') }}
+      
+      {# Offer immediate practical help #}
+      {% if 'screentime_conflict' in stress_context %}
+        I can see there might be some screentime pressure. 
+      {% endif %}
+      {% if 'dog_care_delayed' in stress_context %}
+        I notice the dogs might need attention - would you like me to help coordinate that? 
+      {% endif %}
+      {% if 'school_pressure' in stress_context %}
+        The school workload seems heavy right now. Let's break it down together. 
+      {% endif %}
+      
+      What would be most helpful right now - some calming environment changes, breathing exercises, or help organizing priorities?
+  action:
+    # Immediately activate calming environment
+    - service: rest_command.ai_stress_support_response
+      data:
+        stress_signals: "{{ state_attr('sensor.family_emotional_state', 'stress_indicators') }}"
+        emotion_details: "User explicitly requested stress support"
+        family_member: "{{ states('sensor.last_voice_speaker') | default('unknown') }}"
+        home_state: "{{ states('sensor.voice_assistant_context') }}"
+        time_context: "{{ state_attr('sensor.family_emotional_state', 'time_context') }}"
+        previous_responses: "{{ states('input_text.last_ai_response') }}"
+    # Set emergency emotional support mode
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.emergency_emotional_support_mode
+    # Update conversation context
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_conversation_topic
+      data:
+        value: "stress_support"
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_detected_emotion
+      data:
+        value: "stressed_overwhelmed"
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.last_stress_detection
+      data:
+        datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+
+CelebrationMode:
+  speech:
+    text: >-
+      {# Match their positive energy #}
+      That's wonderful! I love hearing good news. 
+      
+      {# Generate enthusiastic AI response #}
+      {{ states('sensor.ai_positive_mood_amplifier') | default('Tell me more about what you\'re celebrating!') }}
+      
+      {# Offer enhancement suggestions #}
+      Would you like me to set the house to celebration mode with upbeat lighting and music? I can help make this moment even more special!
+  action:
+    - service: rest_command.ai_positive_mood_amplifier
+      data:
+        positive_emotions: "celebration, excitement, joy"
+        celebration_details: "User is celebrating something positive"
+        family_energy_level: "high"
+        mood_enhancement_options: "lighting, music, environment"
+        time_situation: "{{ state_attr('sensor.family_emotional_state', 'time_context') }}"
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.emergency_emotional_support_mode
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_detected_emotion
+      data:
+        value: "celebratory_joyful"
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.last_positive_interaction
+      data:
+        datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+    - service: counter.increment
+      target:
+        entity_id: counter.daily_ai_interactions
+
+AnxietySupport:
+  speech:
+    text: >-
+      I understand you're feeling anxious, and I want you to know that's okay. Anxiety is your mind trying to protect you.
+      
+      {# Provide immediate grounding technique #}
+      Let's try a quick grounding exercise together. Can you tell me 5 things you can see right now? 
+      This can help bring you back to the present moment.
+      
+      {# Generate personalized anxiety support #}
+      {{ states('sensor.ai_empathetic_response') | default('Remember, anxious thoughts are just thoughts - they don\'t define reality.') }}
+      
+      Would you like me to create a calming environment, guide you through some breathing exercises, or help you organize what's worrying you?
+  action:
+    - service: rest_command.ai_empathetic_response
+      data:
+        emotion_analysis: "anxiety, worry, racing_thoughts"
+        mood_indicators: "nervous energy, overthinking, need for reassurance"
+        home_context: "{{ states('sensor.voice_assistant_context') }}"
+        speaker_identity: "{{ states('sensor.last_voice_speaker') | default('family member') }}"
+        user_query: "anxiety support request"
+        conversation_tone: "supportive"
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.emergency_emotional_support_mode
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_detected_emotion
+      data:
+        value: "anxious_worried"
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.conversation_tone
+      data:
+        option: "empathetic"
+
+# ----------------------------------------------------------------------------
+# Environment Mood Adjustment Intent Responses
+# ----------------------------------------------------------------------------
+
+CalmingEnvironment:
+  speech:
+    text: >-
+      Absolutely, I'll help create a calming atmosphere for you.
+      
+      {% set current_lights = states.light | selectattr('state', 'eq', 'on') | list %}
+      
+      I'm adjusting the lighting to soft, warm tones and reducing brightness to promote relaxation.
+      {{ 'The temperature is being adjusted slightly cooler to help reduce stress responses.' if states('climate.main_thermostat') != 'unavailable' else '' }}
+      
+      Would you like me to also enable Do Not Disturb mode and suggest some calming background sounds?
+  action:
+    # Set all lights to calming warm light at reduced brightness
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_lights
+          - light.living_room_lights
+          - light.dining_room_lights
+          - light.bedroom_lights
+          - light.office_lights
+      data:
+        brightness_pct: 45
+        color_temp_kelvin: 2700
+    # Outdoor lights dimmed for evening calm
+    - condition: time
+      after: "17:00:00"
+      before: "23:00:00"
+    - service: light.turn_on
+      target:
+        entity_id: light.outdoor_lights
+      data:
+        brightness_pct: 30
+    # Update AI context
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_conversation_topic
+      data:
+        value: "calming_environment"
+    - service: rest_command.ai_mood_based_suggestions
+      data:
+        detected_mood: "stressed_seeking_calm"
+        emotion_data: "user requested calming environment"
+        time_context: "{{ state_attr('sensor.family_emotional_state', 'time_context') }}"
+        available_devices: "lights, climate, media_players"
+        behavior_pattern: "stress_response"
+
+EnergizingEnvironment:
+  speech:
+    text: >-
+      Great! Let's get some energy flowing in here.
+      
+      I'm brightening the lights with cooler, more energizing tones to help boost your motivation and focus.
+      
+      {% if states('weather.tomorrow_io_home_daily') == 'sunny' %}
+        The natural sunlight outside will complement this perfectly!
+      {% endif %}
+      
+      Would you like me to suggest some upbeat background music or set any specific areas for productivity?
+  action:
+    # Set lights to energizing bright cool light
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_lights
+          - light.living_room_lights
+          - light.dining_room_lights
+          - light.office_lights
+      data:
+        brightness_pct: 90
+        color_temp_kelvin: 4000
+    # Keep bedroom lights moderate for versatility
+    - service: light.turn_on
+      target:
+        entity_id: light.bedroom_lights
+      data:
+        brightness_pct: 70
+        color_temp_kelvin: 3500
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_detected_emotion
+      data:
+        value: "motivated_energetic"
+    - service: counter.increment
+      target:
+        entity_id: counter.mood_automations_triggered
+
+FocusEnvironment:
+  speech:
+    text: >-
+      Perfect, I'll help you create the ideal environment for concentration.
+      
+      I'm setting balanced, comfortable lighting that reduces eye strain while maintaining alertness.
+      {% if states('input_select.screentime_mode') == 'Learning' %}
+        I see you're already in learning mode, which is great for focus.
+      {% endif %}
+      
+      I'll also minimize any distracting notifications. What type of work or focus activity are you planning?
+  action:
+    # Set focused lighting - bright but comfortable
+    - service: light.turn_on
+      target:
+        entity_id: light.office_lights
+      data:
+        brightness_pct: 85
+        color_temp_kelvin: 4500
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_lights
+          - light.living_room_lights
+      data:
+        brightness_pct: 60
+        color_temp_kelvin: 4000
+    # Dim other areas to reduce distraction
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.dining_room_lights
+          - light.bedroom_lights
+      data:
+        brightness_pct: 30
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_conversation_topic
+      data:
+        value: "focus_productivity"
+
+# ----------------------------------------------------------------------------
+# Learning and Personalization Intent Responses
+# ----------------------------------------------------------------------------
+
+TeachPreferences:
+  speech:
+    text: >-
+      I'm listening and learning about your preferences. This will help me provide better, more personalized responses.
+      
+      {{ states('sensor.ai_empathetic_response') | default('Please tell me what you\'d like me to remember about how you prefer to interact.') }}
+      
+      I'll remember this for future conversations. Is there anything specific about my tone, response length, or approach that you'd like me to adjust?
+  action:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.ai_learning_mode
+    - service: rest_command.ai_emotional_pattern_learning
+      data:
+        family_member: "{{ states('sensor.last_voice_speaker') | default('unknown') }}"
+        interaction_data: "preference teaching session"
+        current_situation: "user providing feedback and preferences"
+        emotional_history: "{{ states('input_text.last_detected_emotion') }}"
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_conversation_topic
+      data:
+        value: "preference_learning"
+
+EmotionalPattern:
+  speech:
+    text: >-
+      Based on our interactions, I've noticed some patterns that might be helpful to share.
+      
+      {# Generate AI-powered pattern analysis #}
+      {{ states('sensor.ai_emotional_pattern_analysis') | default('You tend to engage most positively during family time hours, and appreciate direct, supportive responses during stressful moments.') }}
+      
+      These insights help me provide better support. Is there anything you'd like me to pay more attention to or adjust in how I recognize your emotional needs?
+  action:
+    - service: rest_command.ai_emotional_pattern_learning
+      data:
+        family_member: "{{ states('sensor.last_voice_speaker') | default('unknown') }}"
+        interaction_data: "{{ states('counter.daily_ai_interactions') }} interactions today"
+        current_situation: "pattern analysis request"
+        emotional_history: "{{ states('input_text.last_detected_emotion') }}, {{ state_attr('sensor.family_emotional_state', 'emotional_intensity') }} intensity"
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.last_conversation_topic
+      data:
+        value: "emotional_patterns"
+
+# ----------------------------------------------------------------------------
+# Crisis Support Intent Responses
+# ----------------------------------------------------------------------------
+
+CrisisSupport:
+  speech:
+    text: >-
+      I hear you, and I want you to know that you're not alone. It takes courage to ask for help, and I'm here to support you.
+      
+      Right now, let's focus on getting you through this moment. First, can you take three slow, deep breaths with me?
+      
+      If this is a mental health crisis, please consider reaching out to a mental health professional or crisis hotline. 
+      In the meantime, I'm here to help create a supportive environment and guide you through some immediate coping strategies.
+      
+      What feels most overwhelming right now? Let's break it down into smaller, manageable pieces.
+  action:
+    # Immediately activate maximum emotional support
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.emergency_emotional_support_mode
+    # Set calming environment automatically
+    - service: light.turn_on
+      target:
+        entity_id:
+          - light.kitchen_lights
+          - light.living_room_lights
+          - light.bedroom_lights
+      data:
+        brightness_pct: 35
+        color_temp_kelvin: 2500
+    # Turn off distracting elements
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.conversation_tone
+      data:
+        option: "supportive"
+    - service: rest_command.ai_stress_support_response
+      data:
+        stress_signals: "crisis_level, overwhelming, help_needed"
+        emotion_details: "User explicitly requested crisis support"
+        family_member: "{{ states('sensor.last_voice_speaker') | default('family_member') }}"
+        home_state: "{{ states('sensor.voice_assistant_context') }}"
+        time_context: "crisis_support_needed"
+        previous_responses: "escalating to maximum support"
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.last_stress_detection
+      data:
+        datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+    - service: counter.increment
+      target:
+        entity_id: counter.emotional_support_requests

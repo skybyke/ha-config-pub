@@ -1,0 +1,334 @@
+# ==============================================================================
+# Hume AI Troubleshooting Scripts
+# ==============================================================================
+# Diagnostic scripts to identify and fix Hume AI audio issues
+# ==============================================================================
+
+# Step 1: Check Hume API Raw Response
+diagnose_hume_api:
+  alias: "🔍 Diagnose Hume API"
+  description: "Detailed diagnosis of Hume AI API response"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Starting Hume API Diagnosis"
+        message: "Testing Hume AI API connectivity and response format..."
+        notification_id: hume_diagnosis_start
+    
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "This is a diagnostic test message."
+      response_variable: hume_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Hume API Raw Response"
+        message: |
+          **HTTP Status**: {{ hume_response.status }}
+          
+          **Response Content Keys**: {{ hume_response.content.keys() | list if hume_response.content else 'No content' }}
+          
+          {% if hume_response.content %}
+          **Full Response**: {{ hume_response.content }}
+          {% endif %}
+          
+          {% if hume_response.status != 200 %}
+          **❌ API Error**: Check API key and endpoint
+          {% endif %}
+        notification_id: hume_api_diagnosis
+
+# Step 2: Check Audio Data Format
+check_audio_data:
+  alias: "🎵 Check Audio Data Format" 
+  description: "Analyze the audio data returned by Hume AI"
+  sequence:
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Audio format test message."
+      response_variable: hume_response
+    
+    - condition: template
+      value_template: "{{ hume_response.status == 200 }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🎵 Audio Data Analysis"
+        message: |
+          **Status**: {{ hume_response.status }}
+          
+          {% if hume_response.content %}
+          **Content Type**: {{ hume_response.content.__class__.__name__ }}
+          **Content Keys**: {{ hume_response.content.keys() | list }}
+          
+          {% if 'audio' in hume_response.content %}
+          **Audio Found**: ✅ Yes
+          **Audio Type**: {{ hume_response.content.audio.__class__.__name__ }}
+          **Audio Length**: {{ hume_response.content.audio | length }}
+          **Audio Preview**: {{ hume_response.content.audio[:100] }}...
+          {% else %}
+          **Audio Found**: ❌ No 'audio' key
+          **Available Keys**: {{ hume_response.content.keys() | list }}
+          {% endif %}
+          
+          {% else %}
+          **❌ No Content**: Empty response from API
+          {% endif %}
+        notification_id: audio_data_check
+
+# Step 3: Test Audio Save Service
+test_audio_save_service:
+  alias: "💾 Test Audio Save Service"
+  description: "Test if the audio save service is working"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "💾 Testing Audio Save Service"
+        message: "Checking service at 192.168.1.XXX:5555..."
+        notification_id: save_service_test
+    
+    - service: rest_command.save_hume_audio_service
+      data:
+        audio_data: "VGVzdCBhdWRpbyBkYXRh"  # Base64 "Test audio data"
+        filename: "test_save_service.mp3"
+      response_variable: save_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "💾 Save Service Result"
+        message: |
+          **Service Response**: {{ save_response.status if save_response else 'No response' }}
+          
+          {% if save_response and save_response.status == 200 %}
+          ✅ **Save Service Working**: Files can be saved
+          {% else %}
+          ❌ **Save Service Issue**: {{ save_response.content if save_response and save_response.content else 'Service offline or unreachable' }}
+          
+          **Troubleshooting**:
+          - Check if 192.168.1.XXX:5555 is online
+          - Verify network connectivity
+          - Check server logs on 192.168.1.XXX
+          {% endif %}
+        notification_id: save_service_result
+
+# Step 4: Test Full Audio Pipeline
+test_full_audio_pipeline:
+  alias: "🔊 Test Full Audio Pipeline"
+  description: "Test complete audio generation and playback pipeline"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔊 Testing Full Audio Pipeline"
+        message: "Testing: API → Audio → Save → Play"
+        notification_id: pipeline_test_start
+    
+    # Step 1: Generate audio
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Pipeline test: If you can hear this, the full Hume audio system is working."
+      response_variable: hume_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "Step 1: API Call"
+        message: "Status: {{ hume_response.status }}. Has audio: {{ 'Yes' if hume_response.content and 'audio' in hume_response.content else 'No' }}"
+        notification_id: pipeline_step1
+    
+    - condition: template
+      value_template: "{{ hume_response.status == 200 and hume_response.content and 'audio' in hume_response.content }}"
+    
+    # Step 2: Save audio
+    - variables:
+        timestamp: "{{ now().timestamp() | string | replace('.', '_') }}"
+        filename: "pipeline_test_{{ timestamp }}.mp3"
+        audio_data: "{{ hume_response.content.audio }}"
+    
+    - service: rest_command.save_hume_audio_service
+      data:
+        audio_data: "{{ audio_data }}"
+        filename: "{{ filename }}"
+      response_variable: save_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "Step 2: Save Audio"
+        message: "Save status: {{ save_response.status if save_response else 'No response' }}. File: {{ filename }}"
+        notification_id: pipeline_step2
+    
+    - condition: template
+      value_template: "{{ save_response and save_response.status == 200 }}"
+    
+    # Step 3: Wait for file processing
+    - delay:
+        seconds: 3
+    
+    # Step 4: Attempt playback
+    - service: media_player.play_media
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        media_content_id: "http://localhost:8123/local/tts_cache/{{ filename }}"
+        media_content_type: "audio/mpeg"
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Pipeline Test Complete"
+        message: |
+          **Result**: Audio should be playing now
+          **File**: {{ filename }}
+          **URL**: http://localhost:8123/local/tts_cache/{{ filename }}
+          
+          If no audio: Check media player volume and TTS cache directory
+        notification_id: pipeline_complete
+
+# Step 5: Check Media Player Status
+check_media_player:
+  alias: "🔈 Check Media Player"
+  description: "Verify media player is available and working"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔈 Media Player Status"
+        message: |
+          **Target Player**: media_player.jarvis_Users_office
+          **State**: {{ states('media_player.jarvis_Users_office') }}
+          **Volume**: {{ state_attr('media_player.jarvis_Users_office', 'volume_level') }}
+          **Attributes**: {{ state_attr('media_player.jarvis_Users_office', 'friendly_name') }}
+          
+          {% if states('media_player.jarvis_Users_office') == 'unavailable' %}
+          ❌ **Media Player Unavailable**: Check device connection
+          {% elif state_attr('media_player.jarvis_Users_office', 'volume_level') == 0 %}
+          🔇 **Volume is 0**: Media player muted
+          {% else %}
+          ✅ **Media Player Ready**
+          {% endif %}
+        notification_id: media_player_status
+    
+    # Test with a simple TTS to verify player works
+    - service: tts.speak
+      target:
+        entity_id: tts.google_translate_en_com
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Media player test - if you hear this, the player is working."
+
+# Step 6: Manual Audio Test
+manual_audio_test:
+  alias: "🎮 Manual Audio Test"
+  description: "Play a test audio file to verify playback works"
+  sequence:
+    - service: media_player.play_media
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        media_content_id: "http://localhost:8123/local/tts_cache/test.mp3"
+        media_content_type: "audio/mpeg"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🎮 Manual Audio Test"
+        message: |
+          Attempted to play: http://localhost:8123/local/tts_cache/test.mp3
+          
+          If no audio:
+          1. Check if file exists in /config/www/tts_cache/
+          2. Verify media player volume
+          3. Check network connectivity to Home Assistant
+        notification_id: manual_audio_test
+
+# Complete Diagnostic Workflow
+run_complete_diagnosis:
+  alias: "🩺 Run Complete Hume Diagnosis"
+  description: "Complete diagnostic workflow for Hume AI issues"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🩺 Starting Complete Hume Diagnosis"
+        message: "Running full diagnostic sequence..."
+        notification_id: complete_diagnosis_start
+    
+    # Step 1: API Test
+    - service: script.diagnose_hume_api
+    - delay: { seconds: 3 }
+    
+    # Step 2: Audio Data Check
+    - service: script.check_audio_data
+    - delay: { seconds: 3 }
+    
+    # Step 3: Save Service Test
+    - service: script.test_audio_save_service
+    - delay: { seconds: 3 }
+    
+    # Step 4: Media Player Check
+    - service: script.check_media_player
+    - delay: { seconds: 5 }
+    
+    # Step 5: Full Pipeline Test
+    - service: script.test_full_audio_pipeline
+    
+    - service: persistent_notification.create
+      data:
+        title: "🩺 Diagnosis Complete"
+        message: "Check all notifications for detailed results. If still no audio, review each step for errors."
+        notification_id: complete_diagnosis_done
+
+# Quick Fix Attempts
+quick_fix_hume:
+  alias: "⚡ Quick Fix Hume Audio"
+  description: "Try common fixes for Hume audio issues"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "⚡ Attempting Quick Fixes"
+        message: "Trying common solutions..."
+        notification_id: quick_fix_start
+    
+    # Fix 1: Increase media player volume
+    - service: media_player.volume_set
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        volume_level: 0.7
+    
+    # Fix 2: Test with Google TTS to verify player
+    - service: tts.speak
+      target:
+        entity_id: tts.google_translate_en_com
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Quick fix test - verifying media player works."
+    
+    - delay: { seconds: 4 }
+    
+    # Fix 3: Try simplified Hume call
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Quick fix: Simple Hume test after volume adjustment."
+      response_variable: hume_response
+    
+    - condition: template
+      value_template: "{{ hume_response.status == 200 and hume_response.content and 'audio' in hume_response.content }}"
+    
+    - variables:
+        timestamp: "{{ now().timestamp() | string | replace('.', '_') }}"
+        filename: "quickfix_{{ timestamp }}.mp3"
+        audio_data: "{{ hume_response.content.audio }}"
+    
+    - service: rest_command.save_hume_audio_service
+      data:
+        audio_data: "{{ audio_data }}"
+        filename: "{{ filename }}"
+    
+    - delay: { seconds: 2 }
+    
+    - service: media_player.play_media
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        media_content_id: "http://localhost:8123/local/tts_cache/{{ filename }}"
+        media_content_type: "audio/mpeg"
+    
+    - service: persistent_notification.create
+      data:
+        title: "⚡ Quick Fix Complete"
+        message: "If you heard both Google TTS and Hume audio, the system is now working!"
+        notification_id: quick_fix_done

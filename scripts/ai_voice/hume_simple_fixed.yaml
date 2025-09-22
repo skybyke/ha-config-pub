@@ -1,0 +1,85 @@
+# ==============================================================================
+# Simple Hume TTS Test - Fixed Format
+# ==============================================================================
+# Minimal test with correct API format and proper error handling
+# ==============================================================================
+
+hume_simple_fixed:
+  alias: "🔧 Hume Simple Fixed Test"
+  description: "Simple Hume test with correct API format"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Starting Simple Test"
+        message: "Testing Hume API with simplified format"
+        notification_id: hume_simple_start
+    
+    # Test Hume API with simple text
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Hello! This is a simple test."
+      response_variable: hume_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔧 API Response"
+        message: |
+          Status: {{ hume_response.status }}
+          {% if hume_response.status != 200 %}
+          Error: API returned {{ hume_response.status }}
+          {% else %}
+          Success: Got {{ hume_response.content.generations | length if hume_response.content and hume_response.content.generations else 'no' }} audio files
+          {% endif %}
+        notification_id: hume_simple_api
+    
+    # Only proceed if we got a successful response
+    - condition: template
+      value_template: "{{ hume_response.status == 200 and hume_response.content and hume_response.content.generations }}"
+    
+    - variables:
+        audio_data: "{{ hume_response.content.generations[0].audio }}"
+        timestamp: "{{ now().timestamp() | string | replace('.', '_') }}"
+        filename: "hume_simple_{{ timestamp }}.mp3"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Audio Data Ready"
+        message: |
+          Audio data length: {{ audio_data | length }}
+          Filename: {{ filename }}
+          Saving to tts_cache...
+        notification_id: hume_simple_data
+    
+    # Save the file using our fixed shell command
+    - service: shell_command.save_hume_audio_local
+      data:
+        audio_data: "{{ audio_data }}"
+        filename: "{{ filename }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔧 File Save Complete"
+        message: |
+          Shell command executed
+          File should be at: www/tts_cache/{{ filename }}
+          Waiting 2 seconds before playback test...
+        notification_id: hume_simple_save
+    
+    - delay:
+        seconds: 2
+    
+    # Test playback
+    - service: media_player.play_media
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        media_content_id: "http://localhost:8123/local/tts_cache/{{ filename }}"
+        media_content_type: "audio/mpeg"
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Test Complete"
+        message: |
+          Playback attempted for {{ filename }}
+          If you heard audio, the system is working!
+        notification_id: hume_simple_complete

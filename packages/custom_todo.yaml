@@ -1,0 +1,619 @@
+# ==============================================================================
+# CUSTOM TODO SYSTEM
+# ==============================================================================
+# Features:
+# - Up to 10 todo items
+# - Each item can be marked "required" (affects screentime)
+# - Status: incomplete, ready for review, approved
+# - Integration with screentime management
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# TODO ITEM DESCRIPTIONS
+# ------------------------------------------------------------------------------
+input_text:
+  todo_item_1:
+    name: "Todo Item 1"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_2:
+    name: "Todo Item 2"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_3:
+    name: "Todo Item 3"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_4:
+    name: "Todo Item 4"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_5:
+    name: "Todo Item 5"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_6:
+    name: "Todo Item 6"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_7:
+    name: "Todo Item 7"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_8:
+    name: "Todo Item 8"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_9:
+    name: "Todo Item 9"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  todo_item_10:
+    name: "Todo Item 10"
+    max: 100
+    icon: mdi:clipboard-text
+    
+  new_todo_text:
+    name: "New Todo Item"
+    max: 100
+    icon: mdi:plus-circle
+
+# ------------------------------------------------------------------------------
+# TODO REQUIRED STATUS (affects screentime)
+# ------------------------------------------------------------------------------
+input_boolean:
+  todo_required_1:
+    name: "Todo 1 Required"
+    icon: mdi:star
+    
+  todo_required_2:
+    name: "Todo 2 Required"
+    icon: mdi:star
+    
+  todo_required_3:
+    name: "Todo 3 Required"
+    icon: mdi:star
+    
+  todo_required_4:
+    name: "Todo 4 Required"
+    icon: mdi:star
+    
+  todo_required_5:
+    name: "Todo 5 Required"
+    icon: mdi:star
+    
+  todo_required_6:
+    name: "Todo 6 Required"
+    icon: mdi:star
+    
+  todo_required_7:
+    name: "Todo 7 Required"
+    icon: mdi:star
+    
+  todo_required_8:
+    name: "Todo 8 Required"
+    icon: mdi:star
+    
+  todo_required_9:
+    name: "Todo 9 Required"
+    icon: mdi:star
+    
+  todo_required_10:
+    name: "Todo 10 Required"
+    icon: mdi:star
+    
+  new_todo_required:
+    name: "New Todo Required"
+    icon: mdi:star
+
+# ------------------------------------------------------------------------------
+# TODO STATUS SELECTORS
+# ------------------------------------------------------------------------------
+input_select:
+  todo_status_1:
+    name: "Todo 1 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_2:
+    name: "Todo 2 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_3:
+    name: "Todo 3 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_4:
+    name: "Todo 4 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_5:
+    name: "Todo 5 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_6:
+    name: "Todo 6 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_7:
+    name: "Todo 7 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_8:
+    name: "Todo 8 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_9:
+    name: "Todo 9 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+    
+  todo_status_10:
+    name: "Todo 10 Status"
+    options:
+      - "incomplete"
+      - "ready for review"
+      - "approved"
+    initial: "incomplete"
+    icon: mdi:check-circle-outline
+
+# ------------------------------------------------------------------------------
+# TEMPLATE SENSORS FOR COUNTING AND MANAGEMENT
+# ------------------------------------------------------------------------------
+template:
+  - sensor:
+      - name: "Active Todos Count"
+        unique_id: active_todos_count
+        state: >
+          {% set count = 0 %}
+          {% set item1 = states('input_text.todo_item_1') %}
+          {% if item1 != '' and item1 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item2 = states('input_text.todo_item_2') %}
+          {% if item2 != '' and item2 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item3 = states('input_text.todo_item_3') %}
+          {% if item3 != '' and item3 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item4 = states('input_text.todo_item_4') %}
+          {% if item4 != '' and item4 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item5 = states('input_text.todo_item_5') %}
+          {% if item5 != '' and item5 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item6 = states('input_text.todo_item_6') %}
+          {% if item6 != '' and item6 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item7 = states('input_text.todo_item_7') %}
+          {% if item7 != '' and item7 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item8 = states('input_text.todo_item_8') %}
+          {% if item8 != '' and item8 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item9 = states('input_text.todo_item_9') %}
+          {% if item9 != '' and item9 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {% set item10 = states('input_text.todo_item_10') %}
+          {% if item10 != '' and item10 != 'unknown' %} {% set count = count + 1 %} {% endif %}
+          {{ count }}
+        icon: mdi:clipboard-list
+        
+      - name: "Required Todos Remaining"
+        unique_id: required_todos_remaining
+        state: >
+          {% set count = 0 %}
+          {% set item1 = states('input_text.todo_item_1') %}
+          {% set required1 = states('input_boolean.todo_required_1') == 'on' %}
+          {% set status1 = states('input_select.todo_status_1') %}
+          {% if item1 != '' and item1 != 'unknown' and required1 and status1 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item2 = states('input_text.todo_item_2') %}
+          {% set required2 = states('input_boolean.todo_required_2') == 'on' %}
+          {% set status2 = states('input_select.todo_status_2') %}
+          {% if item2 != '' and item2 != 'unknown' and required2 and status2 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item3 = states('input_text.todo_item_3') %}
+          {% set required3 = states('input_boolean.todo_required_3') == 'on' %}
+          {% set status3 = states('input_select.todo_status_3') %}
+          {% if item3 != '' and item3 != 'unknown' and required3 and status3 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item4 = states('input_text.todo_item_4') %}
+          {% set required4 = states('input_boolean.todo_required_4') == 'on' %}
+          {% set status4 = states('input_select.todo_status_4') %}
+          {% if item4 != '' and item4 != 'unknown' and required4 and status4 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item5 = states('input_text.todo_item_5') %}
+          {% set required5 = states('input_boolean.todo_required_5') == 'on' %}
+          {% set status5 = states('input_select.todo_status_5') %}
+          {% if item5 != '' and item5 != 'unknown' and required5 and status5 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item6 = states('input_text.todo_item_6') %}
+          {% set required6 = states('input_boolean.todo_required_6') == 'on' %}
+          {% set status6 = states('input_select.todo_status_6') %}
+          {% if item6 != '' and item6 != 'unknown' and required6 and status6 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item7 = states('input_text.todo_item_7') %}
+          {% set required7 = states('input_boolean.todo_required_7') == 'on' %}
+          {% set status7 = states('input_select.todo_status_7') %}
+          {% if item7 != '' and item7 != 'unknown' and required7 and status7 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item8 = states('input_text.todo_item_8') %}
+          {% set required8 = states('input_boolean.todo_required_8') == 'on' %}
+          {% set status8 = states('input_select.todo_status_8') %}
+          {% if item8 != '' and item8 != 'unknown' and required8 and status8 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item9 = states('input_text.todo_item_9') %}
+          {% set required9 = states('input_boolean.todo_required_9') == 'on' %}
+          {% set status9 = states('input_select.todo_status_9') %}
+          {% if item9 != '' and item9 != 'unknown' and required9 and status9 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item10 = states('input_text.todo_item_10') %}
+          {% set required10 = states('input_boolean.todo_required_10') == 'on' %}
+          {% set status10 = states('input_select.todo_status_10') %}
+          {% if item10 != '' and item10 != 'unknown' and required10 and status10 != 'approved' %} {% set count = count + 1 %} {% endif %}
+          {{ count }}
+        icon: mdi:star-circle
+        
+      - name: "Todos Ready for Review"
+        unique_id: todos_ready_for_review
+        state: >
+          {% set count = 0 %}
+          {% set item1 = states('input_text.todo_item_1') %}
+          {% set status1 = states('input_select.todo_status_1') %}
+          {% if item1 != '' and item1 != 'unknown' and status1 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item2 = states('input_text.todo_item_2') %}
+          {% set status2 = states('input_select.todo_status_2') %}
+          {% if item2 != '' and item2 != 'unknown' and status2 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item3 = states('input_text.todo_item_3') %}
+          {% set status3 = states('input_select.todo_status_3') %}
+          {% if item3 != '' and item3 != 'unknown' and status3 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item4 = states('input_text.todo_item_4') %}
+          {% set status4 = states('input_select.todo_status_4') %}
+          {% if item4 != '' and item4 != 'unknown' and status4 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item5 = states('input_text.todo_item_5') %}
+          {% set status5 = states('input_select.todo_status_5') %}
+          {% if item5 != '' and item5 != 'unknown' and status5 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item6 = states('input_text.todo_item_6') %}
+          {% set status6 = states('input_select.todo_status_6') %}
+          {% if item6 != '' and item6 != 'unknown' and status6 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item7 = states('input_text.todo_item_7') %}
+          {% set status7 = states('input_select.todo_status_7') %}
+          {% if item7 != '' and item7 != 'unknown' and status7 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item8 = states('input_text.todo_item_8') %}
+          {% set status8 = states('input_select.todo_status_8') %}
+          {% if item8 != '' and item8 != 'unknown' and status8 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item9 = states('input_text.todo_item_9') %}
+          {% set status9 = states('input_select.todo_status_9') %}
+          {% if item9 != '' and item9 != 'unknown' and status9 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {% set item10 = states('input_text.todo_item_10') %}
+          {% set status10 = states('input_select.todo_status_10') %}
+          {% if item10 != '' and item10 != 'unknown' and status10 == 'ready for review' %} {% set count = count + 1 %} {% endif %}
+          {{ count }}
+        icon: mdi:account-check
+        
+      - name: "Todos Approved Today"
+        unique_id: todos_approved_today
+        state: >
+          {% set count = 0 %}
+          {% set item1 = states('input_text.todo_item_1') %}
+          {% set status1 = states('input_select.todo_status_1') %}
+          {% if item1 != '' and item1 != 'unknown' and status1 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item2 = states('input_text.todo_item_2') %}
+          {% set status2 = states('input_select.todo_status_2') %}
+          {% if item2 != '' and item2 != 'unknown' and status2 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item3 = states('input_text.todo_item_3') %}
+          {% set status3 = states('input_select.todo_status_3') %}
+          {% if item3 != '' and item3 != 'unknown' and status3 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item4 = states('input_text.todo_item_4') %}
+          {% set status4 = states('input_select.todo_status_4') %}
+          {% if item4 != '' and item4 != 'unknown' and status4 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item5 = states('input_text.todo_item_5') %}
+          {% set status5 = states('input_select.todo_status_5') %}
+          {% if item5 != '' and item5 != 'unknown' and status5 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item6 = states('input_text.todo_item_6') %}
+          {% set status6 = states('input_select.todo_status_6') %}
+          {% if item6 != '' and item6 != 'unknown' and status6 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item7 = states('input_text.todo_item_7') %}
+          {% set status7 = states('input_select.todo_status_7') %}
+          {% if item7 != '' and item7 != 'unknown' and status7 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item8 = states('input_text.todo_item_8') %}
+          {% set status8 = states('input_select.todo_status_8') %}
+          {% if item8 != '' and item8 != 'unknown' and status8 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item9 = states('input_text.todo_item_9') %}
+          {% set status9 = states('input_select.todo_status_9') %}
+          {% if item9 != '' and item9 != 'unknown' and status9 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {% set item10 = states('input_text.todo_item_10') %}
+          {% set status10 = states('input_select.todo_status_10') %}
+          {% if item10 != '' and item10 != 'unknown' and status10 == 'approved' %} {% set count = count + 1 %} {% endif %}
+          {{ count }}
+        icon: mdi:check-circle
+        
+      - name: "Todo Summary"
+        unique_id: todo_summary
+        state: >
+          {% set active = states('sensor.active_todos_count') | int(0) %}
+          {% set required_remaining = states('sensor.required_todos_remaining') | int(0) %}
+          {% set ready_for_review = states('sensor.todos_ready_for_review') | int(0) %}
+          {% set approved = states('sensor.todos_approved_today') | int %}
+          
+          {% if active == 0 %}
+            No active todos
+          {% elif required_remaining > 0 %}
+            {{ required_remaining }} required todo{{ 's' if required_remaining != 1 else '' }} remaining
+          {% elif ready_for_review > 0 %}
+            {{ ready_for_review }} todo{{ 's' if ready_for_review != 1 else '' }} ready for review
+          {% else %}
+            All todos complete! ({{ approved }} approved)
+          {% endif %}
+        icon: mdi:clipboard-check
+
+  - binary_sensor:
+      - name: "Screentime Blocked by Todos"
+        unique_id: screentime_blocked_by_todos
+        state: >
+          {{ states('sensor.required_todos_remaining') | int(0) > 0 }}
+        device_class: problem
+        icon: >
+          {% if states('sensor.required_todos_remaining') | int(0) > 0 %}
+            mdi:timer-lock
+          {% else %}
+            mdi:timer
+          {% endif %}
+
+# ------------------------------------------------------------------------------
+# AUTOMATION TRIGGERS FOR NOTIFICATIONS
+# ------------------------------------------------------------------------------
+automation:
+  # Todo notifications now handled by centralized alert system
+  # See automations/alerts/alert_engine.yaml for todo alert definitions
+
+  # All required todos completed notification handled by centralized alert system
+
+  - id: handle_todo_approval_actions
+    alias: "Handle Todo Approval Actions"
+    description: "Handle approve/reject actions from mobile notifications"
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+    conditions:
+      - condition: or
+        conditions:
+          - condition: template
+            value_template: "{{ trigger.event.data.action.startswith('APPROVE_TODO_') or trigger.event.data.action.startswith('REJECT_TODO_') }}"
+          - condition: template
+            value_template: "{{ trigger.event.data.action in ['TODO_REVIEW_DASHBOARD', 'TODO_CELEBRATE', 'DEVICES_CHARGING', 'CHARGING_SNOOZE_15M'] }}"
+    actions:
+      - choose:
+          # Handle legacy approve/reject actions (still needed for existing notifications)
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action.startswith('APPROVE_TODO_') or trigger.event.data.action.startswith('REJECT_TODO_') }}"
+            sequence:
+              - variables:
+                  action_type: "{{ trigger.event.data.action.split('_')[0] }}"
+                  todo_number: "{{ trigger.event.data.action.split('_')[-1] }}"
+              - choose:
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ action_type == 'APPROVE' }}"
+                    sequence:
+                      - action: input_select.select_option
+                        target:
+                          entity_id: "input_select.todo_status_{{ todo_number }}"
+                        data:
+                          option: "approved"
+                      # Acknowledge the centralized alert
+                      - service: script.acknowledge_alert
+                        data:
+                          alert_id: "todo_ready_for_review"
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ action_type == 'REJECT' }}"
+                    sequence:
+                      - action: input_select.select_option
+                        target:
+                          entity_id: "input_select.todo_status_{{ todo_number }}"
+                        data:
+                          option: "incomplete"
+                      # Acknowledge the centralized alert
+                      - service: script.acknowledge_alert
+                        data:
+                          alert_id: "todo_ready_for_review"
+
+          # Handle new centralized alert actions
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'TODO_REVIEW_DASHBOARD' }}"
+            sequence:
+              # Open todo dashboard (could navigate to specific view)
+              - service: script.acknowledge_alert
+                data:
+                  alert_id: "todo_ready_for_review"
+
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'TODO_CELEBRATE' }}"
+            sequence:
+              # Acknowledge the completion notification
+              - service: script.acknowledge_alert
+                data:
+                  alert_id: "todo_all_complete"
+
+          # Handle bedtime charging actions
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'DEVICES_CHARGING' }}"
+            sequence:
+              # Mark devices as on charger
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.Child_devices_bedtime_charging
+              # Acknowledge the alert to stop repeating
+              - service: script.acknowledge_alert
+                data:
+                  alert_id: "bedtime_charging"
+
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'CHARGING_SNOOZE_15M' }}"
+            sequence:
+              # Snooze for 15 minutes
+              - service: script.snooze_alert
+                data:
+                  alert_id: "bedtime_charging"
+                  duration: 15
+
+  # Reset bedtime charging flag each morning
+  - alias: "Reset Bedtime Charging Flag"
+    id: reset_bedtime_charging_flag
+    description: "Reset bedtime charging flag each morning so alert can trigger again"
+    trigger:
+      - platform: time
+        at: "07:00:00"
+    action:
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.Child_devices_bedtime_charging
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.alert_bedtime_charging_acknowledged
+
+# ------------------------------------------------------------------------------
+# UTILITY INPUT FOR MANAGING TODOS (added to main sections above)
+# ------------------------------------------------------------------------------
+
+# ------------------------------------------------------------------------------
+# SCRIPTS FOR TODO MANAGEMENT
+# ------------------------------------------------------------------------------
+script:
+  add_new_todo:
+    alias: "Add New Todo"
+    description: "Add a new todo item to the first available slot"
+    sequence:
+      - variables:
+          new_text: "{{ states('input_text.new_todo_text') }}"
+          new_required: "{{ states('input_boolean.new_todo_required') == 'on' }}"
+      - condition: template
+        value_template: "{{ new_text != '' }}"
+      - repeat:
+          count: 10
+          sequence:
+            - variables:
+                slot_num: "{{ repeat.index }}"
+                current_text: "{{ states('input_text.todo_item_' ~ slot_num) }}"
+            - condition: template
+              value_template: "{{ current_text in ['', 'unavailable', 'unknown'] }}"
+            - action: input_text.set_value
+              target:
+                entity_id: "input_text.todo_item_{{ slot_num }}"
+              data:
+                value: "{{ new_text }}"
+            - action: input_boolean.turn_{{ 'on' if new_required else 'off' }}
+              target:
+                entity_id: "input_boolean.todo_required_{{ slot_num }}"
+            - action: input_select.select_option
+              target:
+                entity_id: "input_select.todo_status_{{ slot_num }}"
+              data:
+                option: "incomplete"
+            - action: input_text.set_value
+              target:
+                entity_id: input_text.new_todo_text
+              data:
+                value: ""
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.new_todo_required
+            - stop: "Todo added to slot {{ slot_num }}"
+      - action: persistent_notification.create
+        data:
+          title: "Todo List Full"
+          message: "All 10 todo slots are currently in use. Please complete or remove some todos first."
+
+  clear_approved_todos:
+    alias: "Clear Approved Todos"
+    description: "Remove all approved todos to free up slots"
+    sequence:
+      - repeat:
+          count: 10
+          sequence:
+            - variables:
+                slot_num: "{{ repeat.index }}"
+                current_status: "{{ states('input_select.todo_status_' ~ slot_num) }}"
+            - condition: template
+              value_template: "{{ current_status == 'approved' }}"
+            - action: input_text.set_value
+              target:
+                entity_id: "input_text.todo_item_{{ slot_num }}"
+              data:
+                value: ""
+            - action: input_boolean.turn_off
+              target:
+                entity_id: "input_boolean.todo_required_{{ slot_num }}"
+            - action: input_select.select_option
+              target:
+                entity_id: "input_select.todo_status_{{ slot_num }}"
+              data:
+                option: "incomplete"
+
+  remove_todo:
+    alias: "Remove Specific Todo"
+    description: "Remove a specific todo item"
+    fields:
+      slot_number:
+        name: "Slot Number"
+        description: "Todo slot number (1-10)"
+        required: true
+        selector:
+          number:
+            min: 1
+            max: 10
+            step: 1
+    sequence:
+      - action: input_text.set_value
+        target:
+          entity_id: "input_text.todo_item_{{ slot_number }}"
+        data:
+          value: ""
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "input_boolean.todo_required_{{ slot_number }}"
+      - action: input_select.select_option
+        target:
+          entity_id: "input_select.todo_status_{{ slot_number }}"
+        data:
+          option: "incomplete"

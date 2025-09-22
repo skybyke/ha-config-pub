@@ -1,0 +1,92 @@
+# 🌿 Personal Admin Dashboard - Simple Version
+# Clean, minimal dashboard that works with standard cards
+
+title: "🌿 Personal Admin"
+path: personal-admin-simple
+icon: mdi:home-outline
+panel: false
+cards:
+
+
+  - type: sections
+    max_columns: 1
+    icon: mdi:checkbox-marked-outline
+    path: todo-manager
+    dense_section_placement: true
+    sections:
+
+
+  # Today's Overview
+  - type: entities
+    title: "📅 Today's Overview"
+    show_header_toggle: false
+    entities:
+      - entity: sensor.upstairs_temperature
+        name: "Indoor Temperature"
+        icon: mdi:thermometer
+      - entity: sensor.upstairs_humidity
+        name: "Indoor Humidity"
+        icon: mdi:water-percent
+      - entity: weather.home
+        name: "Weather"
+
+  # System Health
+  - type: glance
+    title: "⚡ System Health"
+    entities:
+      - entity: sensor.home_assistant_core_update
+        name: "Core Status"
+        icon: mdi:home-assistant
+      - entity: sensor.ha_database_size_raw
+        name: "Database"
+        icon: mdi:database
+      - entity: binary_sensor.temperatures_in_safe_range
+        name: "Climate Safety"
+        icon: mdi:shield-check
+
+  # Home Status
+  - type: entities
+    title: "🏠 Home Status"
+    show_header_toggle: false
+    entities:
+      - entity: binary_sensor.doors_open
+        name: "Doors"
+        icon: mdi:door
+      - entity: switch.coffee_switch
+        name: "Coffee Maker"
+        icon: mdi:coffee
+      - entity: person.Partner
+        name: "Partner"
+      - entity: person.mjkmjkmjk
+        name: "MJK"
+      - entity: person.Child
+        name: "Child"
+
+  # Family Insights
+  - type: glance
+    title: "📈 Family Insights"
+    entities:
+      - entity: sensor.screentime_remaining
+        name: "Screen Time"
+        icon: mdi:monitor-eye
+      - entity: input_datetime.dogs_last_fed
+        name: "Pet Care"
+        icon: mdi:dog
+      - entity: sensor.missing_assignments
+        name: "Assignments"
+        icon: mdi:school
+      - entity: sensor.grades_last_updated
+        name: "Data Sync"
+        icon: mdi:update
+
+  # Quick Actions
+  - type: entities
+    title: "🔧 Quick Actions"
+    show_header_toggle: false
+    entities:
+      - entity: input_button.all_lights_out_button
+        name: "All Lights Out"
+        icon: mdi:lightbulb-off
+      - entity: switch.coffee_switch
+        name: "Coffee Switch"
+        icon: mdi:coffee

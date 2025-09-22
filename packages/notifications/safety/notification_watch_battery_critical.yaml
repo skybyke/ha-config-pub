@@ -1,0 +1,121 @@
+# =============================================================================
+# WATCH BATTERY CRITICAL PACKAGE
+# =============================================================================
+# Critical battery alert for Child's watch
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  Child_watch_charging:
+    name: "Child Watch Charging"
+    icon: mdi:watch-vibrate
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  watch_battery_critical_reminder:
+    alias: "Watch Battery Critical Reminder"
+    description: "Critical alert for low watch battery"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "⚠️ Child's Watch CRITICAL"
+          message: "Watch battery at {{ states('sensor.Childs_watch_ic3_battery') | default('unknown') }}%! Charge immediately!"
+          data:
+            tag: "watch_critical"
+            priority: "critical"
+            actions:
+              - action: "WATCH_CHARGING"
+                title: "🔌 Now charging"
+              - action: "WATCH_SNOOZE_5M"
+                title: "⏰ Snooze 5 min"
+
+      - service: logbook.log
+        data:
+          name: "Watch Battery"
+          message: "Critical watch battery alert sent - {{ states('sensor.Childs_watch_ic3_battery') }}%"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Critical battery alert (below 5%)
+  - id: watch_battery_critical
+    alias: "Watch Battery - Critical Alert"
+    description: "Send critical alert when watch battery below 5%"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.Childs_watch_ic3_battery
+        below: 5
+        for: "00:02:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.Child_watch_charging
+        state: 'off'
+    action:
+      - service: script.watch_battery_critical_reminder
+
+  # Handle notification responses
+  - id: watch_battery_responses
+    alias: "Watch Battery - Handle Responses"
+    description: "Process responses from watch battery notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "WATCH_CHARGING"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "WATCH_SNOOZE_5M"
+    action:
+      - choose:
+          # Watch charging
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'WATCH_CHARGING' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.Child_watch_charging
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Watch marked as charging"
+                  data:
+                    tag: "watch_confirmation"
+
+          # Snooze 5 minutes
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'WATCH_SNOOZE_5M' }}"
+            sequence:
+              - delay:
+                  minutes: 5
+              - condition: numeric_state
+                entity_id: sensor.Childs_watch_ic3_battery
+                below: 10
+              - condition: state
+                entity_id: input_boolean.Child_watch_charging
+                state: 'off'
+              - service: script.watch_battery_critical_reminder
+
+  # Auto-reset when battery recovers
+  - id: watch_battery_auto_reset
+    alias: "Watch Battery - Auto Reset When Charging"
+    description: "Reset charging status when battery level recovers"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.Childs_watch_ic3_battery
+        above: 20
+    condition:
+      - condition: state
+        entity_id: input_boolean.Child_watch_charging
+        state: 'on'
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_watch_charging
+      - service: logbook.log
+        data:
+          name: "Watch Battery"
+          message: "Watch charging status auto-reset - battery recovered to {{ states('sensor.Childs_watch_ic3_battery') }}%"

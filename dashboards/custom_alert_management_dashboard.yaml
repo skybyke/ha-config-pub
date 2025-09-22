@@ -1,0 +1,477 @@
+# Modern Custom Alert Management Dashboard
+# Enhanced UI for managing alert configurations with modern design
+title: Custom Alert Management
+path: custom-alert-management
+icon: mdi:alert-decagram-outline
+theme: Backend-selected
+background: var(--background-image)
+
+cards:
+  # Header with gradient background
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-red-600/20 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.1),transparent)]"></div>
+        </div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:alert-decagram" class="text-white text-xl"></ha-icon>
+              </div>
+              <div>
+                <h1 class="text-2xl font-bold text-white mb-1">Custom Alert Management</h1>
+                <p class="text-gray-300 text-sm">Centralized control for all Home Assistant alerts and notifications</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs px-3 py-1 bg-gray-700/50 text-gray-300 rounded-full mb-2">
+                System Status
+              </div>
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                <span class="text-green-400 text-sm font-medium">Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  # Quick Stats Row
+  - type: horizontal-stack
+    cards:
+      - type: custom:tailwindcss-template-card
+        content: >
+          <div class="bg-gray-800 rounded-xl p-4 shadow-lg border border-gray-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-2xl font-bold text-white">{{ states('input_boolean.alert_system_master_enabled') | title }}</div>
+                <div class="text-gray-400 text-sm">System Status</div>
+              </div>
+              <div class="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center">
+                <ha-icon icon="mdi:alert-circle" class="text-red-400"></ha-icon>
+              </div>
+            </div>
+          </div>
+
+      - type: custom:tailwindcss-template-card
+        content: >
+          <div class="bg-gray-800 rounded-xl p-4 shadow-lg border border-gray-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-2xl font-bold text-white">Unified</div>
+                <div class="text-gray-400 text-sm">Alert System</div>
+              </div>
+              <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                <ha-icon icon="mdi:cog" class="text-blue-400"></ha-icon>
+              </div>
+            </div>
+          </div>
+
+      - type: custom:tailwindcss-template-card
+        content: >
+          <div class="bg-gray-800 rounded-xl p-4 shadow-lg border border-gray-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-2xl font-bold text-white">
+                  {% set enabled_count = namespace(value=0) %}
+                  {% for recipient_id in ['mjk_primary', 'Partner_primary', 'Child_primary'] %}
+                    {% if states('input_boolean.alert_recipient_' + recipient_id + '_enabled') == 'on' %}
+                      {% set enabled_count.value = enabled_count.value + 1 %}
+                    {% endif %}
+                  {% endfor %}
+                  {{ enabled_count.value }}
+                </div>
+                <div class="text-gray-400 text-sm">Active Recipients</div>
+              </div>
+              <div class="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                <ha-icon icon="mdi:account-multiple" class="text-green-400"></ha-icon>
+              </div>
+            </div>
+          </div>
+
+      - type: custom:tailwindcss-template-card
+        content: >
+          <div class="bg-gray-800 rounded-xl p-4 shadow-lg border border-gray-700/50">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-2xl font-bold text-white">{{ now().strftime('%H:%M') }}</div>
+                <div class="text-gray-400 text-sm">System Time</div>
+              </div>
+              <div class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                <ha-icon icon="mdi:clock-outline" class="text-purple-400"></ha-icon>
+              </div>
+            </div>
+          </div>
+
+  # Recipient Management Section
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-green-600/5 via-transparent to-blue-600/5"></div>
+        
+        <div class="relative z-10">
+          <!-- Section Header -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:account-group" class="text-white"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Recipient Management</h2>
+                <p class="text-gray-400 text-sm">Enable or disable who receives alert notifications</p>
+              </div>
+            </div>
+            <button onclick="this.closest('ha-card').querySelector('.recipient-grid').classList.toggle('grid-cols-1'); this.closest('ha-card').querySelector('.recipient-grid').classList.toggle('grid-cols-3');" 
+                    class="px-3 py-1 bg-gray-700 text-gray-300 text-xs rounded-lg hover:bg-gray-600 transition-colors">
+              Toggle View
+            </button>
+          </div>
+
+          <!-- Recipients Grid -->
+          <div class="recipient-grid grid grid-cols-3 gap-4">
+            <!-- User -->
+            <div class="recipient-card p-4 rounded-xl border border-gray-600/30 
+                        {% if states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' %}
+                          bg-gradient-to-br from-green-600/20 to-green-700/10 border-green-500/30
+                        {% else %}
+                          bg-gradient-to-br from-gray-700/20 to-gray-800/10 border-gray-600/30
+                        {% endif %}
+                        hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_recipient_mjk_primary_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-16 h-16 rounded-full mb-3 flex items-center justify-center
+                            {% if states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' %}
+                              bg-green-500 shadow-lg shadow-green-500/25
+                            {% else %}
+                              bg-gray-600
+                            {% endif %}">
+                  <ha-icon icon="mdi:account" class="text-white text-2xl"></ha-icon>
+                </div>
+                
+                <h3 class="text-lg font-semibold text-white mb-1">User</h3>
+                <div class="text-xs px-2 py-1 rounded-full
+                            {% if states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' %}
+                              bg-green-500/20 text-green-300 border border-green-500/30
+                            {% else %}
+                              bg-gray-600/20 text-gray-400 border border-gray-600/30
+                            {% endif %}">
+                  {% if states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' %}
+                    ENABLED
+                  {% else %}
+                    DISABLED
+                  {% endif %}
+                </div>
+                
+                <div class="mt-3 text-xs text-gray-400">
+                  iPhone Push Notifications
+                </div>
+              </div>
+            </div>
+
+            <!-- Partner -->
+            <div class="recipient-card p-4 rounded-xl border border-gray-600/30 
+                        {% if states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' %}
+                          bg-gradient-to-br from-purple-600/20 to-purple-700/10 border-purple-500/30
+                        {% else %}
+                          bg-gradient-to-br from-gray-700/20 to-gray-800/10 border-gray-600/30
+                        {% endif %}
+                        hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_recipient_Partner_primary_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-16 h-16 rounded-full mb-3 flex items-center justify-center
+                            {% if states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' %}
+                              bg-purple-500 shadow-lg shadow-purple-500/25
+                            {% else %}
+                              bg-gray-600
+                            {% endif %}">
+                  <ha-icon icon="mdi:account" class="text-white text-2xl"></ha-icon>
+                </div>
+                
+                <h3 class="text-lg font-semibold text-white mb-1">Partner</h3>
+                <div class="text-xs px-2 py-1 rounded-full
+                            {% if states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' %}
+                              bg-purple-500/20 text-purple-300 border border-purple-500/30
+                            {% else %}
+                              bg-gray-600/20 text-gray-400 border border-gray-600/30
+                            {% endif %}">
+                  {% if states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' %}
+                    ENABLED
+                  {% else %}
+                    DISABLED
+                  {% endif %}
+                </div>
+                
+                <div class="mt-3 text-xs text-gray-400">
+                  iPhone Push Notifications
+                </div>
+              </div>
+            </div>
+
+            <!-- Child -->
+            <div class="recipient-card p-4 rounded-xl border border-gray-600/30 
+                        {% if states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' %}
+                          bg-gradient-to-br from-blue-600/20 to-blue-700/10 border-blue-500/30
+                        {% else %}
+                          bg-gradient-to-br from-gray-700/20 to-gray-800/10 border-gray-600/30
+                        {% endif %}
+                        hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_recipient_Child_primary_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-16 h-16 rounded-full mb-3 flex items-center justify-center
+                            {% if states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' %}
+                              bg-blue-500 shadow-lg shadow-blue-500/25
+                            {% else %}
+                              bg-gray-600
+                            {% endif %}">
+                  <ha-icon icon="mdi:account" class="text-white text-2xl"></ha-icon>
+                </div>
+                
+                <h3 class="text-lg font-semibold text-white mb-1">Child</h3>
+                <div class="text-xs px-2 py-1 rounded-full
+                            {% if states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' %}
+                              bg-blue-500/20 text-blue-300 border border-blue-500/30
+                            {% else %}
+                              bg-gray-600/20 text-gray-400 border border-gray-600/30
+                            {% endif %}">
+                  {% if states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' %}
+                    ENABLED
+                  {% else %}
+                    DISABLED
+                  {% endif %}
+                </div>
+                
+                <div class="mt-3 text-xs text-gray-400">
+                  iPhone Push Notifications
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-2 gap-3 mt-6">
+            <button onclick="hass.callService('script', 'enable_all_alert_recipients')" 
+                    class="p-3 bg-green-600 hover:bg-green-700 rounded-xl transition-colors flex items-center justify-center space-x-2">
+              <ha-icon icon="mdi:account-check" class="text-white"></ha-icon>
+              <span class="text-white font-medium">Enable All</span>
+            </button>
+            <button onclick="hass.callService('script', 'disable_all_alert_recipients_except_User')" 
+                    class="p-3 bg-amber-600 hover:bg-amber-700 rounded-xl transition-colors flex items-center justify-center space-x-2">
+              <ha-icon icon="mdi:account-cancel" class="text-white"></ha-icon>
+              <span class="text-white font-medium">MJK Only</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+  # Alert Categories Management
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-orange-600/5 via-transparent to-red-600/5"></div>
+        
+        <div class="relative z-10">
+          <!-- Section Header -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:alert-octagram" class="text-white"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Alert Categories</h2>
+                <p class="text-gray-400 text-sm">Enable or disable entire categories of alerts</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categories Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Battery Alerts -->
+            <div class="category-card p-4 rounded-xl border border-gray-600/30 bg-gradient-to-br from-amber-600/20 to-amber-700/10 border-amber-500/30 hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_category_battery_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-12 h-12 bg-amber-500 rounded-xl mb-3 flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:battery-alert" class="text-white text-lg"></ha-icon>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Battery</h3>
+                <div class="text-xs px-2 py-1 bg-amber-500/20 text-amber-300 rounded-full">
+                  {% if states('input_boolean.alert_category_battery_enabled') == 'on' %}ENABLED{% else %}DISABLED{% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Family Care -->
+            <div class="category-card p-4 rounded-xl border border-gray-600/30 bg-gradient-to-br from-green-600/20 to-green-700/10 border-green-500/30 hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_category_family_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-12 h-12 bg-green-500 rounded-xl mb-3 flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:home-heart" class="text-white text-lg"></ha-icon>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Family</h3>
+                <div class="text-xs px-2 py-1 bg-green-500/20 text-green-300 rounded-full">
+                  {% if states('input_boolean.alert_category_family_enabled') == 'on' %}ENABLED{% else %}DISABLED{% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Security -->
+            <div class="category-card p-4 rounded-xl border border-gray-600/30 bg-gradient-to-br from-red-600/20 to-red-700/10 border-red-500/30 hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_category_security_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-12 h-12 bg-red-500 rounded-xl mb-3 flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:shield-alert" class="text-white text-lg"></ha-icon>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">Security</h3>
+                <div class="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded-full">
+                  {% if states('input_boolean.alert_category_security_enabled') == 'on' %}ENABLED{% else %}DISABLED{% endif %}
+                </div>
+              </div>
+            </div>
+
+            <!-- System -->
+            <div class="category-card p-4 rounded-xl border border-gray-600/30 bg-gradient-to-br from-blue-600/20 to-blue-700/10 border-blue-500/30 hover:scale-105 transition-all duration-300 cursor-pointer"
+                 onclick="hass.callService('input_boolean', 'toggle', {entity_id: 'input_boolean.alert_category_system_enabled'})">
+              
+              <div class="flex flex-col items-center text-center">
+                <div class="w-12 h-12 bg-blue-500 rounded-xl mb-3 flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:cog-outline" class="text-white text-lg"></ha-icon>
+                </div>
+                <h3 class="text-sm font-semibold text-white mb-1">System</h3>
+                <div class="text-xs px-2 py-1 bg-blue-500/20 text-blue-300 rounded-full">
+                  {% if states('input_boolean.alert_category_system_enabled') == 'on' %}ENABLED{% else %}DISABLED{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  # Quick Test & Management Actions
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-purple-600/5 via-transparent to-pink-600/5"></div>
+        
+        <div class="relative z-10">
+          <!-- Section Header -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:test-tube" class="text-white"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Quick Actions & Testing</h2>
+                <p class="text-gray-400 text-sm">Test alerts and manage system configuration</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Test Basic Alert -->
+            <button onclick="hass.callService('script', 'test_basic_alert')" 
+                    class="p-4 bg-gradient-to-br from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-xl transition-all duration-300 flex flex-col items-center space-y-2 group">
+              <ha-icon icon="mdi:alert-circle" class="text-white text-2xl group-hover:scale-110 transition-transform"></ha-icon>
+              <span class="text-white text-sm font-medium text-center">Test Basic Alert</span>
+            </button>
+
+            <!-- Test with Buttons -->
+            <button onclick="hass.callService('script', 'test_interactive_alert')" 
+                    class="p-4 bg-gradient-to-br from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 rounded-xl transition-all duration-300 flex flex-col items-center space-y-2 group">
+              <ha-icon icon="mdi:gesture-tap-button" class="text-white text-2xl group-hover:scale-110 transition-transform"></ha-icon>
+              <span class="text-white text-sm font-medium text-center">Test Interactive</span>
+            </button>
+
+            <!-- Test Critical Alert -->
+            <button onclick="hass.callService('script', 'test_critical_alert')" 
+                    class="p-4 bg-gradient-to-br from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 rounded-xl transition-all duration-300 flex flex-col items-center space-y-2 group">
+              <ha-icon icon="mdi:alert-octagon" class="text-white text-2xl group-hover:scale-110 transition-transform"></ha-icon>
+              <span class="text-white text-sm font-medium text-center">Test Critical</span>
+            </button>
+
+            <!-- Reload System -->
+            <button onclick="hass.callService('script', 'reload_alert_system')" 
+                    class="p-4 bg-gradient-to-br from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 rounded-xl transition-all duration-300 flex flex-col items-center space-y-2 group">
+              <ha-icon icon="mdi:refresh" class="text-white text-2xl group-hover:scale-110 transition-transform"></ha-icon>
+              <span class="text-white text-sm font-medium text-center">Reload System</span>
+            </button>
+          </div>
+
+          <!-- Advanced Actions Row -->
+          <div class="grid grid-cols-2 gap-4 mt-4">
+            <button onclick="hass.callService('script', 'clear_all_test_notifications')" 
+                    class="p-3 bg-gray-700 hover:bg-gray-600 rounded-xl transition-colors flex items-center justify-center space-x-2">
+              <ha-icon icon="mdi:broom" class="text-gray-300"></ha-icon>
+              <span class="text-gray-300 font-medium">Clear Test Notifications</span>
+            </button>
+            <button onclick="hass.callService('script', 'export_alert_configuration')" 
+                    class="p-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors flex items-center justify-center space-x-2">
+              <ha-icon icon="mdi:download" class="text-white"></ha-icon>
+              <span class="text-white font-medium">Export Configuration</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+  # Active Alerts Monitor
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-cyan-600/5 via-transparent to-blue-600/5"></div>
+        
+        <div class="relative z-10">
+          <!-- Section Header -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:monitor-dashboard" class="text-white"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Active Alerts Monitor</h2>
+                <p class="text-gray-400 text-sm">Real-time view of currently active alerts</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span class="text-green-400 text-sm">Live</span>
+            </div>
+          </div>
+
+          <!-- Active Alerts List -->
+          <div class="space-y-3 max-h-64 overflow-y-auto">
+            <div class="p-8 text-center">
+              <div class="w-16 h-16 bg-green-500/20 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <ha-icon icon="mdi:check-circle" class="text-green-400 text-2xl"></ha-icon>
+              </div>
+              <div class="text-gray-400">Unified Alert System Active</div>
+              <div class="text-gray-500 text-sm">Script-based notifications enabled</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+  # Footer with System Info
+  - type: custom:tailwindcss-template-card
+    content: >
+      <div class="bg-gray-800 rounded-xl p-4 shadow-lg border border-gray-700/50">
+        <div class="flex items-center justify-between text-sm">
+          <div class="flex items-center space-x-4 text-gray-400">
+            <span>Last Updated: {{ now().strftime('%I:%M:%S %p') }}</span>
+            <span>•</span>
+            <span>System Version: v2.1.0</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+            <span class="text-green-400 text-sm">All Systems Operational</span>
+          </div>
+        </div>
+      </div>

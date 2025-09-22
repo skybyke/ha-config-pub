@@ -1,0 +1,150 @@
+# ==============================================================================
+# Home Assistant Conversation Intents Configuration
+# ==============================================================================
+# This file defines custom intents for Home Assistant's conversation integration.
+# These allow you to trigger specific actions or responses using custom voice commands
+# or typed sentences in assist pipelines.
+#
+# Each top-level key is the intent name (e.g., 'Downtime').
+# Under each intent name is a list of example sentences (utterances) that
+# should trigger this intent. More examples generally improve recognition.
+#
+# These intents typically need corresponding entries in 'intent_script.yaml'
+# (or automations using intent triggers) to actually perform actions.
+# ==============================================================================
+
+intents:
+
+  # ----------------------------------------------------------------------------
+  # General Status & Query Intents
+  # ----------------------------------------------------------------------------
+
+  # Intent to query the current screentime status or remaining time.
+  ScreentimeStatus:
+    - "What's the screentime status"
+    - "How much screentime is left"
+    - "Tell me about screentime"
+    - "What's the current screentime"
+
+  # Intent to query the status of Child's watch (e.g., battery, connection).
+  WatchStatus:
+    - "What's Child's watch status"
+    - "How is Child's watch"
+    - "Check Child's watch"
+    - "billy billly boo boo" # Note: Unusual/test phrase included here.
+    - "What's the status of Child's watch"
+
+  # Intent to query the status of Child's devices (general).
+  ChildsDeviceStatus:
+    - "what's Childs device status"
+    - "what's the status of Child's devices"
+
+  # Intent related to presence - DUPLICATE SENTENCES
+  # NOTE: The sentences below are identical to 'ChildsDeviceStatus'.
+  # This intent ('Presence') is likely redundant and could potentially cause
+  # conflicts or unpredictable behavior. Consider removing this intent or
+  # providing distinct sentences if it serves a different purpose.
+  Presence:
+    - "what's Childs device status" # Duplicate
+    - "what's the status of Child's devices" # Duplicate
+
+  # Intent to query the status of the car 'Eva' (e.g., battery, charging).
+  CarStatus:
+    - "how's eva"
+    - "what's the car's status"
+    - "what's the status of the car"
+    - "is the car chaRGED?" # Note: Varied capitalization included.
+    - "is the car charging"
+    - "what's the battery level of the car"
+
+  # ----------------------------------------------------------------------------
+  # Mode Setting / Action Intents
+  # ----------------------------------------------------------------------------
+
+  # Intent to activate a 'downtime' or 'quiet time' mode.
+  Downtime:
+    - "it's downtime"
+    - "it's quiet time"
+
+  # ----------------------------------------------------------------------------
+  # Dog Related Intents
+  # ----------------------------------------------------------------------------
+
+  # --- General Dog Status ---
+
+  # Intent to query the general status of the dogs or when they were last out.
+  DogStatus:
+    - "dog status"
+    - "when were the dogs last out"
+    - "whats the dog status"
+
+  # Intent to record that the dogs have been fed.
+  DogsFed:
+    - "Fed the dogs"
+    - "Dogs have been fed"
+    - "I fed the dogs"
+
+  # --- Maxine Potty Tracking ---
+
+  # Intent to record Maxine peeing.
+  MaxinePee:
+    - "Maxine peed"
+    - "Maxine went pee"
+    - "Maxine just peed"
+
+  # Alternative phrasing for Maxine peeing.
+  MaxineNumberOne:
+    - "Maxine did number one"
+    - "Maxine went number one"
+
+  # Intent to record Maxine pooping.
+  MaxinePoo:
+    - "Maxine pooped"
+    - "Maxine went poo"
+    - "Maxine just pooped"
+
+  # Alternative phrasing for Maxine pooping.
+  MaxineNumberTwo:
+    - "Maxine did number two"
+    - "Maxine went number two"
+
+  # --- Matilda Potty Tracking ---
+
+  # Intent to record Matilda peeing.
+  MatildaPee:
+    - "Matilda peed"
+    - "Matilda went pee"
+    - "Matilda just peed"
+
+  # Alternative phrasing for Matilda peeing.
+  MatildaNumberOne:
+    - "Matilda did number one"
+    - "Matilda went number one"
+
+  # Intent to record Matilda pooping.
+  MatildaPoo:
+    - "Matilda pooped"
+    - "Matilda went poo"
+    - "Matilda just pooped"
+
+  # Alternative phrasing for Matilda pooping.
+  MatildaNumberTwo:
+    - "Matilda did number two"
+    - "Matilda went number two"
+
+  # ----------------------------------------------------------------------------
+  # Person Location Intents
+  # ----------------------------------------------------------------------------
+
+  # Intent to ask for the location of 'Partner'.
+  WhereIsPartner:
+    - "Where is Partner"
+    - "Where's Partner"
+    - "Where is Partner right now"
+    - "Tell me where Partner is"
+    - "What's Partner's location"
+    - "Where did Partner go"
+
+# ==============================================================================
+# End of Conversation Intents Configuration
+# ==============================================================================

@@ -1,0 +1,43 @@
+# ==============================================================================
+# Test File Save Only - Minimal Test for PowerShell Audio Save
+# ==============================================================================
+# Tests only the file save functionality without Hume API
+# ==============================================================================
+
+test_file_save_only:
+  alias: "💾 Test File Save Only"
+  description: "Test just the PowerShell file save command"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "💾 Starting File Save Test"
+        message: "Testing PowerShell audio file save functionality"
+        notification_id: file_save_start
+    
+    - variables:
+        # Simple base64 test data (a tiny MP3 header)
+        test_audio: "SUQzBAAAAAAAI1RJVDEAAAAAAwAAAAx0ZXN0"
+        test_filename: "test_save_{{ now().timestamp() | string | replace('.', '_') }}.mp3"
+    
+    - service: persistent_notification.create
+      data:
+        title: "💾 Test Variables Set"
+        message: |
+          Test audio data: {{ test_audio[:20] }}...
+          Test filename: {{ test_filename }}
+        notification_id: file_save_vars
+    
+    # Test the PowerShell save command
+    - service: shell_command.save_hume_audio_local
+      data:
+        audio_data: "{{ test_audio }}"
+        filename: "{{ test_filename }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ File Save Command Executed"
+        message: |
+          PowerShell command ran.
+          Expected file: www/tts_cache/{{ test_filename }}
+          Check if file was created successfully.
+        notification_id: file_save_complete

@@ -1,0 +1,225 @@
+# Screentime Management Backend Cards
+# Basic Home Assistant cards for all screentime template entities and controls
+
+# Core Screentime Status
+- type: entities
+  title: Core Screentime Status
+  icon: mdi:monitor-eye
+  show_header_toggle: false
+  entities:
+    - entity: binary_sensor.screentime_active
+      name: Screentime Active
+    - entity: input_select.screentime_mode
+      name: Screentime Mode
+    - entity: sensor.screentime_remaining
+      name: Minutes Remaining
+    - entity: sensor.total_actual_screentime
+      name: Total Used Minutes
+    - entity: sensor.screentime_block_reason_text
+      name: Block Reason
+
+# Starting Minutes Configuration
+- type: entities
+  title: Configuration Settings
+  icon: mdi:cog
+  show_header_toggle: false
+  entities:
+    - entity: input_number.screentime_starting_minutes
+      name: Starting Minutes Allocation
+
+# Device Time Tracking
+- type: entities
+  title: Device Time Tracking
+  icon: mdi:devices
+  show_header_toggle: false
+  entities:
+    - entity: counter.tv_total_minutes
+      name: TV Total Minutes
+    - entity: counter.iphone_minutes
+      name: iPhone Total Minutes
+    - entity: number.nintendo_switch_play_time_limit
+      name: Nintendo Switch Minutes
+
+# Screentime Mode Control
+- type: button
+  name: Set Blocked Mode
+  icon: mdi:block-helper
+  tap_action:
+    action: call-service
+    service: input_select.select_option
+    data:
+      entity_id: input_select.screentime_mode
+      option: Blocked
+  hold_action:
+    action: none
+
+- type: button
+  name: Set Default Mode
+  icon: mdi:clock-outline
+  tap_action:
+    action: call-service
+    service: input_select.select_option
+    data:
+      entity_id: input_select.screentime_mode
+      option: Default
+  hold_action:
+    action: none
+
+- type: button
+  name: Set Granted Mode
+  icon: mdi:check-circle-outline
+  tap_action:
+    action: call-service
+    service: input_select.select_option
+    data:
+      entity_id: input_select.screentime_mode
+      option: Granted
+  hold_action:
+    action: none
+
+# Counter Controls - TV
+- type: entities
+  title: TV Counter Controls
+  icon: mdi:television
+  show_header_toggle: false
+  entities:
+    - entity: counter.tv_total_minutes
+      name: Current TV Minutes
+    - type: divider
+    - type: button
+      name: Add 5 Minutes to TV
+      icon: mdi:plus
+      tap_action:
+        action: call-service
+        service: counter.increment
+        data:
+          entity_id: counter.tv_total_minutes
+    - type: button
+      name: Remove 5 Minutes from TV
+      icon: mdi:minus
+      tap_action:
+        action: call-service
+        service: counter.decrement
+        data:
+          entity_id: counter.tv_total_minutes
+    - type: button
+      name: Reset TV Counter
+      icon: mdi:refresh
+      tap_action:
+        action: call-service
+        service: counter.reset
+        data:
+          entity_id: counter.tv_total_minutes
+
+# Counter Controls - iPhone
+- type: entities
+  title: iPhone Counter Controls
+  icon: mdi:cellphone
+  show_header_toggle: false
+  entities:
+    - entity: counter.iphone_minutes
+      name: Current iPhone Minutes
+    - type: divider
+    - type: button
+      name: Add 5 Minutes to iPhone
+      icon: mdi:plus
+      tap_action:
+        action: call-service
+        service: counter.increment
+        data:
+          entity_id: counter.iphone_minutes
+    - type: button
+      name: Remove 5 Minutes from iPhone
+      icon: mdi:minus
+      tap_action:
+        action: call-service
+        service: counter.decrement
+        data:
+          entity_id: counter.iphone_minutes
+    - type: button
+      name: Reset iPhone Counter
+      icon: mdi:refresh
+      tap_action:
+        action: call-service
+        service: counter.reset
+        data:
+          entity_id: counter.iphone_minutes
+
+# Nintendo Switch Controls
+- type: entities
+  title: Nintendo Switch Controls
+  icon: mdi:nintendo-switch
+  show_header_toggle: false
+  entities:
+    - entity: number.nintendo_switch_play_time_limit
+      name: Switch Time Limit (Minutes)
+    - type: divider
+    - type: button
+      name: Add 5 Minutes to Switch
+      icon: mdi:plus
+      tap_action:
+        action: call-service
+        service: number.set_value
+        data:
+          entity_id: number.nintendo_switch_play_time_limit
+          value: >-
+            {{ states('number.nintendo_switch_play_time_limit') | int(0) + 5 }}
+    - type: button
+      name: Remove 5 Minutes from Switch
+      icon: mdi:minus
+      tap_action:
+        action: call-service
+        service: number.set_value
+        data:
+          entity_id: number.nintendo_switch_play_time_limit
+          value: >-
+            {{ [0, states('number.nintendo_switch_play_time_limit') | int(0) - 5] | max }}
+    - type: button
+      name: Reset Switch Time
+      icon: mdi:refresh
+      tap_action:
+        action: call-service
+        service: number.set_value
+        data:
+          entity_id: number.nintendo_switch_play_time_limit
+          value: 0
+
+# Quick Actions
+- type: entities
+  title: Quick Actions
+  icon: mdi:lightning-bolt
+  show_header_toggle: false
+  entities:
+    - type: button
+      name: Allocate 15 Min to Switch
+      icon: mdi:nintendo-switch
+      tap_action:
+        action: call-service
+        service: automation.trigger
+        data:
+          entity_id: automation.allocate_15_min_to_switch
+          skip_condition: true
+    - type: button
+      name: Enter TV Upstairs Code
+      icon: mdi:remote-tv
+      tap_action:
+        action: call-service
+        service: automation.trigger
+        data:
+          entity_id: automation.enter_tv_upstairs_code
+
+# All Screentime Entities for Debug
+- type: entities
+  title: All Screentime Entities (Debug View)
+  icon: mdi:bug
+  show_header_toggle: false
+  entities:
+    - entity: binary_sensor.screentime_active
+    - entity: input_select.screentime_mode
+    - entity: input_number.screentime_starting_minutes
+    - entity: sensor.screentime_remaining
+    - entity: sensor.total_actual_screentime
+    - entity: sensor.screentime_block_reason_text
+    - entity: counter.tv_total_minutes
+    - entity: counter.iphone_minutes
+    - entity: number.nintendo_switch_play_time_limit

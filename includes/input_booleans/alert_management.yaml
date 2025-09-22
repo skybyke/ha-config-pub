@@ -1,0 +1,66 @@
+# Alert Management Input Booleans
+# These control recipient and category settings for the alert management dashboard
+
+input_boolean:
+  # Alert Recipients Control
+  alert_recipient_mjk_primary_enabled:
+    name: "Alert Recipient - User Enabled"
+    icon: mdi:account-check
+    initial: false
+
+  alert_recipient_Partner_primary_enabled:
+    name: "Alert Recipient - Partner Enabled" 
+    icon: mdi:account-check
+    initial: false
+
+  alert_recipient_Child_primary_enabled:
+    name: "Alert Recipient - Child Enabled"
+    icon: mdi:account-check
+    initial: false
+
+  # Alert Categories Control
+  alert_category_battery_enabled:
+    name: "Battery Alerts Enabled"
+    icon: mdi:battery-alert
+    initial: true
+
+  alert_category_family_enabled:
+    name: "Family Care Alerts Enabled"
+    icon: mdi:home-heart
+    initial: true
+
+  alert_category_security_enabled:
+    name: "Security Alerts Enabled" 
+    icon: mdi:shield-alert
+    initial: true
+
+  alert_category_system_enabled:
+    name: "System Alerts Enabled"
+    icon: mdi:cog-outline
+    initial: true
+
+  alert_category_maintenance_enabled:
+    name: "Maintenance Alerts Enabled"
+    icon: mdi:wrench
+    initial: true
+
+  alert_category_temperature_enabled:
+    name: "Temperature Alerts Enabled"
+    icon: mdi:thermometer-alert
+    initial: true
+
+  # Global Alert System Controls
+  alert_system_master_enabled:
+    name: "Master Alert System Enabled"
+    icon: mdi:alert-decagram
+    initial: true
+
+  alert_system_quiet_hours_enabled:
+    name: "Quiet Hours Mode"
+    icon: mdi:sleep
+    initial: false
+
+  alert_system_test_mode:
+    name: "Alert Test Mode"
+    icon: mdi:test-tube
+    initial: false

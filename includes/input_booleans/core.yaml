@@ -1,0 +1,188 @@
+# ==============================================================================
+# HUME AI VOICE CONTROL
+# ==============================================================================
+# Toggle to enable/disable Hume AI voice interception for all TTS
+
+input_boolean:
+  hume_voice_intercept:
+    name: "Use Hume AI Voice for All Responses"
+    icon: mdi:account-voice
+    initial: false
+
+  # ==============================================================================
+  # AUTOMATIONS CONTROL
+  # ==============================================================================
+  # These can temporarily disable all automations in their respective categories.
+  
+  disable_all_entertainment_automations:
+    name: "Disable All Entertainment Automations"
+    icon: mdi:television-off
+    initial: false
+  
+  disable_all_lighting_automations:
+    name: "Disable All Lighting Automations"
+    icon: mdi:lightbulb-off
+    initial: false
+  
+  disable_all_family_pet_automations:
+    name: "Disable All Family & Pet Automations"
+    icon: mdi:account-group-outline
+    initial: false
+  
+  disable_all_home_device_automations:
+    name: "Disable All Home Device Automations"
+    icon: mdi:home-automation
+    initial: false
+  
+  disable_all_alert_notification_automations:
+    name: "Disable All Alert & Notification Automations"
+    icon: mdi:bell-off
+    initial: false
+  
+  
+  disable_all_task_management_automations:
+    name: "Disable All Task Management Automations"
+    icon: mdi:format-list-checks
+    initial: false
+  
+  disable_all_system_maintenance_automations:
+    name: "Disable All System Maintenance Automations"
+    icon: mdi:cog
+    initial: false
+  
+  disable_all_utility_testing_automations:
+    name: "Disable All Utility & Testing Automations"
+    icon: mdi:test-tube
+    initial: false
+  
+  disable_all_daily_routines_automations:
+    name: "Disable All Daily Routines Automations"
+    icon: mdi:calendar-clock
+    initial: false
+  
+  # ==============================================================================
+  # FAMILY AND PET CARE
+  # ==============================================================================
+  # Booleans to track various tasks and states for family members and pets.
+  
+  # Dog Care
+  dogs_fed_today:
+    name: "Dogs Fed Today"
+    icon: mdi:dog
+    initial: false
+  
+  dogs_walked_today:
+    name: "Dogs Walked Today"  
+    icon: mdi:walk
+    initial: false
+  
+  litter_box_cleaned_today:
+    name: "Litter Box Cleaned Today"
+    icon: mdi:delete
+    initial: false
+  
+  # Medication
+  Child_morning_medicine_given:
+    name: "Child's Morning Medicine Given"
+    icon: mdi:pill
+    initial: false
+  
+  Child_evening_medicine_given:
+    name: "Child's Evening Medicine Given"
+    icon: mdi:pill
+    initial: false
+  
+  # Chores and Tasks
+  garbage_taken_out:
+    name: "Garbage Taken Out"
+    icon: mdi:delete
+    initial: false
+  
+  recycling_taken_out:
+    name: "Recycling Taken Out"
+    icon: mdi:recycle
+    initial: false
+  
+  garbage_confirmation_active:
+    name: "Garbage Confirmation Active"
+    icon: mdi:help-circle
+    initial: false
+  
+  # Scheduling
+  doggy_daycare_pickup_scheduled:
+    name: "Doggy Daycare Pickup Scheduled"
+    icon: mdi:calendar-check
+    initial: false
+  
+  # Reminders and Alerts
+  morning_reminders_sent:
+    name: "Morning Reminders Sent"
+    icon: mdi:bell
+    initial: false
+  
+  evening_reminders_sent:
+    name: "Evening Reminders Sent"
+    icon: mdi:bell
+    initial: false
+  
+    initial: true
+  
+  # ==============================================================================
+  # SYSTEM MAINTENANCE
+  # ==============================================================================
+  # System-wide toggles for maintenance and monitoring.
+  
+  system_health_monitoring:
+    name: "System Health Monitoring"
+    icon: mdi:heart-pulse
+    initial: true
+  
+  backup_reminders_enabled:
+    name: "Backup Reminders Enabled"
+    icon: mdi:backup-restore
+    initial: true
+  
+  dashboard_auto_refresh:
+    name: "Dashboard Auto Refresh"
+    icon: mdi:refresh
+    initial: true
+  
+  # ==============================================================================
+  # ENTERTAINMENT AND MEDIA
+  # ==============================================================================
+  # Controls for entertainment systems and screen time management.
+  
+  screen_time_monitoring:
+    name: "Screen Time Monitoring"
+    icon: mdi:monitor
+    initial: true
+  
+  tv_content_filtering:
+    name: "TV Content Filtering"
+    icon: mdi:television
+    initial: false
+  
+  music_auto_pause:
+    name: "Music Auto Pause"
+    icon: mdi:pause
+    initial: false
+  
+  # ==============================================================================
+  # TESTING AND DEBUGGING
+  # ==============================================================================
+  # Test modes and debugging toggles.
+  
+  test_mode_enabled:
+    name: "Test Mode Enabled"
+    icon: mdi:test-tube
+    initial: false
+  
+  debug_logging_enabled:
+    name: "Debug Logging Enabled"
+    icon: mdi:bug
+    initial: false
+  
+  simulation_mode:
+    name: "Simulation Mode"
+    icon: mdi:play
+    initial: false

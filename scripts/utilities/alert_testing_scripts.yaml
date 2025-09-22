@@ -1,0 +1,470 @@
+# ==============================================================================
+# ALERT NOTIFICATION TESTING SCRIPTS
+# ==============================================================================
+
+test_all_alert_notifications:
+  alias: "🧪 Test All Alert Notifications"
+  description: "Comprehensive test of all alert push notifications and confirmation buttons"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🧪 Alert Testing Started"
+        message: "Testing all alert notifications... Check your phone for notifications!"
+        notification_id: alert_testing_status
+    
+    # Test basic alerts first
+    - service: script.test_basic_alerts
+    - delay: { seconds: 3 }
+    
+    # Test family/pet alerts
+    - service: script.test_family_pet_alerts  
+    - delay: { seconds: 3 }
+    
+    # Test todo confirmation buttons
+    - service: script.test_todo_confirmation_alerts
+    - delay: { seconds: 3 }
+    
+    # Test temperature alerts
+    - service: script.test_temperature_alerts
+    - delay: { seconds: 3 }
+    
+    # Test system alerts
+    - service: script.test_system_alerts
+    - delay: { seconds: 3 }
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Alert Testing Complete"
+        message: "All alert notifications sent! Check your phone and test the action buttons."
+        notification_id: alert_testing_status
+
+# ==============================================================================
+# BASIC ALERT TESTS
+# ==============================================================================
+
+test_basic_alerts:
+  alias: "🔔 Test Basic Alerts"
+  sequence:
+    # Security Alert Test
+    - service: notify.mobile_app_device
+      data:
+        title: "🚨 TEST: Security Alert"
+        message: "This is a test of the security alert system. Windows/doors may be open."
+        data:
+          priority: time-sensitive
+          sound: default
+    
+    # Garage Door Alert Test  
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "🚗 TEST: Garage Bay Door Open"
+        message: "The garage bay door has been open for 5 minutes."
+        data:
+          sound: default
+    
+    # Critical Error Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "⚠️ TEST: Home Assistant Error"
+        message: "This is a test of the Home Assistant error notification system."
+        data:
+          priority: time-sensitive
+          sound: warning
+
+# ==============================================================================
+# FAMILY & PET ALERT TESTS
+# ==============================================================================
+
+test_family_pet_alerts:
+  alias: "👨‍👩‍👧‍👦 Test Family & Pet Alerts" 
+  sequence:
+    # Dog Feeding Reminder Test
+    - service: notify.mobile_app_device
+      data:
+        title: "🐕 TEST: Morning Dog Feeding Reminder"
+        message: "Have the dogs been fed this morning?"
+        data:
+          actions:
+            - action: "MORNING_DOGS_YES"
+              title: "Yes ✅"
+            - action: "MORNING_DOGS_NO" 
+              title: "No, remind me in 15 min ⏰"
+          category: "dog_feeding"
+          thread-id: "dog-feeding-test"
+    
+    # Small delay before voice announcement
+    - delay: { seconds: 1 }
+    
+    # Voice announcement for dog feeding
+    - action: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Test alert: Have the dogs been fed this morning?"
+        options:
+          voice: vx6ySF46Kx0wVhoPHKCd
+          model: "eleven_turbo_v2_5"
+    
+    # Medicine Reminder Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "💊 TEST: Morning Medicine Reminder"
+        message: "Did Child have his morning medicine?"
+        data:
+          actions:
+            - action: "MORNING_MEDICINE_YES"
+              title: "Yes ✅"
+              icon: "sfsymbols:checkmark.circle.fill"
+            - action: "MORNING_MEDICINE_NO"
+              title: "No, remind me in 5 min ⏰"
+              icon: "sfsymbols:clock.fill"
+          category: "medicine_reminder"
+          priority: "time-sensitive"
+          thread-id: "medicine-test"
+    
+    # Small delay before voice announcement  
+    - delay: { seconds: 1 }
+    
+    # Voice announcement for medicine
+    - action: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Test alert: Did Child have his morning medicine?"
+        options:
+          voice: vx6ySF46Kx0wVhoPHKCd
+          model: "eleven_turbo_v2_5"
+    
+    # Low Battery Alert Test
+    - delay: { seconds: 2 }  
+    - service: notify.mobile_app_device
+      data:
+        title: "🔋 TEST: Low Battery Alert"
+        message: "Test device battery low"
+        data:
+          actions:
+            - action: BATTERY_ACKNOWLEDGED
+              title: OK ✅
+          priority: time-sensitive
+          thread-id: "battery-test"
+    
+    # Small delay before voice announcement
+    - delay: { seconds: 1 }
+    
+    # Voice announcement for battery
+    - action: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Test alert: Device battery is low"
+        options:
+          voice: vx6ySF46Kx0wVhoPHKCd
+          model: "eleven_turbo_v2_5"
+
+# ==============================================================================
+# AUDIO TROUBLESHOOTING TESTS
+# ==============================================================================
+
+test_tts_only:
+  alias: "🔊 Test TTS Only"
+  description: "Test just TTS without any notifications to isolate audio issues"
+  sequence:
+    - action: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Testing TTS only - no notifications"
+        options:
+          voice: vx6ySF46Kx0wVhoPHKCd
+          model: "eleven_turbo_v2_5"
+
+test_notification_then_tts:
+  alias: "📱🔊 Test Notification Then TTS"
+  description: "Test phone notification followed by TTS with various delays"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "🧪 Audio Test"
+        message: "Testing notification then TTS"
+    - delay: { seconds: 3 }
+    - action: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "This should play after the notification with a 3 second delay"
+        options:
+          voice: vx6ySF46Kx0wVhoPHKCd
+          model: "eleven_turbo_v2_5"
+
+# ==============================================================================
+# TODO CONFIRMATION TESTS
+# ==============================================================================
+
+test_todo_confirmation_alerts:
+  alias: "📋 Test Todo Confirmation Alerts"
+  sequence:
+    # Todo Completion Test
+    - service: notify.mobile_app_device
+      data:
+        title: "📋 TEST: Todo Verification Needed"
+        message: "Child has marked \"Test Task\" as complete."
+        data:
+          actions:
+            - action: APPROVE_TODO
+              destructive: false
+              title: ✅ Approve
+            - action: OPEN_APP
+              activationMode: foreground
+              title: 📱 Open App
+          thread-id: todo-completion-test
+          category: "todo_verification"
+    
+    # Todo App Opening Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "📱 TEST: Opening Home Assistant"
+        message: "Navigating to todo list..."
+        data:
+          thread-id: todo-completion-test
+          url: /dashboard-familys/tasks
+
+# ==============================================================================
+# TEMPERATURE ALERT TESTS  
+# ==============================================================================
+
+test_temperature_alerts:
+  alias: "🌡️ Test Temperature Alerts"
+  sequence:
+    # Temperature Warning Test
+    - service: notify.mobile_app_device
+      data:
+        title: "⚠️ TEST: Temperature Warning"
+        message: "Heads up: Fridge temp is 47°F (>45°F). Could indicate prolonged outage. Check status if safe to do so."
+        data:
+          priority: time-sensitive
+          sound: warning.caf
+          thread-id: "temp-warning-test"
+    
+    # Temperature Critical Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "🔥 TEST: CRITICAL Temperature Alert"
+        message: "⚠️ CRITICAL: Freezer temp 20°F (>15°F) too long. Food may no longer be safe. Consider discarding perishables."
+        data:
+          priority: critical
+          sound: alarm.caf
+          thread-id: "temp-critical-test"
+    
+    # Temperature Recovery Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "✅ TEST: Temperature Recovered"
+        message: "Fridge/Freezer temps back in safe range. Monitor food quality, especially perishables."
+        data:
+          sound: default.caf
+          thread-id: "temp-recovery-test"
+
+# ==============================================================================
+# SYSTEM ALERT TESTS
+# ==============================================================================
+
+test_system_alerts:
+  alias: "⚙️ Test System Alerts"
+  sequence:
+    # High Recorder Queue Test
+    - service: notify.mobile_app_device
+      data:
+        title: "📊 TEST: High Recorder Queue!"
+        message: "Recorder queue is 1500 events and has been high for 15 minutes. Check database performance."
+        data:
+          priority: time-sensitive
+          thread-id: "recorder-queue-test"
+    
+    # Unavailable Entities Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "📱 TEST: Multiple Entities Unavailable!"
+        message: "15 entities are currently unavailable."
+        data:
+          priority: time-sensitive
+          thread-id: "unavailable-entities-test"
+    
+    # Device Disconnected Test
+    - delay: { seconds: 2 }
+    - service: notify.mobile_app_device
+      data:
+        title: "📱 TEST: Device Disconnected"
+        message: "Test Device hasn't been seen for 2+ hours"
+        data:
+          sound: default
+          thread-id: "device-disconnected-test"
+
+# ==============================================================================
+# INDIVIDUAL COMPONENT TESTS
+# ==============================================================================
+
+test_dog_feeding_buttons:
+  alias: "🐕 Test Dog Feeding Buttons Only"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "🐕 TEST: Dog Feeding Reminder"
+        message: "Have the dogs been fed this morning?"
+        data:
+          actions:
+            - action: "MORNING_DOGS_YES"
+              title: "Yes ✅"
+            - action: "MORNING_DOGS_NO"
+              title: "No, remind me in 15 min ⏰"
+          category: "dog_feeding_test"
+
+test_medicine_buttons:
+  alias: "💊 Test Medicine Buttons Only"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "💊 TEST: Medicine Reminder"
+        message: "Did Child have his morning medicine?"
+        data:
+          actions:
+            - action: "MORNING_MEDICINE_YES"
+              title: "Yes ✅"
+              icon: "sfsymbols:checkmark.circle.fill"
+            - action: "MORNING_MEDICINE_NO"
+              title: "No, remind me in 5 min ⏰"
+              icon: "sfsymbols:clock.fill"
+          category: "medicine_test"
+          priority: "time-sensitive"
+
+test_todo_buttons:
+  alias: "📋 Test Todo Buttons Only"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "📋 TEST: Todo Verification"
+        message: "Child has marked \"Test Task\" as complete."
+        data:
+          actions:
+            - action: APPROVE_TODO
+              destructive: false
+              title: ✅ Approve
+            - action: OPEN_APP
+              activationMode: foreground
+              title: 📱 Open App
+          thread-id: todo-test
+          category: "todo_test"
+
+test_temperature_critical:
+  alias: "🔥 Test Critical Temperature Alert"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "🔥 TEST: CRITICAL Temperature Alert"
+        message: "⚠️ CRITICAL: Fridge temp 52°F (>50°F) too long. Food may no longer be safe. Consider discarding perishables."
+        data:
+          priority: critical
+          sound: alarm.caf
+
+test_battery_alert:
+  alias: "🔋 Test Battery Alert"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "🔋 TEST: Low Battery Alert"
+        message: "Multiple devices battery low"
+        data:
+          actions:
+            - action: BATTERY_ACKNOWLEDGED
+              title: OK ✅
+          priority: time-sensitive
+
+# ==============================================================================
+# TESTING UTILITIES
+# ==============================================================================
+
+clear_test_notifications:
+  alias: "🧹 Clear Test Notifications"
+  description: "Clear all test notifications from your phone"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        message: "clear_notification"
+        data:
+          thread-id: "dog-feeding-test"
+    - service: notify.mobile_app_device
+      data:
+        message: "clear_notification" 
+        data:
+          thread-id: "medicine-test"
+    - service: notify.mobile_app_device
+      data:
+        message: "clear_notification"
+        data:
+          thread-id: "todo-test"
+    - service: notify.mobile_app_device
+      data:
+        message: "clear_notification"
+        data:
+          thread-id: "temp-warning-test"
+    - service: notify.mobile_app_device
+      data:
+        message: "clear_notification"
+        data:
+          thread-id: "battery-test"
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: alert_testing_status
+
+simulate_real_alert_scenarios:
+  alias: "🎯 Simulate Real Alert Scenarios"
+  description: "Simulate realistic alert scenarios for comprehensive testing"
+  sequence:
+    # Scenario 1: Morning routine alerts
+    - service: persistent_notification.create
+      data:
+        title: "📅 Scenario 1: Morning Routine"
+        message: "Simulating morning dog feeding and medicine reminders..."
+        notification_id: scenario_1
+    
+    - service: script.test_dog_feeding_buttons
+    - delay: { seconds: 5 }
+    - service: script.test_medicine_buttons
+    - delay: { seconds: 10 }
+    
+    # Scenario 2: Emergency temperature alert
+    - service: persistent_notification.create
+      data:
+        title: "🚨 Scenario 2: Temperature Emergency"
+        message: "Simulating power outage temperature alerts..."
+        notification_id: scenario_2
+    
+    - service: script.test_temperature_critical
+    - delay: { seconds: 15 }
+    
+    # Scenario 3: Todo completion workflow
+    - service: persistent_notification.create
+      data:
+        title: "✅ Scenario 3: Todo Workflow"
+        message: "Simulating todo completion and approval process..."
+        notification_id: scenario_3
+    
+    - service: script.test_todo_buttons
+    - delay: { seconds: 10 }
+    
+    - service: persistent_notification.create
+      data:
+        title: "🏁 Testing Complete"
+        message: "All realistic scenarios tested! Check notification interactions."
+        notification_id: scenarios_complete

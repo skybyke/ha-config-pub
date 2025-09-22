@@ -1,0 +1,197 @@
+# =============================================================================
+# ADVANCED ALERT TESTING SCRIPTS  
+# Test individual alerts with proper configuration handling
+# =============================================================================
+
+# Main test script that can test any alert by ID
+test_any_alert:
+  alias: "Test Any Alert"
+  description: "Test any alert by ID - sends only to MJK phone + office"
+  fields:
+    alert_id:
+      description: "Alert ID to test (e.g., 'garbage_tomorrow')"
+      required: true
+      example: "garbage_tomorrow"
+    override_message:
+      description: "Optional custom test message"
+      required: false
+      example: "This is a custom test message"
+  sequence:
+    - variables:
+        # Define test alert configurations
+        test_configs:
+          garbage_tomorrow:
+            title: "TEST: Garbage Day Tomorrow"
+            message: "{{ override_message if override_message else 'TEST: Dont forget to roll out the garbage can tonight!' }}"
+            actions:
+              - identifier: "TEST_ACK"
+                title: "Test Complete"
+              - identifier: "TEST_SNOOZE"
+                title: "Test Snooze"
+            tts: "TEST: Tomorrow is garbage day. Please roll out the garbage can tonight."
+          
+          garbage_today:
+            title: "TEST: Garbage Day TODAY!"
+            message: "{{ override_message if override_message else 'TEST: Make sure the garbage can is out - pickup is today!' }}"
+            actions:
+              - identifier: "TEST_ACK"
+                title: "Test Complete"
+            tts: "TEST: Today is garbage day! Make sure the garbage can is rolled out."
+          
+          Child_watch_critical:
+            title: "TEST: Child's Watch CRITICAL"  
+            message: "{{ override_message if override_message else 'TEST: Watch battery at 5%! Charge immediately!' }}"
+            actions:
+              - identifier: "TEST_WATCH_CHARGING"
+                title: "Charging now"
+              - identifier: "TEST_ACK"
+                title: "Test Complete"
+            tts: "TEST: Critical alert! Child's watch battery is at 5 percent and needs immediate charging!"
+          
+          morning_medicine:
+            title: "TEST: Morning Medicine"
+            message: "{{ override_message if override_message else 'TEST: Has Child taken his morning medicine?' }}"
+            actions:
+              - identifier: "TEST_MEDICINE_TAKEN"
+                title: "Medicine taken"
+              - identifier: "TEST_ACK"
+                title: "Test Complete"
+            tts: "TEST: Good morning! This is your reminder for Child's morning medicine."
+          
+          dog_feeding_morning:
+            title: "TEST: Morning Dog Feeding"
+            message: "{{ override_message if override_message else 'TEST: Have the dogs been fed this morning?' }}"
+            actions:
+              - identifier: "TEST_DOGS_FED"
+                title: "Fed them"
+              - identifier: "TEST_ACK"
+                title: "Test Complete"
+            tts: "TEST: Good morning! Friendly reminder to feed the dogs their breakfast."
+        
+        # Get the config for this alert
+        config: "{{ test_configs.get(alert_id, {}) }}"
+    
+    # Validate alert exists
+    - condition: template
+      value_template: "{{ config != {} }}"
+    
+    # Send test push notification (only to MJK)
+    - service: notify.mobile_app_device
+      data:
+        title: "{{ config.title }}"
+        message: "{{ config.message }}"
+        data:
+          priority: default
+          sound: default
+          tag: "test_{{ alert_id }}"
+          group: "test_alerts"
+          actions: "{{ config.actions }}"
+    
+    # Send test TTS (only to office) if configured
+    - choose:
+        - conditions: "{{ 'tts' in config and config.tts }}"
+          sequence:
+            - service: media_player.volume_set
+              target:
+                entity_id: media_player.jarvis_Users_office
+              data:
+                volume_level: 0.4
+            
+            - service: tts.speak
+              target:
+                entity_id: tts.elevenlabs
+              data:
+                media_player_entity_id: media_player.jarvis_Users_office
+                message: "{{ config.tts }}"
+                voice: "wFsVKM1oxJSrN6MKbOOj"
+                cache: false
+    
+    # Log the test
+    - service: logbook.log
+      data:
+        name: "Alert Test"
+        message: "Test alert '{{ alert_id }}' sent to MJK phone + office speaker"
+
+# Quick test buttons for common alerts
+test_garbage_tomorrow:
+  alias: "Test Garbage Tomorrow Alert"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "garbage_tomorrow"
+
+test_Child_watch_critical:
+  alias: "Test Child Watch Critical"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "Child_watch_critical"
+
+test_morning_medicine:
+  alias: "Test Morning Medicine"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "morning_medicine"
+
+test_dog_feeding:
+  alias: "Test Dog Feeding"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "dog_feeding_morning"
+
+# Test with custom message
+test_custom_alert:
+  alias: "Test Custom Alert"
+  description: "Test any alert with a custom message"
+  fields:
+    alert_id:
+      description: "Alert to test"
+      required: true
+      selector:
+        select:
+          options:
+            - "garbage_tomorrow"
+            - "garbage_today"
+            - "Child_watch_critical"
+            - "morning_medicine"
+            - "dog_feeding_morning"
+    custom_message:
+      description: "Custom test message"
+      required: true
+      example: "This is my custom test message"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "{{ alert_id }}"
+        override_message: "{{ custom_message }}"
+
+# Test all alerts in sequence
+test_all_alerts_sequence:
+  alias: "Test All Alerts Sequence"
+  description: "Test all alerts one by one with delays"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "Starting Alert System Tests"
+        message: "Testing all alerts in sequence. This will take about 2 minutes."
+    
+    - repeat:
+        for_each:
+          - "garbage_tomorrow"
+          - "Child_watch_critical"
+          - "morning_medicine"
+          - "dog_feeding_morning"
+        sequence:
+          - service: script.test_any_alert
+            data:
+              alert_id: "{{ repeat.item }}"
+              override_message: "Sequence test {{ repeat.index }}/4: {{ repeat.item }}"
+          
+          - delay: "00:00:20"  # 20 second delay between tests
+    
+    - service: notify.mobile_app_device
+      data:
+        title: "Alert System Tests Complete"
+        message: "All 4 test alerts have been sent. Check functionality and responses."

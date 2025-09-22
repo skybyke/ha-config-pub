@@ -1,0 +1,194 @@
+type: custom:tailwindcss-template-card
+entities:
+  - input_select.screentime_mode
+  - input_number.screentime_daily_allowance
+  - sensor.screentime_remaining_today
+  - sensor.screentime_total_usage_today
+  - binary_sensor.screentime_available
+  - counter.screentime_used_tv_total
+  - sensor.screentime_nintendo_switch_usage
+  - counter.screentime_used_phone
+  - sensor.screentime_total_allowed_today
+  - number.nintendo_switch_play_time_limit
+  - sensor.after_school_phase
+content: |
+  <div class="w-full">
+    <div class="rounded-xl overflow-hidden shadow-lg flex">
+      <div class="w-2 flex-shrink-0 bg-gradient-to-b from-blue-500 to-indigo-600"></div>
+      <div class="flex-1 bg-gray-800 p-4 pb-6">
+        {# --- Card Header --- #}
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <ha-icon icon="mdi:clipboard-text-clock" class="text-blue-400 text-2xl"></ha-icon>
+            <h3 class="text-xl font-bold text-white">Screentime</h3>
+          </div>
+
+          {# Mode Badge #}
+          {% set mode = states('input_select.screentime_mode') %}
+          {% set mode_classes = {'Default': 'bg-blue-500/20 text-blue-400', 'Blocked': 'bg-red-500/20 text-red-500', 'Granted': 'bg-purple-500/20 text-purple-400'} %}
+          {% set mode_text = {'Default': 'Standard Mode', 'Blocked': 'Blocked Mode', 'Granted': 'Unlimited Mode'} %}
+          <span class="text-sm font-medium px-3 py-1 rounded-full {{ mode_classes[mode] if mode in mode_classes else 'bg-gray-600 text-gray-400' }}">
+            {{ mode_text[mode] if mode in mode_text else mode }}
+          </span>
+        </div>
+
+        {# --- Enhanced Screentime Status Block --- #}
+        <div class="bg-gray-900 rounded-lg p-4 mb-4">
+          <div class="grid grid-cols-3 gap-4 mb-4">
+            {# Status Column #}
+            <div class="text-center flex flex-col items-center justify-center">
+              <span class="text-sm text-gray-400 mb-1">Status</span>
+              {% set is_blocked = states('input_select.screentime_mode') == 'Blocked' %}
+              {% set is_active = is_state('binary_sensor.screentime_available', 'on') %}
+              <span class="block text-2xl font-bold {{ 'text-red-400' if is_blocked else ('text-green-400' if is_active else 'text-gray-400') }}">
+                {{ 'BLOCKED' if is_blocked else ('AVAILABLE' if is_active else 'UNAVAILABLE') }}
+              </span>
+              {% if is_blocked or not is_active %}
+                <div class="text-xs text-gray-500 mt-1 text-center">
+                  {% if is_blocked %}
+                    Manually blocked mode
+                  {% elif states('sensor.screentime_remaining_today') | int(0) <= 0 %}
+                    No time remaining
+                  {% else %}
+                    Check requirements
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+
+            {# Allowed Column #}
+            <div class="text-center">
+              <span class="text-sm text-gray-400 mb-1">Daily Allowed</span>
+              <span class="block text-2xl font-bold text-blue-400">
+                {{ states('input_number.screentime_daily_allowance') | int(0) }} min
+              </span>
+            </div>
+
+            {# Remaining Column #}
+            <div class="text-center">
+              {% set remaining = states('sensor.screentime_remaining_today') | int(0) %}
+              <span class="text-sm text-gray-400 mb-1">Remaining</span>
+              <span class="block text-2xl font-bold 
+                {{ 'text-blue-400' if remaining > 15 else ('text-yellow-400' if remaining > 0 else 'text-red-400') }}">
+                {{ remaining }} min
+              </span>
+            </div>
+          </div> {# End Grid #}
+
+          {# Progress Bar #}
+          {% set allowed = states('sensor.screentime_total_allowed_today') | float(0) %}
+          {% set remaining = states('sensor.screentime_remaining_today') | float(0) %}
+          {% set total_used = states('sensor.screentime_total_usage_today') | float(0) %}
+          {% set remaining_percentage = (remaining / allowed * 100) | round if allowed > 0 else 0 %}
+          <div>
+            <div class="w-full bg-gray-700 rounded-full h-3.5">
+              <div class="bg-gradient-to-r from-blue-500 to-indigo-600 h-3.5 rounded-full" style="width: {{ remaining_percentage }}%"></div>
+            </div>
+            <div class="text-right text-xs text-gray-400 mt-1">
+              {{ remaining_percentage }}% Remaining ({{ total_used | int(0) }} min used)
+            </div>
+          </div>
+        </div> {# End Enhanced Status Block #}
+
+        {# --- New Layout: Buttons & Donut Chart --- #}
+        <div class="flex items-center justify-center mt-6 gap-6">
+          {# Left Column: Action Buttons --- #}
+          <div class="flex flex-col gap-3">
+            {# Button 1: +15 Min --- #}
+            {% set switch_time = states('number.nintendo_switch_play_time_limit') | int(0) %}
+            {% set after_school_phase = states('sensor.after_school_phase') %}
+            {% set is_school_day = now().weekday() in [0, 1, 2, 3, 4] %}
+            {% set hide_button = switch_time == 45 and is_school_day and after_school_phase != 'Relax' %}
+            {% if states('sensor.screentime_remaining_today') | int(0) > 14 and is_state('binary_sensor.screentime_available', 'on') and not hide_button %}
+              <button
+                class="bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-300 text-sm py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow"
+                onclick="hass.callService('automation', 'trigger', {entity_id: 'automation.allocate_15_min_to_switch', skip_condition: true})"
+                title="Add 15 minutes to Nintendo Switch time"
+              >
+                <ha-icon icon="mdi:nintendo-switch" class="text-lg"></ha-icon>
+                <span>+15 Min</span>
+              </button>
+            {% else %}
+              <div></div>
+            {% endif %}
+
+            {# Button 2: TV Code --- #}
+            {% if states('sensor.screentime_remaining_today') | int(0) > 0 and is_state('binary_sensor.screentime_available', 'on') %}
+              <button
+                class="bg-green-600/20 hover:bg-green-600/40 text-green-300 text-sm py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow"
+                onclick="hass.callService('automation', 'trigger', {entity_id: 'automation.enter_tv_upstairs_code'})"
+                title="Enter code on Upstairs TV"
+              >
+                <ha-icon icon="mdi:remote-tv" class="text-lg"></ha-icon>
+                <span>TV Code</span>
+              </button>
+            {% else %}
+              <div></div>
+            {% endif %}
+          </div>
+
+          {# Right Column: Donut Chart & Legend --- #}
+          <div class="flex items-center gap-6">
+            {# Donut Chart Container #}
+            {% set tv = states('counter.screentime_used_tv_total') | float(0) %}
+            {% set sw = states('sensor.screentime_nintendo_switch_usage') | float(0) %}
+            {% set iphone = states('counter.screentime_used_phone') | float(0) %}
+            {% set total = tv + sw + iphone %}
+            {% set tv_percent = (tv / total * 100) if total > 0 else 0 %}
+            {% set sw_percent = (sw / total * 100) if total > 0 else 0 %}
+            {% set iphone_percent = (iphone / total * 100) if total > 0 else 0 %}
+
+            <div class="relative">
+              <svg viewBox="0 0 40 40" class="w-32 h-32">
+                {# Background circle #}
+                <circle cx="20" cy="20" r="16" fill="transparent" stroke="#374151" stroke-width="5"/>
+                
+                {# TV Segment (Blue) #}
+                <circle cx="20" cy="20" r="16" fill="transparent" stroke="#60a5fa" stroke-width="5"
+                  stroke-dasharray="{{ tv_percent }}, 100"
+                  stroke-dashoffset="0"
+                  transform="rotate(-90 20 20)">
+                </circle>
+                
+                {# Switch Segment (Yellow) #}
+                <circle cx="20" cy="20" r="16" fill="transparent" stroke="#facc15" stroke-width="5"
+                  stroke-dasharray="{{ sw_percent }}, 100"
+                  stroke-dashoffset="-{{ tv_percent }}"
+                  transform="rotate(-90 20 20)">
+                </circle>
+                
+                {# iPhone Segment (Purple) #}
+                <circle cx="20" cy="20" r="16" fill="transparent" stroke="#a78bfa" stroke-width="5"
+                  stroke-dasharray="{{ iphone_percent }}, 100"
+                  stroke-dashoffset="-{{ tv_percent + sw_percent }}"
+                  transform="rotate(-90 20 20)">
+                </circle>
+              </svg>
+              {# Center label displaying total minutes #}
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="text-xl font-bold text-white">{{ total | int(0) }} min</span>
+              </div>
+            </div>
+
+            {# Legend --- #}
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center gap-2">
+                <span class="block w-4 h-4 rounded-full bg-blue-400"></span>
+                <span class="text-gray-400 text-sm">TV</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="block w-4 h-4 rounded-full bg-yellow-400"></span>
+                <span class="text-gray-400 text-sm">Switch</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="block w-4 h-4 rounded-full bg-purple-400"></span>
+                <span class="text-gray-400 text-sm">iPhone</span>
+              </div>
+            </div>
+          </div>
+        </div> {# End Buttons & Donut Row #}
+      </div> {# End card content container #}
+    </div> {# End flex container #}
+  </div> {# End main w-full #}
+
+

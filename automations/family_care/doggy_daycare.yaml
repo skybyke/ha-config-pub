@@ -1,0 +1,187 @@
+# ==============================================================================
+# DOGGY DAYCARE PICKUP AUTOMATION SYSTEM
+# ==============================================================================
+# Automatically detects doggy daycare drop-offs and manages pickup reminders
+# Integrates with the unified alert system v2
+
+# ==============================================================================
+# DAYCARE DROP-OFF DETECTION
+# ==============================================================================
+
+# Detect when car visits doggy daycare coordinates between 8-10 AM
+- id: detect_doggy_daycare_dropoff
+  alias: "Detect Doggy Daycare Drop-off"
+  description: "Detect when car goes to doggy daycare between 8-10 AM"
+  trigger:
+    # Monitor Eva's location for presence at Dogs Bay zone
+    - platform: state
+      entity_id: binary_sensor.eva_at_dogs_bay
+      to: 'on'
+  condition:
+    - condition: time
+      after: "08:00:00"
+      before: "10:00:00"
+    - condition: state
+      entity_id: input_boolean.dogs_at_daycare
+      state: "off"
+  action:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.dogs_at_daycare
+    - service: logbook.log
+      data:
+        name: "Doggy Daycare"
+        message: "Dogs detected at daycare - pickup reminder will be sent at 5:30 PM"
+    - service: persistent_notification.create
+      data:
+        title: "🐕 Dogs at Daycare"
+        message: "Dogs detected at daycare. Pickup reminder will be sent at 5:30 PM."
+        notification_id: dogs_at_daycare
+
+# ==============================================================================
+# PICKUP REMINDER MANAGEMENT
+# ==============================================================================
+
+# Activate pickup reminder at 5:30 PM if dogs are at daycare
+- id: activate_pickup_reminder
+  alias: "Activate Doggy Daycare Pickup Reminder"
+  description: "Activate pickup reminder when binary sensor triggers"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.doggy_daycare_pickup_reminder
+      to: "on"
+  action:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.daycare_pickup_reminder_active
+
+# Handle "Yes" response - someone will pick up the dogs
+- id: handle_pickup_yes_response
+  alias: "Handle Pickup Yes Response"
+  description: "Handle when someone confirms they will pick up the dogs"
+  trigger:
+    - platform: event
+      event_type: ios_action_fired
+      event_data:
+        actionID: CONFIRM_YES
+  condition:
+    - condition: state
+      entity_id: input_boolean.daycare_pickup_reminder_active
+      state: "on"
+  action:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.daycare_pickup_reminder_active
+    - service: logbook.log
+      data:
+        name: "Doggy Daycare"
+        message: "{{ trigger.event.data.sourceDeviceName }} confirmed pickup responsibility"
+    - service: persistent_notification.create
+      data:
+        title: "✅ Pickup Confirmed"
+        message: "{{ trigger.event.data.sourceDeviceName }} will pick up the dogs from daycare."
+        notification_id: pickup_confirmed
+
+# Handle "No, remind me" response - continue reminders
+- id: handle_pickup_no_response
+  alias: "Handle Pickup No Response"
+  description: "Continue reminders when no one can pick up"
+  trigger:
+    - platform: event
+      event_type: ios_action_fired
+      event_data:
+        actionID: CONFIRM_NO_REMIND
+  condition:
+    - condition: state
+      entity_id: input_boolean.daycare_pickup_reminder_active
+      state: "on"
+  action:
+    - service: logbook.log
+      data:
+        name: "Doggy Daycare"
+        message: "{{ trigger.event.data.sourceDeviceName }} requested reminder continuation"
+    # Reminder will continue automatically every 5 minutes via alert system
+
+# ==============================================================================
+# PICKUP DETECTION AND CLEANUP
+# ==============================================================================
+
+# Detect when dogs are picked up (car returns to daycare area after 3 PM)
+- id: detect_doggy_daycare_pickup
+  alias: "Detect Doggy Daycare Pickup"
+  description: "Detect when dogs are picked up from daycare"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.eva_at_dogs_bay
+      to: 'on'
+  condition:
+    - condition: time
+      after: "15:00:00"  # 3 PM or later
+      before: "19:00:00"  # Before 7 PM
+    - condition: state
+      entity_id: input_boolean.dogs_at_daycare
+      state: "on"
+  action:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.dogs_at_daycare
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.daycare_pickup_reminder_active
+    - service: logbook.log
+      data:
+        name: "Doggy Daycare"
+        message: "Dogs picked up from daycare"
+    - service: persistent_notification.create
+      data:
+        title: "🐕 Dogs Picked Up"
+        message: "Dogs have been picked up from daycare."
+        notification_id: dogs_picked_up
+
+# ==============================================================================
+# DAILY RESET
+# ==============================================================================
+
+# Reset daycare tracking daily at midnight
+- id: reset_daycare_tracking_daily
+  alias: "Reset Daycare Tracking Daily"
+  description: "Reset doggy daycare tracking states at midnight"
+  trigger:
+    - platform: time
+      at: "00:00:00"
+  action:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: 
+          - input_boolean.dogs_at_daycare
+          - input_boolean.daycare_pickup_reminder_active
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: dogs_at_daycare
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: pickup_confirmed
+    - service: persistent_notification.dismiss
+      data:
+        notification_id: dogs_picked_up
+
+# ==============================================================================
+# MANUAL CONTROLS
+# ==============================================================================
+
+# Manual override to mark dogs as at daycare
+- id: manual_mark_dogs_at_daycare
+  alias: "Manual: Mark Dogs at Daycare"
+  description: "Manually mark dogs as being at daycare"
+  trigger:
+    - platform: state
+      entity_id: input_boolean.dogs_at_daycare
+      to: "on"
+  condition:
+    - condition: template
+      value_template: "{{ trigger.from_state.state != trigger.to_state.state }}"
+  action:
+    - service: logbook.log
+      data:
+        name: "Doggy Daycare"
+        message: "Dogs manually marked as being at daycare"

@@ -1,0 +1,59 @@
+# Basic Alert Test Scripts - No Emojis for Testing
+
+# Simple test for garbage alert
+test_garbage_alert_basic:
+  alias: "Test Garbage Alert Basic"
+  description: "Basic test of garbage alert - sends only to MJK phone + office"
+  sequence:
+    # Send test push notification (only to MJK)
+    - service: notify.mobile_app_device
+      data:
+        title: "TEST: Garbage Day Tomorrow"
+        message: "TEST: Don't forget to roll out the garbage can tonight!"
+        data:
+          priority: default
+          sound: default
+          tag: "test_garbage_tomorrow"
+          group: "test_alerts"
+    
+    # Send test TTS (only to office)
+    - service: media_player.volume_set
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        volume_level: 0.4
+    
+    - service: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "TEST: Tomorrow is garbage day. Please roll out the garbage can tonight."
+        voice: "wFsVKM1oxJSrN6MKbOOj"
+        cache: false
+    
+    # Log the test
+    - service: logbook.log
+      data:
+        name: "Alert Test"
+        message: "Basic garbage test sent to MJK phone and office speaker"
+
+# Test notification only
+test_notification_basic:
+  alias: "Test Notification Basic"
+  description: "Test just push notification - no TTS"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "TEST: Basic Notification"
+        message: "This is a simple test notification."
+        data:
+          priority: default
+          sound: default
+          tag: "test_basic"
+          group: "test_alerts"
+    
+    - service: logbook.log
+      data:
+        name: "Alert Test"
+        message: "Basic notification test sent to MJK phone"

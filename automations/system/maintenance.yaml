@@ -1,0 +1,32 @@
+- actions:
+  - action: pyscript.export_entities
+    data:
+      exclude:
+      - sensor.time*
+      - sensor.date*
+      include:
+      - sensor.*
+      - light.*
+      path: /config/ha_entities.json
+  alias: Export Entities Now
+  description: Manually trigger entity export to /config
+  id: '1754669979218'
+  mode: single
+  triggers: []
+- actions:
+  - data:
+      entity_id: sensor.family_connectivity_status
+      message: Status changed from {{ trigger.from_state.state }} to {{ trigger.to_state.state
+        }}
+      name: Family Connectivity
+    service: logbook.log
+  alias: Update Family Connectivity Status
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.from_state.state != trigger.to_state.state }}'
+  description: Log family connectivity changes for monitoring
+  id: family_connectivity_status_update
+  mode: single
+  triggers:
+  - entity_id: sensor.family_connectivity_status
+    trigger: state

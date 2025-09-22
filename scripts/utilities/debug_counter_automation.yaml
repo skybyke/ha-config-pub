@@ -1,0 +1,83 @@
+# Debug Counter Automation
+
+check_counter_automation:
+  alias: "Check Counter Automation Status"
+  description: "Debug why the counter automation might not be running"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Counter Automation Debug"
+        message: |
+          ## Automation Conditions Check
+          TV Downstairs State: {{ states('media_player.tv_downstairs') }}
+          TV Downstairs On: {{ states('media_player.tv_downstairs') == 'on' }}
+          
+          TV Upstairs Basic State: {{ states('binary_sensor.tv_upstairs_active_basic') }}
+          TV Upstairs Basic On: {{ states('binary_sensor.tv_upstairs_active_basic') == 'on' }}
+          
+          ## Timing Check
+          TV Upstairs Last Changed: {{ states.binary_sensor.tv_upstairs_active_basic.last_changed }}
+          Minutes Since Change: {{ ((now() - states.binary_sensor.tv_upstairs_active_basic.last_changed).total_seconds() / 60) | round(1) }}
+          
+          ## Should Trigger?
+          Either TV On: {{ states('media_player.tv_downstairs') == 'on' or states('binary_sensor.tv_upstairs_active_basic') == 'on' }}
+          Upstairs On 2+ Min: {{ states('binary_sensor.tv_upstairs_active_basic') == 'on' and ((now() - states.binary_sensor.tv_upstairs_active_basic.last_changed).total_seconds() / 60) >= 2 }}
+          
+          ## Current Counter Value
+          TV Total Minutes: {{ states('counter.tv_total_minutes') }}
+        notification_id: "counter_debug"
+
+test_automation_conditions:
+  alias: "Test Automation Conditions Manually"
+  description: "Manually test if automation conditions would pass"
+  sequence:
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: media_player.tv_downstairs
+        state: 'on'
+      - condition: state
+        entity_id: binary_sensor.tv_upstairs_active_basic
+        state: 'on'
+        for:
+          hours: 0
+          minutes: 2
+          seconds: 0
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Automation Conditions PASS"
+        message: |
+          The automation conditions are met right now!
+          This means the automation SHOULD be running every minute.
+          
+          If the counter isn't incrementing, the automation might be:
+          - Disabled
+          - Having an error
+          - Not loaded properly
+        notification_id: "conditions_pass"
+
+check_automation_history:
+  alias: "Check Recent Automation Runs"
+  description: "Look at recent automation activity"
+  sequence:
+    - service: system_log.write
+      data:
+        level: info
+        message: "Checking counter automation history - TV Total Minutes is currently {{ states('counter.tv_total_minutes') }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "📋 Automation Check Complete"
+        message: |
+          Counter automation history check logged.
+          
+          To see if the automation is running:
+          1. Go to Settings > Automations & Scenes
+          2. Find "Increment TV Time Counters"
+          3. Check if it's enabled
+          4. Look at the "Last Triggered" timestamp
+          
+          Current counter: {{ states('counter.tv_total_minutes') }}
+          Time now: {{ now().strftime('%H:%M:%S') }}
+        notification_id: "automation_history"

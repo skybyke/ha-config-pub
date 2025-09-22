@@ -1,0 +1,212 @@
+# ==============================================================================
+# Emotional AI Voice Assistant REST Commands
+# ==============================================================================
+# Advanced emotional intelligence integrations for voice assistant
+# Builds on existing conversation AI with emotion detection and empathetic responses
+# ==============================================================================
+
+# Hume AI Emotional Voice Interface - Enhanced
+hume_emotional_voice:
+  url: "https://api.hume.ai/v0/evi/chat"
+  method: post
+  headers:
+    X-Hume-Api-Key: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "text_input": "{{ message }}",
+      "response_format": "audio_and_emotions",
+      "voice_settings": {
+        "voice_id": "{{ voice_personality | default('empathetic') }}",
+        "emotional_range": "{{ emotional_range | default('high') }}",
+        "speaking_rate": {{ speaking_rate | default(1.0) }},
+        "pitch_variation": {{ pitch_variation | default(0.8) }}
+      },
+      "context": {
+        "home_state": "{{ home_context }}",
+        "family_mood": "{{ family_emotional_state }}",
+        "time_of_day": "{{ now().hour }}",
+        "recent_interactions": "{{ conversation_history }}"
+      }
+    }
+  verify_ssl: true
+  timeout: 45
+
+# Emotion Detection from Voice Input
+detect_voice_emotion:
+  url: "https://api.hume.ai/v0/batch/jobs"
+  method: post
+  headers:
+    X-Hume-Api-Key: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "models": {
+        "prosody": {
+          "granularity": "utterance",
+          "identify_speakers": false
+        }
+      },
+      "urls": ["{{ audio_file_url }}"],
+      "callback_url": "{{ callback_url | default('') }}"
+    }
+  verify_ssl: true
+  timeout: 30
+
+# OpenAI with Emotional Context Integration
+ai_empathetic_response:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are an emotionally intelligent home assistant named {{ assistant_name | default('Aria') }}. You have deep empathy and can recognize emotional nuances in family interactions. Your responses should be: 1) Emotionally appropriate to the detected mood, 2) Supportive and understanding, 3) Actionable when helpful, 4) Warm but not overly familiar. You understand this family's routines, preferences, and emotional patterns. Adjust your tone, word choice, and suggestions based on the emotional context provided."
+        },
+        {
+          "role": "user",
+          "content": "Emotional Context: {{ emotion_analysis }}. Current Mood Indicators: {{ mood_indicators }}. Home State: {{ home_context }}. Family Member: {{ speaker_identity | default('family member') }}. User Input: '{{ user_query }}'. Previous Conversation Tone: {{ conversation_tone | default('neutral') }}."
+        }
+      ],
+      "max_tokens": 300,
+      "temperature": {{ emotional_temperature | default(0.7) }},
+      "presence_penalty": 0.3,
+      "frequency_penalty": 0.1
+    }
+  verify_ssl: true
+  timeout: 35
+
+# Emotional State Analysis from Home Data
+analyze_family_emotional_state:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are an emotional intelligence analyzer specializing in family dynamics and home environment patterns. Analyze home automation data, activity patterns, and contextual information to infer likely emotional states and family mood. Provide specific, actionable emotional insights that can guide appropriate AI responses. Focus on: stress indicators, comfort levels, energy patterns, and social dynamics."
+        },
+        {
+          "role": "user",
+          "content": "Analyze the emotional context from this home data: Time: {{ now().strftime('%A %I:%M %p') }}, Weather: {{ weather_condition }}, Home Activity: {{ activity_summary }}, Device Usage: {{ device_patterns }}, Recent Events: {{ recent_home_events }}, Family Presence: {{ family_presence_summary }}. Provide emotional state assessment and response guidance."
+        }
+      ],
+      "max_tokens": 250,
+      "temperature": 0.6
+    }
+  verify_ssl: true
+  timeout: 30
+
+# Contextual Mood-Based Suggestions
+ai_mood_based_suggestions:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a mood-responsive home automation specialist. Based on detected emotional states and family patterns, provide specific smart home adjustments that can improve comfort, reduce stress, or enhance positive moods. Consider lighting, temperature, music, routines, and environmental factors. Be practical and specific about what can be automated."
+        },
+        {
+          "role": "user",
+          "content": "Current Family Mood: {{ detected_mood }}. Emotional Indicators: {{ emotion_data }}. Time Context: {{ time_context }}. Available Home Controls: {{ available_devices }}. Recent Pattern: {{ behavior_pattern }}. Provide mood-responsive automation suggestions."
+        }
+      ],
+      "max_tokens": 200,
+      "temperature": 0.5
+    }
+  verify_ssl: true
+  timeout: 30
+
+# Emotional Learning and Pattern Recognition
+ai_emotional_pattern_learning:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are an emotional pattern recognition system for a smart home. Analyze historical interaction patterns, emotional responses, and family dynamics to identify trends and preferences. Provide insights about optimal interaction timing, communication styles, and environmental preferences for different family members and emotional states."
+        },
+        {
+          "role": "user",
+          "content": "Historical Data: {{ emotional_history }}. Family Member: {{ family_member }}. Interaction Patterns: {{ interaction_data }}. Current Context: {{ current_situation }}. Analyze patterns and provide personalized emotional intelligence recommendations."
+        }
+      ],
+      "max_tokens": 300,
+      "temperature": 0.4
+    }
+  verify_ssl: true
+  timeout: 35
+
+# Crisis/Stress Detection and Response
+ai_stress_support_response:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a supportive, emotionally intelligent assistant trained to recognize and respond to stress, frustration, or difficult emotions. Your responses should be: 1) Validating and empathetic, 2) Calming and supportive, 3) Offer practical help when appropriate, 4) Suggest stress-reducing home environment changes, 5) Know when to be proactive vs. give space. You understand family patterns and can provide contextually appropriate support."
+        },
+        {
+          "role": "user",
+          "content": "Stress Indicators: {{ stress_signals }}. Emotional Analysis: {{ emotion_details }}. Family Member: {{ family_member }}. Home Context: {{ home_state }}. Previous Support Attempts: {{ previous_responses }}. Time: {{ time_context }}. Provide supportive, stress-appropriate response and environmental suggestions."
+        }
+      ],
+      "max_tokens": 350,
+      "temperature": 0.6
+    }
+  verify_ssl: true
+  timeout: 40
+
+# Celebration and Positive Mood Enhancement
+ai_positive_mood_amplifier:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are an enthusiastic, emotionally intelligent assistant that excels at recognizing and amplifying positive emotions. When family members are happy, excited, or celebrating, you enhance these moments with appropriate energy, suggestions for maintaining positive mood, and smart home optimizations that complement their joy. Be genuinely enthusiastic but not overwhelming."
+        },
+        {
+          "role": "user",
+          "content": "Positive Emotions Detected: {{ positive_emotions }}. Celebration Context: {{ celebration_details }}. Family Energy Level: {{ energy_indicators }}. Available Enhancements: {{ mood_enhancement_options }}. Time Context: {{ time_situation }}. Amplify and enhance this positive moment appropriately."
+        }
+      ],
+      "max_tokens": 250,
+      "temperature": 0.8
+    }
+  verify_ssl: true
+  timeout: 30

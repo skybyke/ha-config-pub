@@ -1,0 +1,70 @@
+# Test Automation Manually
+
+trigger_counter_automation_manually:
+  alias: "Trigger Counter Automation Manually"
+  description: "Manually run the counter automation logic to test it"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "Before Manual Trigger"
+        message: "Counter before: {{ states('counter.tv_total_minutes') }}"
+    
+    # Check conditions first
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: media_player.tv_downstairs
+        state: 'on'
+      - condition: state
+        entity_id: binary_sensor.tv_upstairs_active_basic
+        state: 'on'
+        for:
+          hours: 0
+          minutes: 2
+          seconds: 0
+    
+    # Run the same logic as the automation
+    - variables:
+        is_screentime_granted: '{{ is_state(''input_select.screentime_mode'', ''Granted'') }}'
+        is_screentime_active: '{{ is_state(''binary_sensor.screentime_active'', ''on'') }}'
+    
+    - action: counter.increment
+      target:
+        entity_id: counter.tv_total_minutes
+      data: {}
+    
+    - delay:
+        seconds: 2
+    
+    - service: persistent_notification.create
+      data:
+        title: "After Manual Trigger"
+        message: |
+          Counter after: {{ states('counter.tv_total_minutes') }}
+          
+          If this incremented, the logic works.
+          If the real automation isn't incrementing every minute,
+          it might be disabled or have an error.
+        notification_id: "manual_trigger_result"
+
+check_automation_enabled:
+  alias: "Check if Counter Automation is Enabled"  
+  description: "Generate info to check automation status"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔧 Automation Status Check"
+        message: |
+          To check if the "Increment TV Time Counters" automation is working:
+          
+          1. Go to Settings → Automations & Scenes
+          2. Search for "Increment TV Time Counters" 
+          3. Check if it shows as "On" (enabled)
+          4. Look at "Last triggered" timestamp
+          5. If it's not triggering every minute, there may be an error
+          
+          Current counter: {{ states('counter.tv_total_minutes') }}
+          TV has been on for 3+ minutes, so counter should be higher.
+          
+          Automation ID: 1732714509769
+        notification_id: "automation_status"

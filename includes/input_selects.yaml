@@ -1,0 +1,52 @@
+# Alerts
+alert_severity:
+  name: Alert Severity
+  options:
+    - critical
+    - warning
+    - info
+  initial: info
+
+
+after_school_phase:
+  name: After School Phase
+  options:
+    - "Home"
+    - "Chores"
+    - "Homework"
+    - "Free"
+
+
+# Wall Panel UI Management
+wall_panel_mode:
+  name: Wall Panel Mode
+  options:
+    - "Normal"
+    - "Weekday Morning"
+    - "Weekday Daytime"
+    - "After School"
+    - "Evening"
+    - "Weekend"
+  initial: "Normal"
+  icon: mdi:tablet
+
+wall_panel_view_selector:
+  name: Wall Panel View Selector
+  options:
+    - "Home"
+    - "Family"
+    - "Admin"
+    - "Weather"
+  initial: "Home"
+  icon: mdi:view-dashboard
+
+dashboard_view_selector:
+  name: Dashboard View Selector
+  options:
+    - "Overview"
+    - "Family Hub"
+    - "Admin Panel"
+    - "Weather"
+    - "Security"
+  initial: "Overview"
+  icon: mdi:monitor-dashboard    

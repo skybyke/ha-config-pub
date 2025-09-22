@@ -1,0 +1,222 @@
+update_pet_datetime:
+  alias: Update Pet Datetime
+  description: Update any pet-related datetime to current time
+  fields:
+    entity_id:
+      name: Entity ID
+      description: The input_datetime entity to update
+      required: true
+      selector:
+        entity:
+          domain: input_datetime
+    activity:
+      name: Activity
+      description: What activity occurred (for logging)
+      required: false
+      example: M1 pee
+  sequence:
+  - service: input_datetime.set_datetime
+    target:
+      entity_id: '{{ entity_id }}'
+    data:
+      datetime: '{{ now().strftime("%Y-%m-%d %H:%M:%S") }}'
+  - if:
+    - condition: template
+      value_template: '{{ activity is defined and activity != '''' }}'
+    then:
+    - service: logbook.log
+      data:
+        name: Pet Care
+        message: '{{ activity }} recorded'
+
+update_m1_pee:
+  alias: Update M1 Pee Time
+  sequence:
+  - service: script.update_pet_datetime
+    data:
+      entity_id: input_datetime.m1_last_pee
+      activity: M1 pee
+
+update_m1_poo:
+  alias: Update M1 Poo Time
+  sequence:
+  - service: script.update_pet_datetime
+    data:
+      entity_id: input_datetime.m1_last_poo
+      activity: M1 poo
+
+update_m2_pee:
+  alias: Update M2 Pee Time
+  sequence:
+  - service: script.update_pet_datetime
+    data:
+      entity_id: input_datetime.m2_last_pee
+      activity: M2 pee
+
+update_m2_poo:
+  alias: Update M2 Poo Time
+  sequence:
+  - service: script.update_pet_datetime
+    data:
+      entity_id: input_datetime.m2_last_poo
+      activity: M2 poo
+
+dogs_last_fed:
+  alias: Update Dogs Last Fed Time
+  sequence:
+  - service: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.dogs_last_fed
+    data:
+      datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+  - service: logbook.log
+    data:
+      name: Pet Care
+      message: "Dogs fed - timestamp updated to {{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+      entity_id: input_datetime.dogs_last_fed
+
+test_dogs_feeding_system:
+  alias: Test Dogs Feeding System
+  description: Manually test the dogs feeding timestamp update
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🧪 Testing Dogs Feeding System"
+        message: "Starting dogs feeding system test..."
+        notification_id: dogs_feeding_test
+    - service: script.dogs_last_fed
+    - delay:
+        seconds: 2
+    - service: persistent_notification.create
+      data:
+        title: "✅ Dogs Feeding Test Complete"
+        message: "Dogs last fed timestamp should now be updated. Check input_datetime.dogs_last_fed entity."
+        notification_id: dogs_feeding_test_complete
+
+
+Child_medicine_morning_taken:
+  alias: Mark Morning Medicine as Taken
+  sequence:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.Child_medicine_morning_taken
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.Child_medicine_morning_reminder_active
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.Child_medicine_morning_last_taken
+      data:
+        datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+    - service: persistent_notification.create
+      data:
+        title: "Morning Medicine Confirmed ✅"
+        message: "Child's morning medicine marked as taken at {{ now().strftime('%I:%M %p') }}"
+        notification_id: medicine_morning_confirmation
+    - service: notify.mobile_app_device
+      data:
+        title: "Morning Medicine Confirmed ✅"
+        message: "Child's morning medicine marked as taken at {{ now().strftime('%I:%M %p') }}"
+
+Child_medicine_evening_taken:
+  alias: Mark Evening Medicine as Taken
+  sequence:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.Child_medicine_evening_taken
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.Child_medicine_evening_reminder_active
+    - service: input_datetime.set_datetime
+      target:
+        entity_id: input_datetime.Child_medicine_evening_last_taken
+      data:
+        datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+    - service: persistent_notification.create
+      data:
+        title: "Evening Medicine Confirmed ✅"
+        message: "Child's evening medicine marked as taken at {{ now().strftime('%I:%M %p') }}"
+        notification_id: medicine_evening_confirmation
+    - service: notify.mobile_app_device
+      data:
+        title: "Evening Medicine Confirmed ✅"
+        message: "Child's evening medicine marked as taken at {{ now().strftime('%I:%M %p') }}"
+
+Child_medicine_morning_snooze:
+  alias: Snooze Morning Medicine Reminder
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "Morning Medicine Snoozed ⏰"
+        message: "Will remind again in 5 minutes about Child's morning medicine"
+        notification_id: medicine_morning_snooze
+    - service: notify.mobile_app_device
+      data:
+        title: "Morning Medicine Snoozed ⏰"
+        message: "Will remind again in 5 minutes about Child's morning medicine"
+    - delay:
+        minutes: 5
+    - condition: template
+      value_template: "{{ is_state('input_boolean.Child_medicine_morning_taken', 'off') }}"
+    - service: script.send_morning_medicine_reminder
+
+Child_medicine_evening_snooze:
+  alias: Snooze Evening Medicine Reminder
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "Evening Medicine Snoozed ⏰"
+        message: "Will remind again in 5 minutes about Child's evening medicine"
+        notification_id: medicine_evening_snooze
+    - service: notify.mobile_app_device
+      data:
+        title: "Evening Medicine Snoozed ⏰"
+        message: "Will remind again in 5 minutes about Child's evening medicine"
+    - delay:
+        minutes: 5
+    - condition: template
+      value_template: "{{ is_state('input_boolean.Child_medicine_evening_taken', 'off') }}"
+    - service: script.send_evening_medicine_reminder
+
+send_morning_medicine_reminder:
+  alias: Send Morning Medicine Reminder
+  sequence:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.Child_medicine_morning_reminder_active
+    - service: script.send_medicine_reminder
+      data:
+        medicine_type: "morning"
+
+send_evening_medicine_reminder:
+  alias: Send Evening Medicine Reminder  
+  sequence:
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.Child_medicine_evening_reminder_active
+    - service: script.send_medicine_reminder
+      data:
+        medicine_type: "evening"
+
+test_medicine_system:
+  alias: Test Medicine Reminder System
+  description: Test the complete medicine reminder workflow
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🧪 Testing Medicine System"
+        message: "Starting medicine reminder system test..."
+        notification_id: medicine_test
+    - delay:
+        seconds: 2
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.Child_medicine_taken
+    - delay:
+        seconds: 1
+    - service: script.send_medicine_reminder
+    - service: persistent_notification.create
+      data:
+        title: "✅ Test Complete"
+        message: "Medicine reminder sent to your phone. Check for notification with Yes/No buttons."
+        notification_id: medicine_test_complete

@@ -1,0 +1,131 @@
+# ==============================================================================
+# Simple Hume AI Test (Step by Step)
+# ==============================================================================
+# Very basic test with detailed notifications at each step
+# ==============================================================================
+
+simple_hume_step_by_step:
+  alias: "🔬 Simple Hume Step by Step"
+  description: "Test Hume AI with notification at each step"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔬 Step 1: Starting Test"
+        message: "Beginning Hume AI step-by-step test"
+        notification_id: step1
+    
+    # Step 1: Test Hume API
+    - service: rest_command.hume_tts_fixed
+      data:
+        text_input: "Step by step test message"
+      response_variable: hume_response
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔬 Step 2: API Response"
+        message: |
+          Status: {{ hume_response.status }}
+          Has Content: {{ hume_response.content is not none }}
+          {% if hume_response.content %}
+          Has Generations: {{ hume_response.content.generations is not none }}
+          {% endif %}
+        notification_id: step2
+    
+    # Check if we got a good response
+    - condition: template
+      value_template: "{{ hume_response.status == 200 }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔬 Step 3: Good API Response"
+        message: "API returned status 200, proceeding..."
+        notification_id: step3
+    
+    # Check if we have audio data
+    - condition: template
+      value_template: "{{ hume_response.content and hume_response.content.generations }}"
+    
+    - variables:
+        audio_data: "{{ hume_response.content.generations[0].audio }}"
+        timestamp: "{{ now().timestamp() | string | replace('.', '_') }}"
+        filename: "simple_test_{{ timestamp }}.mp3"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔬 Step 4: Audio Data Found"
+        message: |
+          Audio Length: {{ audio_data | length }}
+          Filename: {{ filename }}
+          About to save file...
+        notification_id: step4
+    
+    # Try to save the file
+    - service: shell_command.save_hume_audio_local
+      data:
+        audio_data: "{{ audio_data }}"
+        filename: "{{ filename }}"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔬 Step 5: File Save Attempted"
+        message: |
+          Shell command executed
+          Waiting 3 seconds for file to be saved...
+        notification_id: step5
+    
+    - delay:
+        seconds: 3
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔬 Step 6: Attempting Playback"
+        message: |
+          Playing: http://localhost:8123/local/tts_cache/{{ filename }}
+          Target: media_player.jarvis_Users_office
+        notification_id: step6
+    
+    # Try to play the file
+    - service: media_player.play_media
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        media_content_id: "http://localhost:8123/local/tts_cache/{{ filename }}"
+        media_content_type: "audio/mpeg"
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Step 7: Complete"
+        message: |
+          Test complete! 
+          File: {{ filename }}
+          If no sound: Check media player volume and file accessibility
+        notification_id: step7
+
+# Even simpler test - just notifications
+notification_only_test:
+  alias: "📢 Notification Only Test"
+  description: "Test if notifications work at all"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "📢 Test 1"
+        message: "This should show as a notification"
+        notification_id: test1
+    
+    - delay:
+        seconds: 1
+    
+    - service: persistent_notification.create
+      data:
+        title: "📢 Test 2"  
+        message: "Second notification test"
+        notification_id: test2
+    
+    - delay:
+        seconds: 1
+        
+    - service: persistent_notification.create
+      data:
+        title: "✅ Notification Test Complete"
+        message: "If you see this, notifications are working"
+        notification_id: test_complete

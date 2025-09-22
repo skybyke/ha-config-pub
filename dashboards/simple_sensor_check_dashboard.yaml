@@ -1,0 +1,70 @@
+# Simple Sensor Check Dashboard
+# Just shows the actual sensor states directly
+
+title: Sensor Check
+path: sensor-check
+icon: mdi:magnify
+
+cards:
+  - type: entities
+    title: 🔍 Environmental Science Sensors
+    show_header_toggle: false
+    entities:
+      - sensor.course_analysis_environmental_science
+      - sensor.environmental_science_database_content
+      - sensor.environmental_science_raw_database_query
+
+  - type: entities  
+    title: 🔍 Database Sensors
+    show_header_toggle: false
+    entities:
+      - sensor.database_connection_test
+      - sensor.database_schema_check
+      - sensor.comprehensive_content_table_check
+
+  - type: entities
+    title: 🔍 PowerSchool & Securly (Working)
+    show_header_toggle: false
+    entities:
+      - sensor.powerschool_missing_assignments
+      - sensor.powerschool_grades_current
+      - sensor.securly_activity
+
+  - type: entities
+    title: 🔍 Input Text Status
+    show_header_toggle: false  
+    entities:
+      - input_text.db_status_raw
+      - input_text.latest_course_results_raw
+      - input_text.individual_class_data_raw
+
+  - type: markdown
+    title: 🎯 What This Tells Us
+    content: |
+      ## Quick Status Check
+      
+      **Environmental Science MQTT:** {{ states('sensor.course_analysis_environmental_science') }}
+      **Environmental Science Database:** {{ states('sensor.environmental_science_database_content') }}
+      **Database Connection:** {{ states('sensor.database_connection_test') }}
+      
+      ## Working Sensors
+      **PowerSchool Grades:** {{ states('sensor.powerschool_grades_current') }} courses
+      **Missing Assignments:** {{ states('sensor.powerschool_missing_assignments') }}
+      **Securly Activity:** {{ states('sensor.securly_activity') }} activities
+      
+      ## Diagnosis
+      {% if states('sensor.course_analysis_environmental_science') not in ['unknown', 'unavailable'] %}
+      ✅ **MQTT Environmental Science has data** - Use MQTT sensors
+      {% elif states('sensor.environmental_science_database_content') | int(0) > 0 %}
+      ✅ **Database Environmental Science has data** - Use database sensors  
+      {% elif states('sensor.database_connection_test') in ['unknown', 'unavailable'] %}
+      🔴 **Database connection failed** - PostgreSQL at 192.168.1.XXX not responding
+      {% else %}
+      🔴 **No Environmental Science data** - Need to run scrapers successfully
+      {% endif %}
+      
+      ## Next Steps
+      1. **Check this dashboard** after restart to see sensor states
+      2. **Fix PostgreSQL connection** if database sensors show 'unknown' 
+      3. **Fix SSH scraper** if both MQTT and database are empty
+      4. **Use fallback card** to show whatever data exists

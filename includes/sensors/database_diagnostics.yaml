@@ -1,0 +1,49 @@
+# Database Diagnostic Sensors
+# Check what tables and data exist in PostgreSQL
+
+# Check if school_data schema exists and what tables are in it
+- platform: sql
+  db_url: postgresql://homeassistant:mjkhome2001@192.168.1.XXX/homeassistant
+  queries:
+    - name: "Database Schema Check"
+      query: >
+        SELECT 
+          schemaname,
+          tablename,
+          hasindexes,
+          hasrules
+        FROM pg_tables 
+        WHERE schemaname = 'school_data'
+        LIMIT 20
+      columns:
+        - schemaname
+        - tablename
+        - hasindexes
+        - hasrules
+
+# Check if comprehensive_deep_content table has any data
+- platform: sql
+  db_url: postgresql://homeassistant:mjkhome2001@192.168.1.XXX/homeassistant
+  queries:
+    - name: "Comprehensive Content Table Check"
+      query: >
+        SELECT 
+          COUNT(*) as total_rows,
+          COUNT(DISTINCT course_id) as unique_courses,
+          MAX(extraction_timestamp) as latest_update
+        FROM school_data.comprehensive_deep_content
+        WHERE extraction_timestamp > NOW() - INTERVAL '30 days'
+      columns:
+        - total_rows
+        - unique_courses
+        - latest_update
+
+# Simple connection test
+- platform: sql
+  db_url: postgresql://homeassistant:mjkhome2001@192.168.1.XXX/homeassistant  
+  queries:
+    - name: "Database Connection Test"
+      query: "SELECT NOW() as current_time, 'connected' as status"
+      columns:
+        - current_time
+        - status

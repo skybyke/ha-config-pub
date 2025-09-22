@@ -1,0 +1,73 @@
+# Check Automation Status
+
+check_all_automations_loaded:
+  alias: "Check All Automations Loaded"
+  description: "Verify automations are loading properly"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🤖 Automation System Check"
+        message: |
+          To check if automations are working:
+          
+          1. Go to Settings → Automations & Scenes
+          2. Look for "Increment TV Time Counters"
+          3. Check if it shows "Last triggered" time
+          4. Look for your new UI automation
+          
+          If automations aren't showing up:
+          - YAML syntax error is preventing reload
+          - Go to Developer Tools → Check Configuration
+          - Look for error messages
+          
+          Current time: {{ now().strftime('%H:%M:%S') }}
+        notification_id: "automation_check"
+
+force_automation_reload:
+  alias: "Force Complete Automation Reload"
+  description: "Instructions for complete reload"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔄 Complete Reload Instructions"
+        message: |
+          To fully reload automations:
+          
+          1. Developer Tools → YAML → "Check Configuration"
+             (Look for any errors)
+          
+          2. If no errors, click "Reload All YAML"
+             (This reloads everything)
+          
+          3. OR restart Home Assistant entirely:
+             Settings → System → Restart
+          
+          4. After reload, check:
+             Settings → Automations & Scenes
+             Look for "Increment TV Time Counters"
+          
+          Current counter: {{ states('counter.tv_total_minutes') }}
+        notification_id: "reload_instructions"
+
+test_automation_exists:
+  alias: "Test if Counter Automation Exists"
+  description: "Check if we can find the automation entity"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Automation Entity Check"
+        message: |
+          Looking for automation entity...
+          
+          Automation ID: automation.increment_tv_time_counters
+          State: {{ states('automation.increment_tv_time_counters') }}
+          
+          If state shows 'unknown' or 'unavailable':
+          - Automation isn't loaded
+          - YAML syntax error preventing load
+          - Need to check configuration
+          
+          Current TV Status:
+          TV Upstairs: {{ states('binary_sensor.tv_upstairs_active_basic') }}
+          TV Total Minutes: {{ states('counter.tv_total_minutes') }}
+        notification_id: "automation_entity_check"

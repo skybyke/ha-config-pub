@@ -1,0 +1,513 @@
+title: "🌿 PERSONAL ADMIN"
+path: personal-admin-modern
+icon: mdi:home-outline
+
+views:
+  - type: sections
+    max_columns: 3
+    path: admin-hub
+    title: "🌿 ADMIN HUB"
+    sections:
+
+      # 📅 TODAY'S OVERVIEW - Clean Nordic Style
+      - type: grid
+        title: "📅 Today's Overview"
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: sensor.upstairs_temperature
+            name: "Indoor Temperature"
+            icon: mdi:thermometer
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%) !important;
+                  border: 1px solid #e9ecef !important;
+                  color: #495057 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.8em !important;
+                  font-weight: 300 !important;
+                  color: #2c3e50 !important;
+                }
+                .secondary {
+                  color: #6c757d !important;
+                  font-size: 0.9em !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: sensor.upstairs_humidity
+            name: "Indoor Humidity"
+            icon: mdi:water-percent
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f0f8ff 0%, #ffffff 100%) !important;
+                  border: 1px solid #cce7ff !important;
+                  color: #2980b9 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.8em !important;
+                  font-weight: 300 !important;
+                  color: #2980b9 !important;
+                }
+                .secondary {
+                  color: #5dade2 !important;
+                  font-size: 0.9em !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: weather.home
+            name: "Weather"
+            icon: mdi:weather-partly-cloudy
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%) !important;
+                  border: 1px solid #ffd6cc !important;
+                  color: #e67e22 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.2em !important;
+                  font-weight: 300 !important;
+                  color: #e67e22 !important;
+                  text-transform: capitalize !important;
+                }
+                .secondary {
+                  color: #f39c12 !important;
+                  font-size: 0.9em !important;
+                }
+
+      # ⚡ SYSTEM HEALTH - Minimalist Status
+      - type: grid
+        title: "⚡ System Health"
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: sensor.home_assistant_core_update
+            name: "Core Status"
+            icon: mdi:home-assistant
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%) !important;
+                  border: 1px solid #bbf7d0 !important;
+                  color: #16a085 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.1em !important;
+                  font-weight: 400 !important;
+                  color: #16a085 !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: sensor.ha_database_size_raw
+            name: "Database"
+            icon: mdi:database
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #fefefe 0%, #ffffff 100%) !important;
+                  border: 1px solid #e5e7eb !important;
+                  color: #6b7280 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.1em !important;
+                  font-weight: 400 !important;
+                  color: #374151 !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.temperatures_in_safe_range
+            name: "Climate Safety"
+            icon: mdi:shield-check
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%) !important;
+                  border: 1px solid #bbf7d0 !important;
+                  color: #16a085 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.1em !important;
+                  font-weight: 400 !important;
+                  color: #16a085 !important;
+                }
+
+      # 🏠 HOME STATUS - Family Overview
+      - type: grid
+        title: "🏠 Home Status"
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: person.Partner
+            name: "Partner"
+            icon: mdi:account
+            primary_info: state
+            secondary_info: last-updated
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%) !important;
+                  border: 1px solid #fed7aa !important;
+                  color: #ea580c !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.2em !important;
+                  font-weight: 400 !important;
+                  color: #ea580c !important;
+                  text-transform: capitalize !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: person.mjkmjkmjk
+            name: "MJK"
+            icon: mdi:account
+            primary_info: state
+            secondary_info: last-updated
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%) !important;
+                  border: 1px solid #bfdbfe !important;
+                  color: #2563eb !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.2em !important;
+                  font-weight: 400 !important;
+                  color: #2563eb !important;
+                  text-transform: capitalize !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: person.Child
+            name: "Child"
+            icon: mdi:account
+            primary_info: state
+            secondary_info: last-updated
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%) !important;
+                  border: 1px solid #d1d5db !important;
+                  color: #4b5563 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.2em !important;
+                  font-weight: 400 !important;
+                  color: #4b5563 !important;
+                  text-transform: capitalize !important;
+                }
+
+      # 📈 FAMILY INSIGHTS - Data Overview
+      - type: grid
+        title: "📈 Family Insights"
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: sensor.screentime_remaining
+            name: "Screen Time"
+            icon: mdi:monitor-eye
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%) !important;
+                  border: 1px solid #e9d5ff !important;
+                  color: #8b5cf6 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.6em !important;
+                  font-weight: 300 !important;
+                  color: #7c3aed !important;
+                }
+                .secondary {
+                  color: #a78bfa !important;
+                  font-size: 0.9em !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: input_datetime.dogs_last_fed
+            name: "Pet Care"
+            icon: mdi:dog
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%) !important;
+                  border: 1px solid #a7f3d0 !important;
+                  color: #059669 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.1em !important;
+                  font-weight: 400 !important;
+                  color: #047857 !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: sensor.missing_assignments
+            name: "Assignments"
+            icon: mdi:school
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%) !important;
+                  border: 1px solid #bbf7d0 !important;
+                  color: #16a085 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.4em !important;
+                  font-weight: 400 !important;
+                  color: #16a085 !important;
+                }
+
+      # 🔧 QUICK ACTIONS - Control Panel
+      - type: grid
+        title: "🔧 Quick Actions"
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: switch.coffee_switch
+            name: "Coffee Maker"
+            icon: mdi:coffee
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            tap_action:
+              action: toggle
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%) !important;
+                  border: 1px solid #fde68a !important;
+                  color: #d97706 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                  cursor: pointer !important;
+                  transition: all 0.2s ease !important;
+                }
+                ha-card:hover {
+                  transform: translateY(-2px) !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+                }
+                .primary {
+                  font-size: 1.2em !important;
+                  font-weight: 400 !important;
+                  color: #d97706 !important;
+                  text-transform: capitalize !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.doors_open
+            name: "Doors"
+            icon: mdi:door
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%) !important;
+                  border: 1px solid #bbf7d0 !important;
+                  color: #16a085 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.2em !important;
+                  font-weight: 400 !important;
+                  color: #16a085 !important;
+                  text-transform: capitalize !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: input_button.all_lights_out_button
+            name: "All Lights Out"
+            icon: mdi:lightbulb-off
+            primary_info: none
+            secondary_info: "Execute"
+            layout: vertical
+            tap_action:
+              action: call-service
+              service: input_button.press
+              service_data:
+                entity_id: input_button.all_lights_out_button
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%) !important;
+                  border: 1px solid #d1d5db !important;
+                  color: #374151 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                  cursor: pointer !important;
+                  transition: all 0.2s ease !important;
+                }
+                ha-card:hover {
+                  transform: translateY(-2px) !important;
+                  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
+                  border-color: #9ca3af !important;
+                }
+                .secondary {
+                  font-weight: 400 !important;
+                  color: #6b7280 !important;
+                }
+
+      # ✅ FAMILY TASKS - Task Management
+      - type: grid
+        title: "✅ Family Tasks"
+        cards:
+          - type: custom:mushroom-entity-card
+            entity: input_text.todo_item_1
+            name: "Task 1"
+            icon: mdi:checkbox-marked-circle
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%) !important;
+                  border: 1px solid #cbd5e1 !important;
+                  color: #475569 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.0em !important;
+                  font-weight: 400 !important;
+                  color: #334155 !important;
+                  text-transform: none !important;
+                  line-height: 1.3 !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: input_text.todo_item_2
+            name: "Task 2"
+            icon: mdi:checkbox-marked-circle
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%) !important;
+                  border: 1px solid #cbd5e1 !important;
+                  color: #475569 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.0em !important;
+                  font-weight: 400 !important;
+                  color: #334155 !important;
+                  text-transform: none !important;
+                  line-height: 1.3 !important;
+                }
+          
+          - type: custom:mushroom-entity-card
+            entity: input_text.todo_item_3
+            name: "Task 3"
+            icon: mdi:checkbox-marked-circle
+            primary_info: state
+            secondary_info: name
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%) !important;
+                  border: 1px solid #cbd5e1 !important;
+                  color: #475569 !important;
+                  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+                  font-weight: 300 !important;
+                  border-radius: 12px !important;
+                  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+                }
+                .primary {
+                  font-size: 1.0em !important;
+                  font-weight: 400 !important;
+                  color: #334155 !important;
+                  text-transform: none !important;
+                  line-height: 1.3 !important;
+                }

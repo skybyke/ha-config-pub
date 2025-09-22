@@ -1,0 +1,69 @@
+# Quick Automation Test
+
+test_counter_increment_direct:
+  alias: "Direct Counter Test"
+  description: "Test counter increment directly"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🧪 Direct Counter Test"
+        message: |
+          Before increment: {{ states('counter.tv_total_minutes') }}
+        notification_id: "before_test"
+    
+    - service: counter.increment
+      target:
+        entity_id: counter.tv_total_minutes
+    
+    - delay:
+        seconds: 2
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Direct Counter Result"
+        message: |
+          After increment: {{ states('counter.tv_total_minutes') }}
+          
+          If this worked, counter service is fine.
+          If automation still not working, issue is with automation loading.
+        notification_id: "after_test"
+
+check_automation_status_simple:
+  alias: "Check Automation Status Simple" 
+  description: "Simple check if automation exists"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "📋 Automation Status"
+        message: |
+          Automation State: {{ states('automation.increment_tv_time_counters') }}
+          Counter Value: {{ states('counter.tv_total_minutes') }}
+          
+          TV Downstairs: {{ states('media_player.tv_downstairs') }}
+          TV Upstairs: {{ states('binary_sensor.tv_upstairs_active_basic') }}
+          
+          Time: {{ now().strftime('%H:%M:%S') }}
+          
+          If automation shows 'unknown' or 'unavailable', it's not loaded.
+        notification_id: "automation_status"
+
+force_automation_reload_check:
+  alias: "Force Automation Check"
+  description: "Check what happens after reload"
+  sequence:
+    - service: homeassistant.reload_config_entry
+      data:
+        entry_id: automation
+    
+    - delay:
+        seconds: 5
+        
+    - service: persistent_notification.create
+      data:
+        title: "🔄 After Automation Reload"
+        message: |
+          Automation State: {{ states('automation.increment_tv_time_counters') }}
+          
+          If still shows unknown, there's a YAML error preventing load.
+          Check Developer Tools > YAML > Check Configuration
+        notification_id: "after_reload"

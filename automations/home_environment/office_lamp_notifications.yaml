@@ -1,0 +1,152 @@
+# =============================================================================
+# OFFICE LAMP VISUAL NOTIFICATION SYSTEM
+# Uses User's office desk lamp as a visual indicator for various events
+# =============================================================================
+
+# Small Hallway Motion Detection - Green Light for 5 seconds
+- id: 'office_lamp_hallway_motion'
+  alias: 'Office Lamp - Hallway Motion Notification'
+  description: 'Flash green on hallway motion detection'
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.small_hallway_occupancy
+      to: 'on'
+  condition:
+    - condition: state
+      entity_id: light.Users_office_desk_lamp
+      state: 'on'
+  action:
+    # Store current state
+    - service: scene.create
+      data:
+        scene_id: temp_office_lamp_state
+        entities:
+          - light.Users_office_desk_lamp
+
+    # Flash green at 50% brightness
+    - service: light.turn_on
+      target:
+        entity_id: light.Users_office_desk_lamp
+      data:
+        color_name: green
+        brightness_pct: 50
+        transition: 0.5
+
+    # Wait 5 seconds
+    - delay: '00:00:05'
+
+    # Restore original state
+    - service: scene.turn_on
+      target:
+        entity_id: scene.temp_office_lamp_state
+
+# Child's Bedroom Door - Blue Light for 3 seconds
+- id: 'office_lamp_Child_door'
+  alias: 'Office Lamp - Child Door Notification'
+  description: 'Flash blue when Child opens his bedroom door'
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.Childs_bedroom_door
+      to: 'on'
+  condition:
+    - condition: state
+      entity_id: light.Users_office_desk_lamp
+      state: 'on'
+  action:
+    # Store current state
+    - service: scene.create
+      data:
+        scene_id: temp_office_lamp_Child_state
+        entities:
+          - light.Users_office_desk_lamp
+
+    # Flash blue
+    - service: light.turn_on
+      target:
+        entity_id: light.Users_office_desk_lamp
+      data:
+        color_name: blue
+        brightness_pct: 75
+        transition: 0.3
+
+    # Wait 3 seconds
+    - delay: '00:00:03'
+
+    # Restore original state
+    - service: scene.turn_on
+      target:
+        entity_id: scene.temp_office_lamp_Child_state
+
+# Main Bedroom Door - Pink Light for 3 seconds
+- id: 'office_lamp_bedroom_door'
+  alias: 'Office Lamp - Bedroom Door Notification'
+  description: 'Flash pink when main bedroom door opens'
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.bedroom_door_contact
+      to: 'on'
+  condition:
+    - condition: state
+      entity_id: light.Users_office_desk_lamp
+      state: 'on'
+  action:
+    # Store current state
+    - service: scene.create
+      data:
+        scene_id: temp_office_lamp_bedroom_state
+        entities:
+          - light.Users_office_desk_lamp
+
+    # Flash pink
+    - service: light.turn_on
+      target:
+        entity_id: light.Users_office_desk_lamp
+      data:
+        rgb_color: [255, 192, 203]  # Pink color
+        brightness_pct: 75
+        transition: 0.3
+
+    # Wait 3 seconds
+    - delay: '00:00:03'
+
+    # Restore original state
+    - service: scene.turn_on
+      target:
+        entity_id: scene.temp_office_lamp_bedroom_state
+
+# Partner's Office Door - Orange Light for 3 seconds
+- id: 'office_lamp_Partner_door'
+  alias: 'Office Lamp - Partner Door Notification'
+  description: 'Flash orange when Partner opens her office door'
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.Partners_office_door
+      to: 'on'
+  condition:
+    - condition: state
+      entity_id: light.Users_office_desk_lamp
+      state: 'on'
+  action:
+    # Store current state
+    - service: scene.create
+      data:
+        scene_id: temp_office_lamp_Partner_state
+        entities:
+          - light.Users_office_desk_lamp
+
+    # Flash orange
+    - service: light.turn_on
+      target:
+        entity_id: light.Users_office_desk_lamp
+      data:
+        color_name: orange
+        brightness_pct: 75
+        transition: 0.3
+
+    # Wait 3 seconds
+    - delay: '00:00:03'
+
+    # Restore original state
+    - service: scene.turn_on
+      target:
+        entity_id: scene.temp_office_lamp_Partner_state

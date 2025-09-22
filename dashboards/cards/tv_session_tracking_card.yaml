@@ -1,0 +1,66 @@
+# TV Session Tracking Card
+# Displays daily TV usage with timestamps, durations, and totals
+
+type: markdown
+content: |
+  ## 📺 TV Usage Today
+  
+  ### 🏠 Upstairs TV
+  {% set upstairs_sessions = state_attr('sensor.tv_upstairs_session_log', 'formatted_sessions') %}
+  {% if not upstairs_sessions or upstairs_sessions == 'No sessions today' or upstairs_sessions == 'No completed sessions today' %}
+  *No sessions recorded today*
+  {% else %}
+  **Sessions:** {{ states('sensor.tv_upstairs_session_log') | int(0) }}  
+  **Total Time:** {{ state_attr('sensor.tv_upstairs_session_log', 'total_minutes') | int(0) }} minutes
+  
+  {% for session in upstairs_sessions.split('\n') if upstairs_sessions %}
+  {% if session and session != '' %}
+  • {{ session }}
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  
+  ---
+  
+  ### 🏠 Downstairs TV  
+  {% set downstairs_sessions = state_attr('sensor.tv_downstairs_session_log', 'formatted_sessions') %}
+  {% if not downstairs_sessions or downstairs_sessions == 'No sessions today' or downstairs_sessions == 'No completed sessions today' %}
+  *No sessions recorded today*
+  {% else %}
+  **Sessions:** {{ states('sensor.tv_downstairs_session_log') | int(0) }}  
+  **Total Time:** {{ state_attr('sensor.tv_downstairs_session_log', 'total_minutes') | int(0) }} minutes
+  
+  {% for session in downstairs_sessions.split('\n') if downstairs_sessions %}
+  {% if session and session != '' %}
+  • {{ session }}
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+  
+  ---
+  
+  ### 📊 Daily Summary
+  **Combined Sessions:** {{ states('sensor.tv_upstairs_session_log') | int(0) + states('sensor.tv_downstairs_session_log') | int(0) }}  
+  **Combined Total:** {{ state_attr('sensor.tv_upstairs_session_log', 'total_minutes') | int(0) + state_attr('sensor.tv_downstairs_session_log', 'total_minutes') | int(0) }} minutes ({{ ((state_attr('sensor.tv_upstairs_session_log', 'total_minutes') | int(0) + state_attr('sensor.tv_downstairs_session_log', 'total_minutes') | int(0)) / 60) | round(1) }} hours)
+  
+  *Last Updated: {{ now().strftime('%H:%M:%S') }}*
+title: TV Usage Tracker
+card_mod:
+  style: |
+    ha-card {
+      background: rgba(68, 115, 158, 0.1);
+      border: 1px solid rgba(68, 115, 158, 0.3);
+      border-radius: 12px;
+    }
+    ha-markdown {
+      padding: 16px;
+    }
+    ha-markdown h2 {
+      color: var(--primary-color);
+      margin-top: 0;
+    }
+    ha-markdown h3 {
+      color: var(--secondary-text-color);
+      border-bottom: 1px solid rgba(68, 115, 158, 0.2);
+      padding-bottom: 4px;
+    }

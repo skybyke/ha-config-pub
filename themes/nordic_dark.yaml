@@ -1,0 +1,102 @@
+# Nordic Dark Theme
+Nordic Dark:
+  # Main Interface
+  primary-color: "#3b82f6"
+  accent-color: "#8b5cf6"
+  dark-primary-color: "#1e3a8a"
+  light-primary-color: "#dbeafe"
+
+  # Background colors
+  primary-background-color: "#0f172a"
+  secondary-background-color: "#1e293b"
+  divider-color: "rgba(255, 255, 255, .12)"
+
+  # Text colors
+  primary-text-color: "#f1f5f9"
+  secondary-text-color: "#94a3b8"
+  text-primary-color: "#f1f5f9"
+  disabled-text-color: "#64748b"
+
+  # Sidebar
+  sidebar-background-color: "#1e293b"
+  sidebar-icon-color: "#94a3b8"
+  sidebar-text-color: "#f1f5f9"
+  sidebar-selected-background-color: "#334155"
+  sidebar-selected-icon-color: "#3b82f6"
+  sidebar-selected-text-color: "#f1f5f9"
+
+  # States and switches
+  state-icon-color: "#94a3b8"
+  state-icon-active-color: "#3b82f6"
+  switch-checked-color: "#059669"
+  switch-unchecked-color: "#475569"
+  switch-checked-button-color: "#f1f5f9"
+  switch-unchecked-button-color: "#94a3b8"
+
+  # Cards
+  card-background-color: "#1e293b"
+  ha-card-border-radius: "12px"
+  ha-card-box-shadow: "0 4px 12px rgba(0, 0, 0, 0.25)"
+
+  # Header
+  app-header-background-color: "#1e293b"
+  app-header-text-color: "#f1f5f9"
+
+  # Paper colors
+  paper-card-background-color: "#1e293b"
+  paper-grey-200: "#334155"
+  paper-grey-400: "#64748b"
+
+  # Input and forms
+  paper-input-container-color: "#64748b"
+  paper-input-container-focus-color: "#3b82f6"
+  paper-input-container-invalid-color: "#ef4444"
+
+  # Tables
+  table-row-background-color: "#1e293b"
+  table-row-alternative-background-color: "#334155"
+
+  # Toggles
+  paper-toggle-button-checked-ink-color: "#059669"
+  paper-toggle-button-checked-button-color: "#f1f5f9"
+  paper-toggle-button-checked-bar-color: "#059669"
+  paper-toggle-button-unchecked-button-color: "#94a3b8"
+  paper-toggle-button-unchecked-bar-color: "#475569"
+
+  # Sliders
+  paper-slider-knob-color: "#3b82f6"
+  paper-slider-knob-start-color: "#3b82f6"
+  paper-slider-pin-color: "#3b82f6"
+  paper-slider-active-color: "#3b82f6"
+  paper-slider-container-color: "#475569"
+
+  # Labels
+  label-badge-background-color: "#334155"
+  label-badge-text-color: "#f1f5f9"
+  label-badge-red: "#ef4444"
+  label-badge-green: "#059669"
+  label-badge-blue: "#3b82f6"
+  label-badge-yellow: "#eab308"
+  label-badge-grey: "#64748b"
+
+  # Success, warning, error, info colors
+  success-color: "#059669"
+  warning-color: "#eab308"
+  error-color: "#ef4444"
+  info-color: "#3b82f6"
+
+  # Energy
+  energy-grid-consumption-color: "#ef4444"
+  energy-grid-return-color: "#059669"
+  energy-solar-color: "#eab308"
+  energy-non-fossil-color: "#059669"
+  energy-battery-out-color: "#3b82f6"
+  energy-battery-in-color: "#8b5cf6"
+  energy-gas-color: "#64748b"
+  energy-water-color: "#06b6d4"
+
+  # Code editor
+  code-editor-background-color: "#0f172a"
+
+  # Lovelace
+  lovelace-background: "#0f172a"

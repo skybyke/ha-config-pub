@@ -1,0 +1,708 @@
+- type: grid
+  cards:
+    - type: custom:tailwindcss-template-card
+      entities:
+        # iCloud3 sensors for each person (CORRECT entity names)
+        - sensor.Childs_iphone13_battery
+        - sensor.Childs_iphone13_battery_status
+        - sensor.Childs_iphone13_zone_name
+        - sensor.Childs_iphone13_home_distance
+        - sensor.Users_iphone15_battery
+        - sensor.Users_iphone15_battery_status
+        - sensor.Users_iphone15_zone_name
+        - sensor.Users_iphone15_home_distance
+        - sensor.Partners_iphone_battery
+        - sensor.Partners_iphone_battery_status
+        - sensor.Partners_iphone_zone_name
+        - sensor.Partners_iphone_home_distance
+      content: >
+        {# iCloud3 Integration Data (CORRECT entity names) #}
+        {% set Child_zone = states('sensor.Childs_iphone13_zone_name') %}
+        {% set Child_battery = states('sensor.Childs_iphone13_battery') | regex_replace('%', '') | int(0) %}
+        {% set Child_battery_status = states('sensor.Childs_iphone13_battery_status') %}
+        {% set Child_distance = states('sensor.Childs_iphone13_home_distance') %}
+        {% set Child_home = Child_zone == 'Home' %}
+
+        {% set User_zone = states('sensor.Users_iphone15_zone_name') %}
+        {% set User_battery = states('sensor.Users_iphone15_battery') | regex_replace('%', '') | int(0) %}
+        {% set User_battery_status = states('sensor.Users_iphone15_battery_status') %}
+        {% set User_distance = states('sensor.Users_iphone15_home_distance') %}
+        {% set User_home = User_zone == 'Home' %}
+
+        {% set Partner_zone = states('sensor.Partners_iphone_zone_name') %}
+        {% set Partner_battery = states('sensor.Partners_iphone_battery') | regex_replace('%', '') | int(0) %}
+        {% set Partner_battery_status = states('sensor.Partners_iphone_battery_status') %}
+        {% set Partner_distance = states('sensor.Partners_iphone_home_distance') %}
+        {% set Partner_home = Partner_zone == 'Home' %}
+
+        {% set people_home = (Child_home|int + User_home|int + Partner_home|int) %}
+
+
+        <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+        border-gray-700/50 relative overflow-hidden">
+          <!-- Background Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10"></div>
+          
+          <!-- Header -->
+          <div class="flex items-center justify-between mb-6 relative z-10">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:home-account" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Family Status</h2>
+                <p class="text-gray-400 text-base">Real-time location & device tracking</p>
+              </div>
+            </div>
+            <div class="bg-purple-500/20 text-purple-300 px-3 py-2 rounded-full text-base font-medium">
+              {{ people_home }}/3 Home
+            </div>
+          </div>
+          
+          <!-- Quick Overview with iCloud3 Data -->
+          <div class="grid grid-cols-3 gap-4 relative z-10">
+            <!-- Child Card -->
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <div class="flex items-center justify-center space-x-2 mb-2">
+                <ha-icon icon="mdi:account-child" class="text-blue-400 text-3xl"></ha-icon>
+              </div>
+              <div class="text-base font-bold text-white">Child</div>
+              <div class="text-sm {% if Child_home %}text-green-300{% else %}text-yellow-300{% endif %}">
+                {% if Child_zone and Child_zone != 'unknown' %}
+                  {% if Child_home %}
+                    🏠 {{ Child_zone }}
+                  {% else %}
+                    📍 {{ Child_zone }}
+                  {% endif %}
+                {% else %}
+                  ❓ Unknown
+                {% endif %}
+              </div>
+              <!-- Battery info -->
+              <div class="flex items-center justify-center space-x-1 mt-1">
+                {% if Child_battery > 0 %}
+                  {% if Child_battery_status == 'Charging' %}
+                    <ha-icon icon="mdi:battery-charging" class="text-green-400 text-xs"></ha-icon>
+                  {% else %}
+                    <ha-icon icon="mdi:battery" class="text-blue-400 text-xs"></ha-icon>
+                  {% endif %}
+                  <span class="text-xs text-white">{{ Child_battery }}%</span>
+                {% endif %}
+              </div>
+              <!-- Distance if away -->
+              {% if not Child_home and Child_distance and Child_distance != '0.0 mi' %}
+                <div class="text-xs text-gray-400 mt-1">{{ Child_distance }}</div>
+              {% endif %}
+            </div>
+            
+            <!-- User Card -->
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <div class="flex items-center justify-center space-x-2 mb-2">
+                <ha-icon icon="mdi:account" class="text-teal-400 text-3xl"></ha-icon>
+              </div>
+              <div class="text-base font-bold text-white">User</div>
+              <div class="text-sm {% if User_home %}text-green-300{% else %}text-yellow-300{% endif %}">
+                {% if User_zone and User_zone != 'unknown' %}
+                  {% if User_home %}
+                    🏠 {{ User_zone }}
+                  {% else %}
+                    📍 {{ User_zone }}
+                  {% endif %}
+                {% else %}
+                  ❓ Unknown
+                {% endif %}
+              </div>
+              <!-- Battery info -->
+              <div class="flex items-center justify-center space-x-1 mt-1">
+                {% if User_battery > 0 %}
+                  {% if User_battery_status == 'Charging' %}
+                    <ha-icon icon="mdi:battery-charging" class="text-green-400 text-xs"></ha-icon>
+                  {% else %}
+                    <ha-icon icon="mdi:battery" class="text-teal-400 text-xs"></ha-icon>
+                  {% endif %}
+                  <span class="text-xs text-white">{{ User_battery }}%</span>
+                {% endif %}
+              </div>
+              <!-- Distance if away -->
+              {% if not User_home and User_distance and User_distance != '0.0 mi' %}
+                <div class="text-xs text-gray-400 mt-1">{{ User_distance }}</div>
+              {% endif %}
+            </div>
+            
+            <!-- Partner Card -->
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <div class="flex items-center justify-center space-x-2 mb-2">
+                <ha-icon icon="mdi:account" class="text-pink-400 text-3xl"></ha-icon>
+              </div>
+              <div class="text-base font-bold text-white">Partner</div>
+              <div class="text-sm {% if Partner_home %}text-green-300{% else %}text-yellow-300{% endif %}">
+                {% if Partner_zone and Partner_zone != 'unknown' %}
+                  {% if Partner_home %}
+                    🏠 {{ Partner_zone }}
+                  {% else %}
+                    📍 {{ Partner_zone }}
+                  {% endif %}
+                {% else %}
+                  ❓ Unknown
+                {% endif %}
+              </div>
+              <!-- Battery info -->
+              <div class="flex items-center justify-center space-x-1 mt-1">
+                {% if Partner_battery > 0 %}
+                  {% if Partner_battery_status == 'Charging' %}
+                    <ha-icon icon="mdi:battery-charging" class="text-green-400 text-xs"></ha-icon>
+                  {% else %}
+                    <ha-icon icon="mdi:battery" class="text-pink-400 text-xs"></ha-icon>
+                  {% endif %}
+                  <span class="text-xs text-white">{{ Partner_battery }}%</span>
+                {% endif %}
+              </div>
+              <!-- Distance if away -->
+              {% if not Partner_home and Partner_distance and Partner_distance != '0.0 mi' %}
+                <div class="text-xs text-gray-400 mt-1">{{ Partner_distance }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+    - type: custom:tailwindcss-template-card
+      entities:
+        - device_tracker.user_phone13
+        - device_tracker.user_phone_13
+        - sensor.Childs_iphone_13_pro_battery_level
+        - sensor.Childs_iphone_13_pro_battery_state
+        - sensor.Childs_iphone_13_pro_connection_type
+        - sensor.Childs_iphone_13_pro_ssid
+        - sensor.Childs_iphone_13_pro_activity
+        - sensor.Childs_iphone_13_pro_steps
+        - sensor.Childs_iphone_13_pro_distance
+        - sensor.Childs_iphone_13_pro_floors_ascended
+        - sensor.Childs_iphone_13_pro_floors_descended
+        - sensor.Childs_iphone_13_pro_storage
+        - sensor.Childs_iphone_13_pro_app_version
+        - sensor.Childs_iphone_13_pro_geocoded_location
+        - sensor.Childs_iphone13_zone_name
+        - sensor.Childs_iphone13_home_distance
+        - sensor.Childs_iphone13_battery
+        - sensor.Childs_iphone13_battery_status
+        - binary_sensor.Childs_iphone_13_pro_focus
+      content: >
+        {% set location = states('device_tracker.user_phone13') %}
+
+        {% set zone_name = states('sensor.Childs_iphone13_zone_name') %}
+
+        {% set home_distance = states('sensor.Childs_iphone13_home_distance')
+        %}
+
+        {# Prioritize iCloud3 data, fallback to mobile app data #}
+        {% set icloud_battery = states('sensor.Childs_iphone13_battery')|int(0) %}
+        {% set mobile_battery = states('sensor.Childs_iphone_13_pro_battery_level')|int(0) %}
+        {% set battery = icloud_battery if icloud_battery > 0 else mobile_battery %}
+
+        {% set battery_status = states('sensor.Childs_iphone13_battery_status') %}
+        {% set battery_state = states('sensor.Childs_iphone_13_pro_battery_state') %}
+
+        {% set connection =
+        states('sensor.Childs_iphone_13_pro_connection_type') %}
+
+        {% set ssid = states('sensor.Childs_iphone_13_pro_ssid') %}
+
+        {% set activity = states('sensor.Childs_iphone_13_pro_activity') %}
+
+        {% set steps = states('sensor.Childs_iphone_13_pro_steps')|int(0) %}
+
+        {% set distance =
+        states('sensor.Childs_iphone_13_pro_distance')|float(0)|round(1) %}
+
+        {% set floors_up =
+        states('sensor.Childs_iphone_13_pro_floors_ascended')|int(0) %}
+
+        {% set floors_down =
+        states('sensor.Childs_iphone_13_pro_floors_descended')|int(0) %}
+
+        {% set storage =
+        states('sensor.Childs_iphone_13_pro_storage')|float(0)|round(1) %}
+
+        {% set app_version =
+        states('sensor.Childs_iphone_13_pro_app_version') %}
+
+        {% set geocoded =
+        states('sensor.Childs_iphone_13_pro_geocoded_location') %}
+
+        {% set is_home = location == 'home' %}
+
+        {% set focus_on =
+        is_state('binary_sensor.Childs_iphone_13_pro_focus', 'on') %}
+
+        {% set low_power =
+        state_attr('sensor.Childs_iphone_13_pro_battery_state', 'Low Power
+        Mode') %}
+
+
+        <div class="bg-gray-800 rounded-2xl p-5 shadow-2xl border
+        border-gray-700/50 relative overflow-hidden">
+          <!-- Background Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-blue-600/10"></div>
+          <!-- Header with Avatar -->
+          <div class="flex items-center justify-between mb-4 relative z-10">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                <span class="text-white font-bold text-xl">A</span>
+              </div>
+              <div>
+                <h3 class="text-white font-bold text-xl">Child</h3>
+                <p class="text-gray-400 text-sm">iPhone 13 Pro • {{ app_version }}</p>
+              </div>
+            </div>
+            <div class="flex space-x-1">
+              {% if focus_on %}
+              <div class="bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full text-sm">
+                <ha-icon icon="mdi:moon-waning-crescent" class="text-sm"></ha-icon> Focus
+              </div>
+              {% endif %}
+              {% if low_power %}
+              <div class="bg-yellow-500/20 text-yellow-300 px-2 py-1 rounded-full text-sm">
+                <ha-icon icon="mdi:battery-alert" class="text-sm"></ha-icon> Low Power
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- Location Status -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3 relative z-10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Location</span>
+              <ha-icon icon="{% if is_home %}mdi:home{% else %}mdi:map-marker{% endif %}" 
+                       class="{% if is_home %}text-green-400{% else %}text-yellow-400{% endif %}"></ha-icon>
+            </div>
+            <div class="text-white font-medium">{{ zone_name if zone_name != 'unknown' else location|title }}</div>
+            {% if not is_home and home_distance != 'unknown' %}
+            <div class="text-sm text-gray-400 mt-1">
+              {{ home_distance }} mi from home
+            </div>
+            {% endif %}
+            {% if geocoded != 'unknown' and geocoded|length > 10 %}
+            <div class="text-sm text-gray-400 mt-1">
+              {{ geocoded.split(' ')[0:3]|join(' ') }}...
+            </div>
+            {% endif %}
+            {% if connection != 'unknown' %}
+            <div class="text-sm text-gray-400 mt-1">
+              {{ connection }} {% if ssid != 'unknown' and ssid != 'Not Connected' %}• {{ ssid }}{% endif %}
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Battery Status -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Battery</span>
+              <span class="text-white font-bold">{{ battery }}%</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2">
+              <div class="h-full rounded-full transition-all duration-500
+                          {% if battery < 20 %}bg-red-500
+                          {% elif battery < 50 %}bg-yellow-500
+                          {% else %}bg-green-500{% endif %}"
+                   style="width: {{ battery }}%;">
+              </div>
+            </div>
+            {% if battery_state == 'Charging' %}
+            <div class="text-sm text-green-300 mt-1 flex items-center">
+              <ha-icon icon="mdi:lightning-bolt" class="text-sm mr-1"></ha-icon> Charging
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Activity Stats -->
+          {% if activity != 'unknown' %}
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Activity</span>
+              <ha-icon icon="mdi:walk" class="text-purple-400"></ha-icon>
+            </div>
+            <div class="text-white text-base">{{ activity|title }}</div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Steps</div>
+                <div class="text-base font-bold text-white">{{ "{:,}".format(steps) }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Distance</div>
+                <div class="text-base font-bold text-white">{{ distance }} km</div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+          
+          <!-- Device Info -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3 relative z-10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Device Info</span>
+              <ha-icon icon="mdi:cellphone" class="text-blue-400"></ha-icon>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              {% if storage != 0 %}
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Storage</div>
+                <div class="text-base font-bold text-white">{{ storage }}%</div>
+                <div class="text-sm text-gray-400">available</div>
+              </div>
+              {% endif %}
+              {% if floors_up > 0 or floors_down > 0 %}
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Floors</div>
+                <div class="text-base font-bold text-white">↑{{ floors_up }} ↓{{ floors_down }}</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- Last Update -->
+          <div class="text-sm text-gray-500 text-center">
+            Last update: {{ relative_time(states.device_tracker.user_phone13.last_changed) }}
+          </div>
+        </div>
+- type: grid
+  cards:
+    - type: custom:tailwindcss-template-card
+      entities:
+        - device_tracker.user_phone15
+        - sensor.Users_iphone15_zone_name
+        - sensor.Users_iphone15_home_distance
+        - sensor.Users_iphone15_battery
+        - sensor.Users_iphone15_battery_status
+        - sensor.mjk_iphone_battery_level
+        - sensor.mjk_iphone_battery_state
+        - sensor.mjk_iphone_connection_type
+        - sensor.mjk_iphone_ssid
+        - sensor.mjk_iphone_activity
+        - sensor.mjk_iphone_steps
+        - sensor.mjk_iphone_distance
+        - sensor.mjk_iphone_floors_ascended
+        - sensor.mjk_iphone_floors_descended
+        - binary_sensor.mjk_iphone_focus
+      content: >
+        {% set location = states('device_tracker.user_phone15') %}
+
+        {% set zone_name = states('sensor.Users_iphone15_zone_name') %}
+
+        {% set home_distance =
+        states('sensor.Users_iphone15_home_distance') %}
+
+        {# Prioritize iCloud3 data, fallback to mobile app data #}
+        {% set icloud_battery = states('sensor.Users_iphone15_battery')|int(0) %}
+        {% set mobile_battery = states('sensor.mjk_iphone_battery_level')|int(0) %}
+        {% set battery = icloud_battery if icloud_battery > 0 else mobile_battery %}
+
+        {% set battery_status = states('sensor.Users_iphone15_battery_status') %}
+        {% set battery_state = states('sensor.mjk_iphone_battery_state') %}
+
+        {% set connection = states('sensor.mjk_iphone_connection_type') %}
+
+        {% set ssid = states('sensor.mjk_iphone_ssid') %}
+
+        {% set activity = states('sensor.mjk_iphone_activity') %}
+
+        {% set steps = states('sensor.mjk_iphone_steps')|int(0) %}
+
+        {% set distance =
+        states('sensor.mjk_iphone_distance')|float(0)|round(1) %}
+
+        {% set floors_up = states('sensor.mjk_iphone_floors_ascended')|int(0)
+        %}
+
+        {% set floors_down =
+        states('sensor.mjk_iphone_floors_descended')|int(0) %}
+
+        {% set is_home = location == 'home' %}
+
+        {% set focus_on = is_state('binary_sensor.mjk_iphone_focus', 'on') %}
+
+        {% set geocoded_location =
+        states('sensor.Users_iphone15_zone_name') %}
+
+        {% set display_battery = icloud_battery if icloud_battery > 0 else
+        battery %}
+
+
+        <div class="bg-gray-800 rounded-2xl p-5 shadow-2xl border
+        border-gray-700/50 relative overflow-hidden">
+          <!-- Background Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-blue-600/10"></div>
+          <!-- Header with Avatar -->
+          <div class="flex items-center justify-between mb-4 relative z-10">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-full flex items-center justify-center">
+                <span class="text-white font-bold text-xl">M</span>
+              </div>
+              <div>
+                <h3 class="text-white font-bold text-xl">User</h3>
+                <p class="text-gray-400 text-sm">iPhone 15</p>
+              </div>
+            </div>
+            {% if focus_on %}
+            <div class="bg-purple-500/20 text-purple-300 px-2 py-1 rounded-full text-sm">
+              <ha-icon icon="mdi:moon-waning-crescent" class="text-sm"></ha-icon> Focus
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Location Status -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Location</span>
+              <ha-icon icon="{% if is_home %}mdi:home{% else %}mdi:map-marker{% endif %}" 
+                       class="{% if is_home %}text-green-400{% else %}text-yellow-400{% endif %}"></ha-icon>
+            </div>
+            <div class="text-white font-medium">
+              {% if zone_name != 'unknown' and zone_name != 'unavailable' %}
+                {{ zone_name }}
+              {% else %}
+                {{ location|title }}
+              {% endif %}
+            </div>
+            {% if home_distance != 'unknown' and home_distance != 'unavailable' and not is_home %}
+            <div class="text-sm text-gray-400 mt-1">
+              {{ home_distance }} from home
+            </div>
+            {% endif %}
+            {% if connection != 'unknown' %}
+            <div class="text-sm text-gray-400 mt-1">
+              {{ connection }} {% if ssid != 'unknown' %}• {{ ssid }}{% endif %}
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Battery Status -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Battery</span>
+              <span class="text-white font-bold">{{ battery }}%</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2">
+              <div class="h-full rounded-full transition-all duration-500
+                          {% if battery < 20 %}bg-red-500
+                          {% elif battery < 50 %}bg-yellow-500
+                          {% else %}bg-green-500{% endif %}"
+                   style="width: {{ battery }}%;">
+              </div>
+            </div>
+            {% if battery_state == 'Charging' %}
+            <div class="text-sm text-green-300 mt-1 flex items-center">
+              <ha-icon icon="mdi:lightning-bolt" class="text-sm mr-1"></ha-icon> Charging
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Activity Stats -->
+          {% if activity != 'unknown' %}
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Activity</span>
+              <ha-icon icon="mdi:walk" class="text-purple-400"></ha-icon>
+            </div>
+            <div class="text-white text-base">{{ activity|title }}</div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Steps</div>
+                <div class="text-base font-bold text-white">{{ "{:,}".format(steps) }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Distance</div>
+                <div class="text-base font-bold text-white">{{ distance }} km</div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+          
+          <!-- Device Info -->
+          {% if floors_up > 0 or floors_down > 0 %}
+          <div class="bg-white/5 rounded-xl p-3 mb-3 relative z-10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Activity Details</span>
+              <ha-icon icon="mdi:stairs" class="text-blue-400"></ha-icon>
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Floors</div>
+                <div class="text-base font-bold text-white">↑{{ floors_up }} ↓{{ floors_down }}</div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+          
+          <!-- Last Update -->
+          <div class="text-sm text-gray-500 text-center">
+            Last update: {{ relative_time(states.device_tracker.user_phone15.last_changed) }}
+          </div>
+        </div>
+- type: grid
+  cards:
+    - type: custom:tailwindcss-template-card
+      entities:
+        # ONLY iCloud3 entities - NO mobile app entities!
+        - device_tracker.user_phone
+        - sensor.Partners_iphone_zone_name
+        - sensor.Partners_iphone_home_distance
+        - sensor.Partners_iphone_battery
+        - sensor.Partners_iphone_battery_status
+        - sensor.Partners_iphone_info
+        - sensor.Partners_iphone_last_located
+        - sensor.Partners_iphone_last_update
+        - sensor.Partners_iphone_arrival_time
+        - sensor.Partners_iphone_travel_time
+        - sensor.Partners_iphone_travel_time_min
+        - sensor.Partners_iphone_moved_distance
+        - sensor.Partners_iphone_dir_of_travel
+        - sensor.Partners_iphone_zone_distance
+        - sensor.Partners_iphone_interval
+        - sensor.Partners_iphone_next_update
+        - sensor.Partners_iphone_badge
+      content: >
+        {# ONLY iCloud3 entities - NO mobile app data! #}
+        {% set location = states('device_tracker.user_phone') %}
+        {% set zone_name = states('sensor.Partners_iphone_zone_name') %}
+        {% set home_distance = states('sensor.Partners_iphone_home_distance') %}
+        {% set battery = states('sensor.Partners_iphone_battery')|int(0) %}
+        {% set battery_status = states('sensor.Partners_iphone_battery_status') %}
+        {% set info = states('sensor.Partners_iphone_info') %}
+        {% set last_located = states('sensor.Partners_iphone_last_located') %}
+        {% set last_update = states('sensor.Partners_iphone_last_update') %}
+        {% set travel_time = states('sensor.Partners_iphone_travel_time') %}
+        {% set travel_time_min = states('sensor.Partners_iphone_travel_time_min') %}
+        {% set moved_distance = states('sensor.Partners_iphone_moved_distance') %}
+        {% set dir_of_travel = states('sensor.Partners_iphone_dir_of_travel') %}
+        {% set arrival_time = states('sensor.Partners_iphone_arrival_time') %}
+        {% set next_update = states('sensor.Partners_iphone_next_update') %}
+        {% set interval = states('sensor.Partners_iphone_interval') %}
+        {% set badge = states('sensor.Partners_iphone_badge') %}
+
+        {% set is_home = location == 'home' or zone_name == 'Home' %}
+
+
+        <div class="bg-gray-800 rounded-2xl p-5 shadow-2xl border
+        border-gray-700/50 relative overflow-hidden">
+          <!-- Background Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-blue-600/10"></div>
+          <!-- Header with Avatar -->
+          <div class="flex items-center justify-between mb-4 relative z-10">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-full flex items-center justify-center">
+                <span class="text-white font-bold text-xl">C</span>
+              </div>
+              <div>
+                <h3 class="text-white font-bold text-xl">Partner</h3>
+                <p class="text-gray-400 text-sm">iPhone (iCloud3)</p>
+              </div>
+            </div>
+            {% if badge and badge not in ['unknown', 'unavailable'] %}
+            <div class="bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full text-sm">
+              <ha-icon icon="mdi:badge-account" class="text-sm"></ha-icon> {{ badge }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Location Status -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Location</span>
+              <ha-icon icon="{% if is_home %}mdi:home{% else %}mdi:map-marker{% endif %}" 
+                       class="{% if is_home %}text-green-400{% else %}text-yellow-400{% endif %}"></ha-icon>
+            </div>
+            <div class="text-white font-medium">
+              {% if zone_name and zone_name not in ['unknown', 'unavailable'] %}
+                {{ zone_name }}
+              {% else %}
+                {{ location|title }}
+              {% endif %}
+            </div>
+            {% if home_distance and home_distance not in ['unknown', 'unavailable', '0.0 mi'] and not is_home %}
+            <div class="text-sm text-gray-400 mt-1">
+              {{ home_distance }} from home
+            </div>
+            {% endif %}
+            {% if travel_time and travel_time not in ['unknown', 'unavailable', '0 min'] and not is_home %}
+            <div class="text-sm text-gray-400 mt-1">
+              Travel time: {{ travel_time }}
+            </div>
+            {% endif %}
+            {% if dir_of_travel and dir_of_travel not in ['unknown', 'unavailable', 'inHomeZone'] %}
+            <div class="text-sm text-blue-400 mt-1">
+              Direction: {{ dir_of_travel }}
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Battery Status -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Battery</span>
+              <span class="text-white font-bold">{{ battery }}%</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2">
+              <div class="h-full rounded-full transition-all duration-500
+                          {% if battery < 20 %}bg-red-500
+                          {% elif battery < 50 %}bg-yellow-500
+                          {% else %}bg-green-500{% endif %}"
+                   style="width: {{ battery }}%;">
+              </div>
+            </div>
+            {% if battery_status == 'Charging' %}
+            <div class="text-sm text-green-300 mt-1 flex items-center">
+              <ha-icon icon="mdi:lightning-bolt" class="text-sm mr-1"></ha-icon> Charging (iCloud3)
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- iCloud3 Tracking Info -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Tracking Info</span>
+              <ha-icon icon="mdi:map-marker-path" class="text-purple-400"></ha-icon>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              {% if moved_distance and moved_distance not in ['unknown', 'unavailable', '0.0 ft'] %}
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Moved</div>
+                <div class="text-base font-bold text-white">{{ moved_distance }}</div>
+              </div>
+              {% endif %}
+              {% if interval and interval not in ['unknown', 'unavailable'] %}
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Interval</div>
+                <div class="text-base font-bold text-white">{{ interval }}</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- iCloud3 Device Info -->
+          <div class="bg-white/5 rounded-xl p-3 mb-3 relative z-10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-300 text-base">Device Info</span>
+              <ha-icon icon="mdi:cellphone-iphone" class="text-blue-400"></ha-icon>
+            </div>
+            {% if info and info not in ['unknown', 'unavailable'] %}
+            <div class="text-sm text-gray-400 mb-2">{{ info }}</div>
+            {% endif %}
+            <div class="grid grid-cols-2 gap-2">
+              {% if last_located and last_located not in ['unknown', 'unavailable'] %}
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Located</div>
+                <div class="text-xs font-bold text-white">{{ last_located }}</div>
+              </div>
+              {% endif %}
+              {% if next_update and next_update not in ['unknown', 'unavailable'] %}
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Next Update</div>
+                <div class="text-xs font-bold text-white">{{ next_update }}</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- Last Update -->
+          <div class="text-sm text-gray-500 text-center">
+            Last update: {{ relative_time(states.device_tracker.user_phone.last_changed) }}
+          </div>
+        </div>

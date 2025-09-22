@@ -1,0 +1,429 @@
+- type: grid
+  cards:
+    - type: heading
+      heading: New section
+    - type: custom:tailwindcss-template-card
+      entities:
+        - sensor.eva_battery_level
+        - sensor.eva_charging
+      content: >
+        {% set eva_battery = states('sensor.eva_battery_level')|int(0) %}
+
+        {% set eva_charging = states('sensor.eva_charging') %}
+
+        {% set total_devices = 1 %}  {# Count based on available entities #}
+
+        {% set low_battery_count = 0 if eva_battery > 20 else 1 %}
+
+
+        <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+        border-gray-700/50 relative overflow-hidden">
+          <!-- Background Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-green-600/10 via-transparent to-yellow-600/10"></div>
+          
+          <!-- Header -->
+          <div class="flex items-center justify-between mb-6 relative z-10">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:battery-heart" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Battery Management</h2>
+                <p class="text-gray-400 text-base">Monitor all device battery levels</p>
+              </div>
+            </div>
+            {% if low_battery_count > 0 %}
+            <div class="bg-red-500/20 text-red-300 px-3 py-2 rounded-full text-base font-medium animate-pulse">
+              ⚠️ {{ low_battery_count }} Low Battery
+            </div>
+            {% endif %}
+          </div>
+          
+          <!-- Quick Stats -->
+          <div class="grid grid-cols-4 gap-4 relative z-10">
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <ha-icon icon="mdi:devices" class="text-blue-400 text-3xl mb-2"></ha-icon>
+              <div class="text-xl font-bold text-white">{{ total_devices }}</div>
+              <div class="text-sm text-gray-300">Total Devices</div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <ha-icon icon="mdi:battery-charging" class="text-green-400 text-3xl mb-2"></ha-icon>
+              <div class="text-xl font-bold text-white">{{ 1 if eva_charging == 'charging' else 0 }}</div>
+              <div class="text-sm text-gray-300">Charging</div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <ha-icon icon="mdi:battery-alert" class="text-red-400 text-3xl mb-2"></ha-icon>
+              <div class="text-xl font-bold text-white">{{ low_battery_count }}</div>
+              <div class="text-sm text-gray-300">Low Battery</div>
+            </div>
+            <div class="bg-white/5 rounded-2xl p-4 text-center">
+              <ha-icon icon="mdi:battery-check" class="text-teal-400 text-3xl mb-2"></ha-icon>
+              <div class="text-xl font-bold text-white">{{ total_devices - low_battery_count }}</div>
+              <div class="text-sm text-gray-300">Healthy</div>
+            </div>
+          </div>
+        </div>
+    - type: custom:tailwindcss-template-card
+      entities:
+        - sensor.eva_battery_level
+        - sensor.eva_battery_range
+        - sensor.eva_charging
+        - binary_sensor.eva_user_present
+        - device_tracker.eva_location
+      content: >
+        {% set battery = states('sensor.eva_battery_level')|int(0) %}
+
+        {% set range = states('sensor.eva_battery_range')|int(0) %}
+
+        {% set charging = states('sensor.eva_charging') %}
+
+        {% set location = states('device_tracker.eva_location') %}
+
+        {% set user_present = states('binary_sensor.eva_user_present') == 'on'
+        %}
+
+
+        <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+        border-gray-700/50 relative overflow-hidden">
+          <!-- Background Gradient -->
+          <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+          <!-- Header -->
+          <div class="flex items-center justify-between mb-4 relative z-10">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                <ha-icon icon="mdi:car-electric" class="text-white text-xl"></ha-icon>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-white">Eva (Electric Vehicle)</h3>
+                <p class="text-gray-400 text-base">{{ location|title }} {% if user_present %}• In Use{% endif %}</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              {% if charging == 'charging' %}
+              <div class="bg-green-500/20 text-green-300 px-2 py-1 rounded-full text-sm animate-pulse">
+                ⚡ Charging
+              </div>
+              {% elif battery < 20 %}
+              <div class="bg-red-500/20 text-red-300 px-2 py-1 rounded-full text-sm">
+                🔋 Low Battery
+              </div>
+              {% elif battery < 50 %}
+              <div class="bg-yellow-500/20 text-yellow-300 px-2 py-1 rounded-full text-sm">
+                ⚠️ Medium
+              </div>
+              {% else %}
+              <div class="bg-green-500/20 text-green-300 px-2 py-1 rounded-full text-sm">
+                ✅ Good
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          
+          <!-- Battery Display -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-white font-medium">Battery Level</span>
+              <span class="text-white font-bold text-xl">{{ battery }}%</span>
+            </div>
+            
+            <!-- Battery Bar -->
+            <div class="w-full bg-gray-700 rounded-full h-3 relative overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500 relative
+                          {% if battery < 20 %}bg-gradient-to-r from-red-600 to-red-400
+                          {% elif battery < 50 %}bg-gradient-to-r from-yellow-600 to-yellow-400  
+                          {% else %}bg-gradient-to-r from-green-600 to-green-400{% endif %}"
+                   style="width: {{ battery }}%;">
+                {% if charging == 'charging' %}
+                <div class="absolute inset-0 bg-white/30 animate-pulse"></div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-3 gap-4">
+            <div class="bg-white/5 rounded-xl p-3 text-center">
+              <ha-icon icon="mdi:gauge" class="text-blue-400 text-2xl mb-1"></ha-icon>
+              <div class="text-base font-bold text-white">{{ range }}</div>
+              <div class="text-sm text-gray-400">Miles</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3 text-center">
+              <ha-icon icon="mdi:map-marker" class="text-purple-400 text-2xl mb-1"></ha-icon>
+              <div class="text-base font-bold text-white capitalize">{{ location }}</div>
+              <div class="text-sm text-gray-400">Location</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-3 text-center">
+              <ha-icon icon="{% if charging == 'charging' %}mdi:lightning-bolt{% elif user_present %}mdi:account{% else %}mdi:parking{% endif %}" 
+                       class="{% if charging == 'charging' %}text-green-400{% elif user_present %}text-orange-400{% else %}text-gray-400{% endif %} text-2xl mb-1"></ha-icon>
+              <div class="text-base font-bold text-white">
+                {% if charging == 'charging' %}Charging
+                {% elif user_present %}In Use
+                {% else %}Parked{% endif %}
+              </div>
+              <div class="text-sm text-gray-400">Status</div>
+            </div>
+          </div>
+          
+          {% if charging == 'charging' %}
+          <div class="mt-4 bg-green-500/10 border border-green-500/20 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-green-300 text-base">Charging in progress...</span>
+              <span class="text-green-300 text-base font-mono">{{ states('sensor.eva_time_to_full_charge')|default('N/A') }}h remaining</span>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+    - type: custom:tailwindcss-template-card
+      content: >
+        <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+        border-gray-700/50">
+          <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+            <ha-icon icon="mdi:cellphone" class="mr-2 text-teal-400"></ha-icon>
+            Mobile Devices
+          </h3>
+          
+          <div class="space-y-3">
+            <!-- Template Device Entry - Replace with actual entities -->
+            <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center space-x-3">
+                  <ha-icon icon="mdi:cellphone-android" class="text-green-400"></ha-icon>
+                  <span class="text-white font-medium">Phone Device</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-gray-300 text-base">Add your phone entities</span>
+                </div>
+              </div>
+              
+              <div class="text-sm text-gray-400 mb-2">
+                Configure sensors like: sensor.phone_battery_level, sensor.tablet_battery_level
+              </div>
+              
+              <!-- Placeholder Battery Bar -->
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="h-full bg-gray-600 rounded-full" style="width: 0%;"></div>
+              </div>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4">
+              <div class="flex items-start space-x-3">
+                <ha-icon icon="mdi:information" class="text-blue-400 mt-0.5"></ha-icon>
+                <div class="text-base text-blue-300">
+                  <p class="font-medium mb-1">Add Your Devices</p>
+                  <p class="text-blue-200/80">To monitor more devices, add their battery entities to this card. Common entities include:</p>
+                  <ul class="mt-2 space-y-1 text-sm">
+                    <li>• sensor.phone_battery_level</li>
+                    <li>• sensor.tablet_battery_level</li>
+                    <li>• sensor.laptop_battery_level</li>
+                    <li>• sensor.watch_battery_level</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    - type: custom:tailwindcss-template-card
+      content: >
+        <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+        border-gray-700/50">
+          <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+            <ha-icon icon="mdi:stethoscope" class="mr-2 text-teal-400"></ha-icon>
+            Battery Health Analysis
+          </h3>
+          
+          <div class="space-y-4">
+            <!-- Diagnostic Info -->
+            <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+              <div class="flex items-start space-x-3">
+                <ha-icon icon="mdi:information-outline" class="text-blue-400 mt-0.5"></ha-icon>
+                <div class="text-base text-gray-300">
+                  <p class="font-medium text-white mb-2">Diagnostic Indicators</p>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex items-center space-x-2">
+                      <ha-icon icon="mdi:battery-unknown" class="text-gray-400"></ha-icon>
+                      <span><strong>Unknown:</strong> Entity exists but state cannot be determined</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <ha-icon icon="mdi:battery-off-outline" class="text-red-400"></ha-icon>
+                      <span><strong>Unavailable:</strong> Device is offline or not responding</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <ha-icon icon="mdi:battery-alert-variant-outline" class="text-yellow-400"></ha-icon>
+                      <span><strong>0% Reading:</strong> May indicate dead battery or sensor issue</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <ha-icon icon="mdi:battery-check-outline" class="text-green-400"></ha-icon>
+                      <span><strong>100% Constant:</strong> May be plugged in or sensor stuck</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <ha-icon icon="mdi:battery-question" class="text-purple-400"></ha-icon>
+                      <span><strong>No % Unit:</strong> Entity may not be a battery sensor</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Troubleshooting Tips -->
+            <div class="bg-red-500/10 border border-red-500/20 rounded-xl p-4">
+              <div class="flex items-start space-x-3">
+                <ha-icon icon="mdi:wrench" class="text-red-400 mt-0.5"></ha-icon>
+                <div class="text-base text-red-300">
+                  <p class="font-medium mb-1">Troubleshooting Tips</p>
+                  <ul class="space-y-1 text-sm text-red-200/80">
+                    <li>• <strong>Unavailable:</strong> Check device connectivity and power</li>
+                    <li>• <strong>0% for >24h:</strong> Replace battery or check sensor</li>
+                    <li>• <strong>100% constant:</strong> Verify device isn't always plugged in</li>
+                    <li>• <strong>Unknown state:</strong> Reload integration or restart device</li>
+                    <li>• <strong>No % unit:</strong> Check if entity is actually a battery sensor</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Maintenance Schedule -->
+            <div class="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+              <div class="flex items-start space-x-3">
+                <ha-icon icon="mdi:calendar-check" class="text-green-400 mt-0.5"></ha-icon>
+                <div class="text-base text-green-300">
+                  <p class="font-medium mb-1">Recommended Maintenance</p>
+                  <ul class="space-y-1 text-sm text-green-200/80">
+                    <li>• <strong>Weekly:</strong> Review misreporting sensors</li>
+                    <li>• <strong>Monthly:</strong> Check all battery levels</li>
+                    <li>• <strong>Quarterly:</strong> Replace batteries below 30%</li>
+                    <li>• <strong>Yearly:</strong> Replace all non-rechargeable batteries</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+- type: grid
+  cards:
+    - type: heading
+      heading: New section
+    - type: custom:tailwindcss-template-card
+      content: >
+        <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+        border-gray-700/50">
+          <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+            <ha-icon icon="mdi:router-wireless" class="mr-2 text-teal-400"></ha-icon>
+            IoT & Smart Devices
+          </h3>
+          
+          <div class="space-y-3">
+            <!-- Template for IoT devices -->
+            <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center space-x-3">
+                  <ha-icon icon="mdi:remote" class="text-purple-400"></ha-icon>
+                  <span class="text-white font-medium">Smart Remotes & Sensors</span>
+                </div>
+                <div class="bg-gray-500/20 text-gray-300 px-2 py-1 rounded-full text-sm">
+                  No entities configured
+                </div>
+              </div>
+              
+              <div class="text-sm text-gray-400 mb-2">
+                Add battery entities for: motion sensors, door sensors, remote controls, smart switches
+              </div>
+              
+              <!-- Placeholder -->
+              <div class="w-full bg-gray-700 rounded-full h-2">
+                <div class="h-full bg-gray-600 rounded-full" style="width: 0%;"></div>
+              </div>
+            </div>
+            
+            <!-- Battery Health Tips -->
+            <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4">
+              <div class="flex items-start space-x-3">
+                <ha-icon icon="mdi:lightbulb" class="text-yellow-400 mt-0.5"></ha-icon>
+                <div class="text-base text-yellow-300">
+                  <p class="font-medium mb-1">Battery Health Tips</p>
+                  <ul class="space-y-1 text-sm text-yellow-200/80">
+                    <li>• Replace batteries when below 20%</li>
+                    <li>• Check IoT devices monthly</li>
+                    <li>• Keep spare batteries for critical devices</li>
+                    <li>• Monitor trends for early replacement</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    - type: custom:auto-entities
+      card:
+        type: entities
+        title: Potentially Misreporting Batteries
+        class: bg-gray-800 rounded-2xl shadow-2xl border border-gray-700/50
+      filter:
+        include:
+          - entity_id: "*battery*"
+            state: unknown
+          - entity_id: "*battery*"
+            state: unavailable
+          - entity_id: "*battery*"
+            state: "0"
+          - entity_id: "*battery*"
+            state: "100"
+          - entity_id: "*battery*"
+            not:
+              attributes:
+                unit_of_measurement: "%"
+        exclude: []
+      sort:
+        method: state
+        reverse: true
+      show_empty: true
+      empty_message: ✅ All battery sensors reporting normally
+- type: grid
+  cards:
+    - type: heading
+      heading: New section
+    - type: custom:auto-entities
+      card:
+        type: entities
+        title: Misreporting Battery Entity IDs
+        show_header_toggle: false
+        class: bg-gray-800 rounded-2xl shadow-2xl border border-gray-700/50
+      filter:
+        include:
+          - entity_id: "*battery*"
+            state: unknown
+            options:
+              name: this.entity_id
+              secondary_info: last-changed
+              icon: mdi:battery-unknown
+          - entity_id: "*battery*"
+            state: unavailable
+            options:
+              name: this.entity_id
+              secondary_info: last-changed
+              icon: mdi:battery-off-outline
+          - entity_id: "*battery*"
+            state: "0"
+            options:
+              name: this.entity_id
+              secondary_info: last-changed
+              icon: mdi:battery-alert-variant-outline
+          - entity_id: "*battery*"
+            state: "100"
+            options:
+              name: this.entity_id
+              secondary_info: last-changed
+              icon: mdi:battery-check-outline
+          - entity_id: "*battery*"
+            not:
+              attributes:
+                unit_of_measurement: "%"
+            options:
+              name: this.entity_id
+              secondary_info: entity-id
+              icon: mdi:battery-question
+        exclude: []
+      sort:
+        method: state
+        reverse: true
+      show_empty: true
+      empty_message: ✅ No misreporting battery entities detected

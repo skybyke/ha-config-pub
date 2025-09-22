@@ -1,0 +1,39 @@
+# ==============================================================================
+# Debug File Save Issue
+# ==============================================================================
+# Minimal test to debug the file save command
+# ==============================================================================
+
+debug_file_save:
+  alias: "🔍 Debug File Save"
+  description: "Debug why files aren't being saved"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Starting Debug"
+        message: "Testing basic file operations"
+        notification_id: debug_start
+    
+    # First, test basic echo to a file
+    - service: shell_command.test_simple_command
+      response_variable: basic_test
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Basic Test Result"
+        message: |
+          Basic shell command works: {{ 'Yes' if basic_test else 'No' }}
+        notification_id: debug_basic
+    
+    # Test creating a simple text file
+    - variables:
+        test_text: "Hello World"
+        simple_filename: "debug_test.txt"
+    
+    - service: persistent_notification.create
+      data:
+        title: "🔍 About to Create Test File"
+        message: |
+          Creating: /config/www/tts_cache/{{ simple_filename }}
+          Content: {{ test_text }}
+        notification_id: debug_about_to_create

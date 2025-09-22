@@ -1,0 +1,1257 @@
+- alias: Bedroom Auto On-Off
+  conditions:
+  - after: 09:00:00
+    before: '21:30:00'
+    condition: time
+    enabled: true
+  description: ''
+  id: '1731281845125'
+  mode: single
+  triggers:
+  - enabled: true
+    entity_id:
+    - binary_sensor.bedroom_door_contact
+    id: door-open
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.bedroom_motion_occupancy
+    for:
+      hours: 1
+      minutes: 0
+      seconds: 0
+    id: clear
+    to: 'off'
+    trigger: state
+  - entity_id:
+    - binary_sensor.bathroom_motion_occupancy
+    for:
+      hours: 0
+      minutes: 45
+      seconds: 0
+    id: clear
+    to: 'off'
+    trigger: state
+  - entity_id:
+    - binary_sensor.bedroom_motion_occupancy
+    id: detected
+    to: 'on'
+    trigger: state
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - detected
+        - door-open
+      sequence:
+      - choose:
+        - conditions:
+          - after: 05:00:00
+            before: 07:00:00
+            condition: time
+            weekday:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+          sequence:
+          - action: light.turn_on
+            data:
+              brightness_pct: 41
+            metadata: {}
+            target:
+              device_id:
+              - 046df1e41343dfa52b914d1eaf227273
+              - 2ca34ad34a6670553e0f16b5cd7c5d1f
+              - 741499790b4ff11af477bcc2ccb267a5
+          - action: light.turn_on
+            data:
+              brightness_pct: 60
+            metadata: {}
+            target:
+              device_id:
+              - 2d813b9d2e28d93742849066769e81ff
+        - conditions:
+          - after: 07:00:00
+            before: '18:00:00'
+            condition: time
+            weekday:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+          sequence:
+          - action: light.turn_on
+            data:
+              brightness_pct: 100
+            metadata: {}
+            target:
+              device_id:
+              - 2d813b9d2e28d93742849066769e81ff
+              entity_id: light.bedroom_dresser_light
+        - conditions:
+          - after: '18:00:00'
+            before: '22:00:00'
+            condition: time
+            weekday:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+          sequence:
+          - action: light.turn_on
+            data:
+              brightness_pct: 40
+            metadata: {}
+            target:
+              entity_id:
+              - light.bedroom_dresser_light
+              - light.bedroom_cck_bedside_light
+              - light.bedroom_mjk_bedside
+              - light.bathroom_overhead_lights_2
+        - conditions:
+          - after: '22:00:00'
+            before: 04:00:00
+            condition: time
+            weekday:
+            - mon
+            - tue
+            - wed
+            - thu
+            - fri
+            - sat
+            - sun
+          sequence:
+          - action: light.turn_on
+            data:
+              brightness_pct: 1
+            metadata: {}
+            target:
+              entity_id: light.bedroom_mjk_bedside
+          - delay:
+              hours: 0
+              milliseconds: 0
+              minutes: 0
+              seconds: 30
+          - action: light.turn_off
+            data: {}
+            metadata: {}
+            target:
+              entity_id: light.bedroom_mjk_bedside
+    - conditions:
+      - condition: trigger
+        id:
+        - clear
+      sequence:
+      - action: light.turn_off
+        data: {}
+        metadata: {}
+        target:
+          device_id:
+          - e79f4cccee9c7d12647647b95533880d
+          - 046df1e41343dfa52b914d1eaf227273
+          - 2ca34ad34a6670553e0f16b5cd7c5d1f
+          - 741499790b4ff11af477bcc2ccb267a5
+          - 2d813b9d2e28d93742849066769e81ff
+          - df466a07fba5e59d856b0c0476a1d7ef
+          entity_id:
+          - light.bedroom_lights
+- alias: Auto Eve Assist
+  conditions:
+  - attribute: elevation
+    below: 10
+    condition: numeric_state
+    entity_id: sun.sun
+  description: ''
+  id: '1731360098357'
+  mode: single
+  triggers:
+  - entity_id:
+    - binary_sensor.front_door
+    to: 'on'
+    trigger: state
+  actions:
+  - action: light.turn_on
+    data:
+      brightness_pct: 100
+      transition: 3
+    metadata: {}
+    target:
+      area_id:
+      - garage
+      - front
+      device_id:
+      - 236f39a821c9bfef7f19a4ceb1ea5066
+      - 5299ce2dd2a4efa4fd54c8272f60f4b4
+      - 32ea6d839fba704deed56f3c87b5d44c
+      - 3bd49fd2a10fcae25c52fe5fad75eba4
+      - 0998bf022d693f5520eabaa7074eeff3
+      entity_id:
+      - light.Childs_bathroom_light_5
+      - light.porch_string_lights
+  - delay:
+      hours: 0
+      milliseconds: 0
+      minutes: 10
+      seconds: 0
+  - action: light.turn_off
+    data:
+      transition: 3
+    metadata: {}
+    target:
+      area_id:
+      - porch
+      device_id:
+      - 561f24bd41e23fe9f76823169bed5d00
+  - action: light.turn_on
+    data:
+      brightness_pct: 48
+      transition: 5
+    metadata: {}
+    target:
+      area_id: front
+- alias: Childs Bathroom Fan - Auto Off
+  conditions: []
+  description: ''
+  id: '1731929957955'
+  mode: single
+  triggers:
+  - entity_id:
+    - fan.Childs_bathroom_fan
+    for:
+      hours: 0
+      minutes: 30
+      seconds: 0
+    to: 'on'
+    trigger: state
+  actions:
+  - action: fan.turn_off
+    data: {}
+    metadata: {}
+    target:
+      entity_id: fan.Childs_bathroom_fan
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - High
+      sequence:
+      - device_id: 181fa316f44997334c311617e79ff259
+        domain: switch
+        entity_id: 62f20e2c011305f5a122e83abe1fd85d
+        type: turn_off
+    - conditions:
+      - condition: trigger
+        id:
+        - Low
+      sequence:
+      - device_id: 181fa316f44997334c311617e79ff259
+        domain: switch
+        entity_id: 62f20e2c011305f5a122e83abe1fd85d
+        type: turn_on
+  alias: Wall Panel Charge Cycle
+  conditions: []
+  description: ''
+  id: '1734611585314'
+  mode: single
+  triggers:
+  - above: 89
+    entity_id:
+    - sensor.wall_panel_battery
+    id: High
+    trigger: numeric_state
+  - below: 12
+    entity_id:
+    - sensor.wall_panel_battery
+    id: Low
+    trigger: numeric_state
+  - below: 5
+    enabled: true
+    entity_id:
+    - sensor.wall_panel_battery
+    id: Low
+    trigger: numeric_state
+  - below: 4
+    enabled: true
+    entity_id:
+    - sensor.wall_panel_battery
+    id: Low
+    trigger: numeric_state
+- actions:
+  - action: system_log.write
+    data:
+      level: info
+      message: "{% if trigger.event.data.species is defined %}\n  {{ trigger.event.data.species\
+        \ }} visited at {{ now().strftime('%Y-%m-%d %H:%M:%S') }}\n{% else %}\n  Unknown\
+        \ bird visited at {{ now().strftime('%Y-%m-%d %H:%M:%S') }}\n{% endif %}\n"
+  - action: homeassistant.update_entity
+    target:
+      entity_id: sensor.total_bird_visits_today
+  - action: input_text.set_value
+    data:
+      value: "{% set current_list = states('input_text.bird_species_list') | default('[]')\
+        \ | from_json %} {% if trigger.event.data.species is defined %}\n  {% set\
+        \ new_species = trigger.event.data.species %}\n  {% if new_species not in\
+        \ current_list %}\n    {{ (current_list + [new_species]) | tojson }}\n  {%\
+        \ else %}\n    {{ current_list | tojson }}\n  {% endif %}\n{% else %}\n  {{\
+        \ current_list | tojson }}\n{% endif %}\n"
+    target:
+      entity_id: input_text.bird_species_list
+  alias: Bird Visit Logger
+  conditions:
+  - condition: template
+    value_template: "{{ \n  trigger.event.data is defined \n  and trigger.event.data.postcard\
+      \ is defined \n  and trigger.event.data.postcard.id is defined\n  and trigger.event.data.postcard.device_id\
+      \ is defined\n}}\n"
+  id: '1736602947668'
+  triggers:
+  - event_type: birdbuddy_new_postcard_sighting
+    trigger: event
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - nintendo_switch
+      sequence:
+      - else:
+        - action: asusrouter.device_internet_access
+          data:
+            entities:
+            - device_tracker.nintendo_switch
+            state: block
+          metadata: {}
+        if:
+        - condition: state
+          entity_id: input_boolean.internet_nintendo_switch
+          state: 'on'
+        then:
+        - action: asusrouter.device_internet_access
+          data:
+            entities:
+            - device_tracker.nintendo_switch
+            state: allow
+          metadata: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - kitchen_hub
+      sequence:
+      - else:
+        - action: asusrouter.device_internet_access
+          data:
+            entities:
+            - device_tracker.kitchen_hub
+            state: block
+          metadata: {}
+        if:
+        - condition: state
+          entity_id: input_boolean.internet_kitchen_hub
+          state: 'on'
+        then:
+        - action: asusrouter.device_internet_access
+          data:
+            entities:
+            - device_tracker.kitchen_hub
+            state: allow
+          metadata: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - Childs_iphone
+      sequence:
+      - else:
+        - action: asusrouter.device_internet_access
+          data:
+            entities:
+            - device_tracker.unknown
+            state: block
+          metadata: {}
+        if:
+        - condition: state
+          entity_id: input_boolean.internet_Childs_iphone
+          state: 'on'
+        then:
+        - action: asusrouter.device_internet_access
+          data:
+            entities:
+            - device_tracker.unknown
+            state: allow
+          metadata: {}
+  alias: Internet Access Toggler
+  conditions: []
+  description: ''
+  id: '1737662569596'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_boolean.internet_nintendo_switch
+    id: nintendo_switch
+    trigger: state
+  - entity_id:
+    - input_boolean.internet_kitchen_hub
+    id: kitchen_hub
+    trigger: state
+  - entity_id:
+    - input_boolean.internet_Childs_iphone
+    id: Childs_iphone
+    trigger: state
+- actions:
+  - action: persistent_notification.create
+    data:
+      message: 'Topic: {{ trigger.topic }} Payload: {{ trigger.payload }}
+
+        '
+      title: MQTT Message Detected
+  alias: Find Button MQTT Topic
+  description: ''
+  id: find_button_topic
+  triggers:
+  - topic: zigbee2mqtt/#
+    trigger: mqtt
+- actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "1_single" }}'
+      sequence:
+      - action: scene.turn_on
+        target:
+          entity_id: scene.Users_office_low
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "2_single" }}'
+      sequence:
+      - action: scene.turn_on
+        target:
+          entity_id: scene.Users_office_medium
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "3_single" }}'
+      sequence:
+      - action: scene.turn_on
+        target:
+          entity_id: scene.Users_office_high
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "4_single" }}'
+      sequence:
+      - action: scene.turn_on
+        target:
+          entity_id: scene.Users_office_groovy
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "1_double" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 1 Double Press - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "2_double" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 2 Double Press - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "3_double" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 3 Double Press - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "4_double" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 4 Double Press - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "1_hold" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 1 Hold - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "2_hold" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 2 Hold - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "3_hold" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 3 Hold - Action not configured
+          title: Button Press
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.payload == "4_hold" }}'
+      sequence:
+      - action: persistent_notification.create
+        data:
+          message: Button 4 Hold - Action not configured
+          title: Button Press
+  alias: MQTT Button Controller
+  conditions: []
+  description: MQTT Button Controller
+  id: '1738200837914'
+  mode: single
+  triggers:
+  - topic: zigbee2mqtt/Users Office 4-Button Controller/action
+    trigger: mqtt
+- actions:
+  - action: scene.turn_on
+    data:
+      transition: 5
+    metadata: {}
+    target:
+      entity_id: scene.living_area_medium
+  alias: 'Living Area Movietime Complete '
+  conditions:
+  - condition: template
+    value_template: '{% set scene_last_activated = states.scene.living_area_movie_time.last_changed
+      %} {% set hours_since = ((now() - scene_last_activated).total_seconds() / 3600)
+      | float %} {{ hours_since <= 4 }}'
+  description: ''
+  id: '1738426222085'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_boolean.tv_upstairs_art_mode
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.upstairs_tv_art_mode_status
+    to: 'on'
+    trigger: state
+- actions:
+  - action: media_player.media_stop
+    data: {}
+    target:
+      entity_id: media_player.kitchen_display
+  - action: system_log.write
+    data:
+      level: info
+      message: 'Screentime Enforced: Kitchen Video Turned Off'
+    enabled: true
+  - service: script.amanda_speak
+    data:
+      message: Video content is currently disabled for the kitchen hub.
+      media_player: media_player.kitchen_display
+  alias: Kitchen Display Movie Auto-Stop
+  conditions:
+  - condition: or
+    conditions:
+    - attribute: media_content_type
+      condition: state
+      entity_id: media_player.kitchen_display
+      state: movie
+    - attribute: media_content_type
+      condition: state
+      entity_id: media_player.kitchen_display
+      state: tvshow
+    - attribute: media_content_type
+      condition: state
+      entity_id: media_player.kitchen_display
+      state: video
+  description: Stops movie playback after 5 seconds and returns to home screen
+  id: '1740588498993'
+  mode: restart
+  triggers:
+  - entity_id:
+    - media_player.kitchen_display
+    for:
+      hours: 0
+      minutes: 0
+      seconds: 10
+    to: playing
+    trigger: state
+- actions:
+  - action: input_text.set_value
+    data:
+      value: "{% set entity_picture = state_attr('trigger.entity_id', 'entity_picture')\
+        \ %} {% if entity_picture %}\n  {{ entity_picture }}\n{% else %}\n  {{ \"\"\
+        \ }}\n{% endif %}"
+    target:
+      entity_id: input_text.bird_buddy_full_url
+  alias: Store Bird Buddy URL
+  description: Stores the full Bird Buddy image URL in an input_text
+  id: store_bird_buddy_url
+  triggers:
+  - entity_id: sensor.bird_buddy_recent_visitor
+    trigger: state
+- actions:
+  - variables:
+      calendar_entity: calendar.mca_family_gmail_com
+  - action: calendar.get_events
+    data:
+      duration:
+        hours: 72
+    response_variable: agenda
+    target:
+      entity_id: '{{ calendar_entity }}'
+  - event: update_upcoming_calendar
+    event_data:
+      events: "{% set events_out = [] %} {% if agenda is defined and agenda[calendar_entity]\
+        \ is defined and agenda[calendar_entity].events %}\n  {% set events = agenda[calendar_entity].events\
+        \ %}\n  {% for event in events %}\n    {% set events_out = events_out + [{\n\
+        \        'summary': event.summary,\n        'start': event.start,\n      \
+        \  'end': event.end,\n        'location': event.location | default(''),\n\
+        \        'description': event.description | default('')\n      }] %}\n  {%\
+        \ endfor %}\n{% endif %} {{ events_out }} # Pass the list directly in the\
+        \ event data\n"
+  alias: Fetch Calendar Events 3
+  conditions: []
+  description: Fetches calendar events and fires an event
+  id: '1744819903186'
+  mode: single
+  triggers:
+  - at: '23:55:00'
+    trigger: time
+  - event: start
+    trigger: homeassistant
+  - event_type: event_template_reloaded
+    trigger: event
+- actions:
+  - action: input_text.set_value
+    data:
+      entity_id: input_text.weather_summary
+      value: '{{ trigger.payload }}'
+  alias: Store Weather Summary
+  description: Store Weather Summary
+  id: '1744860931291'
+  triggers:
+  - topic: home/weather/summary
+    trigger: mqtt
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekday Morning
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekday Morning
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekday Daytime
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekday Daytime
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekday Evening
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekday Evening
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekday Late Evening
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekday Late Evening
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+  alias: Set Wall Panel Mode - Weekday
+  conditions:
+  - condition: time
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+  description: Set Wall Panel Mode
+  id: '1745199337660'
+  mode: single
+  triggers:
+  - at: 07:00:00
+    id: Weekday Morning
+    trigger: time
+  - at: 08:45:00
+    id: Weekday Daytime
+    trigger: time
+  - at: '15:30:00'
+    id: After School
+    trigger: time
+  - at: '19:00:00'
+    id: Weekday Evening
+    trigger: time
+  - at: '21:30:00'
+    id: Weekday Late Evening
+    trigger: time
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekend Morning
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekend Morning
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekend Daytime
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekend Daytime
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - Weekend Evening
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekend Evening
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+    - conditions:
+      - condition: trigger
+        id:
+        - WeekendLate Evening
+      sequence:
+      - action: select.select_option
+        data:
+          option: Weekend Late Evening
+        metadata: {}
+        target:
+          entity_id: input_select.wall_panel_mode
+  alias: Set Wall Panel Mode - Weekend
+  conditions:
+  - condition: time
+    weekday:
+    - sat
+    - sun
+  description: Set Wall Panel Mode on the Weekend
+  id: '1745200600650'
+  mode: single
+  triggers:
+  - at: 07:00:00
+    id: Weekend Morning
+    trigger: time
+  - at: 08:45:00
+    id: Weekend Daytime
+    trigger: time
+  - at: '19:00:00'
+    id: Evening
+    trigger: time
+  - at: '21:30:00'
+    id: Late Evening
+    trigger: time
+- actions:
+  - action: shell_command.nightly_backup
+  - action: persistent_notification.create
+    data:
+      message: Nightly backup completed at {{ now().strftime('%H:%M') }}.
+      title: Configuration Backup
+  alias: Nightly Backup to Github
+  description: Backup configuration to GitHub every night
+  id: '1745458480788'
+  triggers:
+  - at: 03:00:00
+    trigger: time
+- actions:
+  - action: browser_mod.navigate
+    data:
+      deviceID:
+      - wall-panel-app
+      navigation_path: /lovelace-morning
+  alias: Change iPad View
+  description: ''
+  id: '1746382150708'
+  mode: single
+  triggers:
+  - at: 07:00:00
+    trigger: time
+- actions:
+  - choose:
+    - conditions:
+      - after: 04:59:59
+        before: '12:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.wall_panel_view_selector
+          option: morning
+    - conditions:
+      - after: '12:00:00'
+        before: '15:30:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.wall_panel_view_selector
+          option: day
+    - conditions:
+      - after: '15:30:00'
+        before: '19:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.wall_panel_view_selector
+          option: after-school
+    - conditions:
+      - after: '19:00:00'
+        before: '21:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.wall_panel_view_selector
+          option: evening
+    - conditions:
+      - after: '21:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.wall_panel_view_selector
+          option: night
+  alias: Set Dashboard View based on Time
+  description: ''
+  id: '1746383054096'
+  mode: single
+  triggers:
+  - at: 07:00:00
+    trigger: time
+  - at: '12:00:00'
+    trigger: time
+  - at: '15:30:00'
+    trigger: time
+  - at: '19:00:00'
+    trigger: time
+  - at: '21:00:00'
+    trigger: time
+- actions:
+  - action: browser_mod.navigate
+    data:
+      browser_id: kiosk2-kiosker
+      path: "{% set view = states('input_select.wall_panel_view_selector') %} /dashboard-familys/{{\
+        \ view }}      \n"
+  alias: Navigate Wall-Panel to Selected View
+  description: ''
+  id: '1746383126616'
+  mode: single
+  triggers:
+  - entity_id: input_select.wall_panel_view_selector
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - after: 05:59:59
+        before: '12:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.dashboard_view_selector
+          option: morning
+    - conditions:
+      - after: '12:00:00'
+        before: '15:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.dashboard_view_selector
+          option: day
+    - conditions:
+      - after: '15:00:00'
+        before: '19:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.dashboard_view_selector
+          option: after_school
+    - conditions:
+      - after: '19:00:00'
+        before: '22:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.dashboard_view_selector
+          option: evening
+    - conditions:
+      - after: '22:00:00'
+        condition: time
+      sequence:
+      - action: input_select.select_option
+        data:
+          entity_id: input_select.dashboard_view_selector
+          option: night
+  alias: Set Wall-Panel View Based on Time
+  description: ''
+  id: '1746384041522'
+  mode: single
+  triggers:
+  - at: 06:00:00
+    trigger: time
+  - at: '12:00:00'
+    trigger: time
+  - at: '15:00:00'
+    trigger: time
+  - at: '19:00:00'
+    trigger: time
+  - at: '22:00:00'
+    trigger: time
+- actions:
+  - action: media_player.play_media
+    data:
+      media_content_id: KEY_POWER
+      media_content_type: send_key
+    target:
+      entity_id: media_player.tv_upstairs_sts
+  alias: Send Power Button
+  conditions: []
+  description: ''
+  id: '1746478838696'
+  mode: single
+  triggers:
+  - entity_id:
+    - input_button.press_upstairs_tv_power
+    trigger: state
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - Motion Detected
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness_pct: 100
+        metadata: {}
+        target:
+          area_id: Childs_bathroom
+    - conditions:
+      - condition: trigger
+        id:
+        - Motion Clear
+      sequence:
+      - action: light.turn_off
+        data:
+          transition: 5
+        metadata: {}
+        target:
+          area_id: Childs_bathroom
+  alias: Childs Bathroom Auto On-Off
+  conditions: []
+  description: ''
+  id: '1746581423798'
+  mode: single
+  triggers:
+  - entity_id:
+    - binary_sensor.bathroom_motion_occupancy
+    from: 'off'
+    id: Motion Detected
+    to: 'on'
+    trigger: state
+  - entity_id:
+    - binary_sensor.Childs_bathroom_motion_occupancy
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+    id: Motion Clear
+    to: 'off'
+    trigger: state
+  - enabled: false
+    entity_id:
+    - light.Childs_bathroom_light_5
+    for:
+      hours: 0
+      minutes: 20
+      seconds: 0
+    id: On for 20min
+    to: 'on'
+    trigger: state
+- actions:
+  - action: script.list_stale_entities_notification
+  alias: Weekly Stale Entities Report
+  conditions:
+  - condition: time
+    weekday:
+    - sun
+  description: ''
+  id: '1746676638343'
+  triggers:
+  - at: 03:00:00
+    trigger: time
+- actions:
+  - variables:
+      item_number: '{{ todo_entity.split(''_'')[-1] }}'
+      todo_entity: '{{ states(''input_text.last_completed_todo'') }}'
+  - action: input_select.select_option
+    data:
+      option: approved
+    target:
+      entity_id: '{{ todo_entity }}'
+  - action: notify.mobile_app_device
+    data:
+      data:
+        thread-id: todo-completion
+      message: '"{{ states(todo_entity.replace(''input_select.todo_status_'', ''input_text.todo_item_''))
+        }}" has been approved!
+
+        '
+      title: Todo Approved ✅
+  alias: Handle Todo Approval
+  conditions: []
+  description: Handles approval of completed todo items
+  id: '1748549182954'
+  mode: single
+  triggers:
+  - event_data:
+      action: APPROVE_TODO
+    event_type: mobile_app_notification_action
+    trigger: event
+- actions:
+  - action: assist_pipeline.run
+    data:
+      end_stage: tts
+      pipeline: preferred
+      start_stage: stt
+  alias: Keyboard Trigger Jarvis
+  description: ''
+  id: keyboard_trigger_jarvis
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    trigger: webhook
+    webhook_id: start_jarvis_listen
+- actions:
+  - action: scene.turn_on
+    target:
+      entity_id: scene.{{ trigger.data.scene_name }}
+  alias: webhook_test
+  description: ''
+  id: webhook_lighting
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    trigger: webhook
+    webhook_id: webhook_test
+- actions:
+  - action: scene.turn_on
+    data: {}
+    target:
+      entity_id: scene.Users_office_groovy
+  alias: Webhook - Activate User's Office Groovy Scene
+  conditions: []
+  description: Triggers groovy scene via webhook
+  id: webhook_Users_office_groovy
+  mode: single
+  triggers:
+  - allowed_methods:
+    - GET
+    - POST
+    - PUT
+    local_only: false
+    trigger: webhook
+    webhook_id: activate_groovy_scene
+- actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.query.scene == ''groovy'' }}'
+      sequence:
+      - action: scene.turn_on
+        data: {}
+        target:
+          entity_id: scene.Users_office_groovy
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.query.scene == ''low'' }}'
+      sequence:
+      - action: scene.turn_on
+        data: {}
+        target:
+          entity_id: scene.Users_office_low
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.query.scene == ''medium'' }}'
+      sequence:
+      - action: scene.turn_on
+        data: {}
+        target:
+          entity_id: scene.Users_office_medium
+    - conditions:
+      - condition: template
+        value_template: '{{ trigger.query.scene == ''high'' }}'
+      sequence:
+      - action: scene.turn_on
+        data: {}
+        target:
+          entity_id: scene.Users_office_high
+    default:
+    - action: persistent_notification.create
+      data:
+        message: 'Scene ''{{ trigger.query.scene | default(''none'') }}'' not found.
+          Available: groovy, low, medium, high'
+        title: Invalid Scene
+  - condition: template
+    value_template: '{{ trigger.query.scene in [''groovy'', ''low'', ''medium'', ''high'']
+      }}'
+  - action: persistent_notification.create
+    data:
+      message: '{{ trigger.query.scene | title }} scene activated!'
+      title: Scene Activated
+  alias: Webhook - Office Scene Controller
+  conditions: []
+  description: Control multiple office scenes via webhook
+  id: webhook_office_scenes
+  mode: single
+  triggers:
+  - allowed_methods:
+    - GET
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: office_scenes
+- actions:
+  - action: remote.send_command
+    data:
+      command: false
+      delay_secs: 0.4
+      device: ceiling_fan
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Fan Off'
+  conditions: []
+  description: ''
+  id: ceiling_fan-off
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: ceiling_fan-off-oznTpKyRkPXp3R1qn6CDKx91
+- actions:
+  - action: remote.send_command
+    data:
+      command: low
+      delay_secs: 0.4
+      device: ceiling_fan
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Fan Low'
+  conditions: []
+  description: ''
+  id: ceiling_fan-low
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: ceiling_fan-low-oznTpKyRkPXp3R1qn6CDKx91
+- actions:
+  - action: remote.send_command
+    data:
+      command: medium
+      delay_secs: 0.4
+      device: ceiling_fan
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Fan medium'
+  conditions: []
+  description: ''
+  id: ceiling_fan-medium
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: ceiling_fan-medium-oznTpKyRkPXp3R1qn6CDKx91
+- actions:
+  - action: remote.send_command
+    data:
+      command: high
+      delay_secs: 0.4
+      device: ceiling_fan
+      hold_secs: 0
+      num_repeats: 1
+    metadata: {}
+    target:
+      entity_id: remote.office_remote
+  alias: 'Webhook: Fan high'
+  conditions: []
+  description: ''
+  id: ceiling_fan-high
+  mode: single
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    trigger: webhook
+    webhook_id: ceiling_fan-high-oznTpKyRkPXp3R1qn6CDKx91

@@ -1,0 +1,79 @@
+alert.Childs_bedroom_window_open:
+  friendly_name: Child's Bedroom Window Open
+  icon: mdi:window-open
+  alert_level: warning
+
+alert.Childs_watch_battery_critical:
+  friendly_name: Child's Watch Battery Critical
+  icon: mdi:battery-alert
+  alert_level: error
+
+alert.Childs_watch_battery_warning:
+  friendly_name: Child's Watch Battery Low
+  icon: mdi:battery-10
+  alert_level: warning
+
+alert.bird_buddy_battery_dead:
+  friendly_name: Bird Buddy Battery DEAD
+  icon: mdi:battery-off
+  alert_level: error
+
+alert.bird_buddy_battery_low:
+  friendly_name: Bird Buddy Battery Low
+  icon: mdi:battery-10
+  alert_level: warning
+
+alert.downstairs_windows_open:
+  friendly_name: Downstairs Windows Open
+  icon: mdi:window-open
+  alert_level: warning
+
+alert.eva_battery_low_warning:
+  friendly_name: Eva Battery Low
+  icon: mdi:battery-10
+  alert_level: warning
+
+alert.eva_tire_pressure_front_left:
+  friendly_name: Eva Tire Pressure Front Left Low
+  icon: mdi:car-tire-alert
+  alert_level: warning
+
+alert.eva_tire_pressure_front_right:
+  friendly_name: Eva Tire Pressure Front Right Low
+  icon: mdi:car-tire-alert
+  alert_level: warning
+
+alert.eva_tire_pressure_rear_left:
+  friendly_name: Eva Tire Pressure Rear Left Low
+  icon: mdi:car-tire-alert
+  alert_level: warning
+
+alert.eva_tire_pressure_rear_right:
+  friendly_name: Eva Tire Pressure Rear Right Low
+  icon: mdi:car-tire-alert
+  alert_level: warning
+
+alert.garbage_pickup_today:
+  friendly_name: Garbage Day Today
+  icon: mdi:trash-can
+  alert_level: info
+
+alert.garbage_pickup_tomorrow:
+  friendly_name: Garbage Day Tomorrow
+  icon: mdi:trash-can
+  alert_level: info
+
+alert.multiple_windows_open:
+  friendly_name: Multiple Windows Open
+  icon: mdi:window-open-variant
+  alert_level: warning
+
+alert.recycling_pickup_today:
+  friendly_name: Recycling Day Today
+  icon: mdi:recycle
+  alert_level: info
+
+alert.recycling_pickup_tomorrow:
+  friendly_name: Recycling Day Tomorrow
+  icon: mdi:recycle
+  alert_level: info

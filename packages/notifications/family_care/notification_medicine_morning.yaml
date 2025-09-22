@@ -1,0 +1,209 @@
+# =============================================================================
+# MORNING MEDICINE PACKAGE
+# =============================================================================
+# Complete morning medicine reminder system with notifications and tracking
+# Self-contained package with all required components
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  Child_medicine_morning_taken:
+    name: "Child Medicine Morning Taken"
+    icon: mdi:pill
+
+  Child_medicine_morning_skipped:
+    name: "Child Medicine Morning Skipped"
+    icon: mdi:pill-off
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  morning_medicine_reminder:
+    alias: "Morning Medicine Reminder"
+    description: "Send morning medicine notification with action buttons"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "💊 Morning Medicine"
+          message: "Has Child taken his morning medicine?"
+          data:
+            tag: "morning_medicine"
+            priority: "default"
+            actions:
+              - action: "MEDICINE_TAKEN"
+                title: "✅ Yes, taken"
+              - action: "MEDICINE_SNOOZE_5M"
+                title: "⏰ Ask in 5 min"
+              - action: "MEDICINE_SKIP"
+                title: "⏭️ Skip today"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "💊 Morning Medicine"
+          message: "Has Child taken his morning medicine?"
+          data:
+            tag: "morning_medicine"
+            priority: "default"
+            actions:
+              - action: "MEDICINE_TAKEN"
+                title: "✅ Yes, taken"
+              - action: "MEDICINE_SNOOZE_5M"
+                title: "⏰ Ask in 5 min"
+              - action: "MEDICINE_SKIP"
+                title: "⏭️ Skip today"
+
+      - service: logbook.log
+        data:
+          name: "Morning Medicine"
+          message: "Morning medicine reminder sent"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Morning medicine reminder - weekends only at 10:00 AM
+  - id: morning_medicine_weekends
+    alias: "Morning Medicine - Weekend Reminder"
+    description: "Send morning medicine reminder at 10:00 AM on weekends only"
+    trigger:
+      - platform: time
+        at: "10:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - sat
+          - sun
+      - condition: state
+        entity_id: input_boolean.Child_medicine_morning_taken
+        state: 'off'
+      - condition: state
+        entity_id: input_boolean.Child_medicine_morning_skipped
+        state: 'off'
+    action:
+      - service: script.morning_medicine_reminder
+
+  # Handle notification action responses
+  - id: morning_medicine_responses
+    alias: "Morning Medicine - Handle Responses"
+    description: "Process responses from morning medicine notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "MEDICINE_TAKEN"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "MEDICINE_SNOOZE_5M"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "MEDICINE_SKIP"
+    action:
+      - choose:
+          # Medicine taken - mark as completed
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'MEDICINE_TAKEN' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.Child_medicine_morning_taken
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Morning medicine marked as taken"
+                  data:
+                    tag: "medicine_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Morning medicine marked as taken"
+                  data:
+                    tag: "medicine_confirmation"
+              - service: logbook.log
+                data:
+                  name: "Morning Medicine"
+                  message: "Medicine marked as taken via notification response"
+
+          # Snooze for 5 minutes - send reminder again
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'MEDICINE_SNOOZE_5M' }}"
+            sequence:
+              - service: logbook.log
+                data:
+                  name: "Morning Medicine"
+                  message: "Medicine reminder snoozed for 5 minutes"
+              - delay:
+                  minutes: 5
+              - condition: state
+                entity_id: input_boolean.Child_medicine_morning_taken
+                state: 'off'
+              - condition: state
+                entity_id: input_boolean.Child_medicine_morning_skipped
+                state: 'off'
+              - service: script.morning_medicine_reminder
+
+          # Skip today - mark as skipped
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'MEDICINE_SKIP' }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.Child_medicine_morning_skipped
+              - service: notify.mobile_app_device
+                data:
+                  message: "⏭️ Morning medicine skipped for today"
+                  data:
+                    tag: "medicine_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "⏭️ Morning medicine skipped for today"
+                  data:
+                    tag: "medicine_confirmation"
+              - service: logbook.log
+                data:
+                  name: "Morning Medicine"
+                  message: "Medicine marked as skipped for today"
+
+  # Reset status at midnight each day
+  - id: morning_medicine_reset
+    alias: "Morning Medicine - Reset Daily"
+    description: "Reset medicine status at midnight for the next day"
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_medicine_morning_taken
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_medicine_morning_skipped
+      - service: logbook.log
+        data:
+          name: "Morning Medicine"
+          message: "Daily medicine status reset for new day"
+
+# =============================================================================
+# SENSORS (Optional - for tracking)
+# =============================================================================
+sensor:
+  - platform: template
+    sensors:
+      morning_medicine_status:
+        friendly_name: "Morning Medicine Status"
+        value_template: >
+          {% if is_state('input_boolean.Child_medicine_morning_taken', 'on') %}
+            Taken
+          {% elif is_state('input_boolean.Child_medicine_morning_skipped', 'on') %}
+            Skipped
+          {% else %}
+            Pending
+          {% endif %}
+        icon_template: >
+          {% if is_state('input_boolean.Child_medicine_morning_taken', 'on') %}
+            mdi:pill
+          {% elif is_state('input_boolean.Child_medicine_morning_skipped', 'on') %}
+            mdi:pill-off
+          {% else %}
+            mdi:pill-multiple
+          {% endif %}

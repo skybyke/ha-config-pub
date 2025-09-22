@@ -1,0 +1,171 @@
+# User Todo Card - Compact Kid-Friendly Interface
+- type: custom:tailwindcss-template-card
+  content: >
+    <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 space-y-4 relative overflow-hidden">
+      <!-- Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-indigo-600/10"></div>
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4 relative z-10">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-purple-500/20 rounded-xl flex items-center justify-center">
+            <ha-icon icon="mdi:clipboard-check" class="text-purple-400 text-2xl"></ha-icon>
+          </div>
+          <h2 class="text-2xl font-semibold text-white">My Todo List</h2>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="flex space-x-2">
+          <div class="bg-purple-600/20 text-purple-400 px-3 py-1 rounded-full flex items-center space-x-2">
+            <ha-icon icon="mdi:clipboard-list" class="text-sm"></ha-icon>
+            <span class="text-sm font-medium">{{ states('sensor.active_todos_count') }} Tasks</span>
+          </div>
+          {% if states('sensor.required_todos_remaining') | int(0) > 0 %}
+          <div class="bg-yellow-600/20 text-yellow-400 px-3 py-1 rounded-full flex items-center space-x-2">
+            <ha-icon icon="mdi:star" class="text-sm"></ha-icon>
+            <span class="text-sm font-medium">{{ states('sensor.required_todos_remaining') }} Required</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Todo Items -->
+      {% for item_num in range(1, 11) %}
+      {% set item_entity = 'input_text.todo_item_' ~ item_num %}
+      {% set status_entity = 'input_select.todo_status_' ~ item_num %}
+      {% set required_entity = 'input_boolean.todo_required_' ~ item_num %}
+      {% set item_text = states(item_entity) %}
+      {% set item_status = states(status_entity) %}
+      {% set is_required = states(required_entity) == 'on' %}
+      
+      {% if item_text != '' and item_text != 'unknown' and item_text != 'unavailable' %}
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 relative z-10 transition-all duration-300 hover:bg-white/10">
+        <!-- Task Header -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            {% if is_required %}
+            <div class="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center">
+              <ha-icon icon="mdi:star" class="text-white text-sm"></ha-icon>
+            </div>
+            <span class="bg-yellow-500/20 text-yellow-300 px-2 py-1 rounded-full text-xs">Required</span>
+            {% else %}
+            <div class="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center">
+              <ha-icon icon="mdi:circle-outline" class="text-white text-sm"></ha-icon>
+            </div>
+            {% endif %}
+          </div>
+          <div class="flex items-center space-x-2">
+            {% if item_status == 'approved' %}
+            <ha-icon icon="mdi:check-circle" class="text-green-400 text-lg"></ha-icon>
+            <span class="text-green-300 text-sm font-medium">Great job!</span>
+            {% elif item_status == 'ready for review' %}
+            <ha-icon icon="mdi:eye" class="text-orange-400 text-lg animate-pulse"></ha-icon>
+            <span class="text-orange-300 text-sm font-medium">Waiting...</span>
+            {% else %}
+            <ha-icon icon="mdi:circle-outline" class="text-gray-400 text-lg"></ha-icon>
+            <span class="text-gray-300 text-sm font-medium">To Do</span>
+            {% endif %}
+          </div>
+        </div>
+        
+        <!-- Task Text -->
+        <div class="mb-4">
+          <p class="text-white text-base font-medium leading-relaxed">{{ item_text }}</p>
+          {% if is_required %}
+          <p class="text-yellow-300/80 text-sm mt-1">⭐ Complete this for screentime!</p>
+          {% endif %}
+        </div>
+        
+        <!-- Action Button -->
+        <div class="flex justify-center">
+          {% if item_status == 'incomplete' %}
+          <button 
+            class="w-full px-4 py-3 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 rounded-xl text-white font-semibold text-base transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
+            onclick="hass.callService('input_select', 'select_option', {entity_id: '{{ status_entity }}', option: 'ready for review'})"
+          >
+            <ha-icon icon="mdi:hand-wave" class="text-lg"></ha-icon>
+            <span>I'm Done! Ready for Review</span>
+          </button>
+          {% elif item_status == 'ready for review' %}
+          <div class="w-full flex space-x-2">
+            <button 
+              class="flex-1 px-3 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg text-white font-medium text-sm transition-all duration-300 flex items-center justify-center space-x-1"
+              onclick="hass.callService('input_select', 'select_option', {entity_id: '{{ status_entity }}', option: 'incomplete'})"
+            >
+              <ha-icon icon="mdi:arrow-left" class="text-sm"></ha-icon>
+              <span>Back to Work</span>
+            </button>
+            <div class="flex-1 px-3 py-2 bg-orange-600/30 border border-orange-500/50 rounded-lg text-orange-200 font-medium text-sm flex items-center justify-center space-x-1">
+              <ha-icon icon="mdi:clock" class="text-sm animate-spin"></ha-icon>
+              <span>Waiting for Review</span>
+            </div>
+          </div>
+          {% elif item_status == 'approved' %}
+          <div class="w-full px-4 py-3 bg-gradient-to-r from-green-600/30 to-emerald-600/30 border-2 border-green-500/50 rounded-xl text-green-200 font-semibold text-base flex items-center justify-center space-x-2">
+            <ha-icon icon="mdi:trophy" class="text-xl text-yellow-400"></ha-icon>
+            <span>Awesome Work! ✨</span>
+            <ha-icon icon="mdi:party-popper" class="text-xl text-pink-400"></ha-icon>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+
+      <!-- Motivational Footer -->
+      {% if states('sensor.active_todos_count') | int(0) == 0 %}
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/20 border-dashed text-center relative z-10">
+        <div class="text-4xl mb-2">🎮</div>
+        <p class="text-gray-300 text-base font-medium">No tasks right now!</p>
+        <p class="text-gray-400 text-sm">Time to play or ask for more todos</p>
+      </div>
+      {% elif states('sensor.required_todos_remaining') | int(0) == 0 and states('sensor.active_todos_count') | int(0) > 0 %}
+      <div class="bg-gradient-to-r from-green-600/20 to-emerald-600/20 border-2 border-green-500/30 rounded-xl p-4 text-center relative z-10">
+        <div class="text-4xl mb-2">🎉</div>
+        <p class="text-green-300 text-lg font-bold">All Required Tasks Complete!</p>
+        <p class="text-green-400 text-sm">Screentime is now unlocked! Great job! 🚀</p>
+      </div>
+      {% elif states('sensor.required_todos_remaining') | int(0) > 0 %}
+      <div class="bg-yellow-600/20 border border-yellow-500/30 rounded-xl p-4 text-center relative z-10">
+        <div class="text-2xl mb-1">⭐</div>
+        <p class="text-yellow-300 text-base font-medium">{{ states('sensor.required_todos_remaining') | int(0) }} required task{{ 's' if states('sensor.required_todos_remaining') | int(0) != 1 else '' }} left</p>
+        <p class="text-yellow-400 text-xs">Complete these to unlock screentime!</p>
+      </div>
+      {% endif %}
+    </div>
+  entities:
+    - sensor.active_todos_count
+    - sensor.required_todos_remaining
+    - sensor.todos_ready_for_review
+    - sensor.todo_summary
+    - input_text.todo_item_1
+    - input_text.todo_item_2
+    - input_text.todo_item_3
+    - input_text.todo_item_4
+    - input_text.todo_item_5
+    - input_text.todo_item_6
+    - input_text.todo_item_7
+    - input_text.todo_item_8
+    - input_text.todo_item_9
+    - input_text.todo_item_10
+    - input_boolean.todo_required_1
+    - input_boolean.todo_required_2
+    - input_boolean.todo_required_3
+    - input_boolean.todo_required_4
+    - input_boolean.todo_required_5
+    - input_boolean.todo_required_6
+    - input_boolean.todo_required_7
+    - input_boolean.todo_required_8
+    - input_boolean.todo_required_9
+    - input_boolean.todo_required_10
+    - input_select.todo_status_1
+    - input_select.todo_status_2
+    - input_select.todo_status_3
+    - input_select.todo_status_4
+    - input_select.todo_status_5
+    - input_select.todo_status_6
+    - input_select.todo_status_7
+    - input_select.todo_status_8
+    - input_select.todo_status_9
+    - input_select.todo_status_10
+  ignore_line_breaks: true

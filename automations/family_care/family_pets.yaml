@@ -1,0 +1,214 @@
+- alias: Dogs Were Fed
+  description: 'Update dogs last fed timestamp when container closes'
+  id: '1731412649533'
+  mode: single
+  triggers:
+  - platform: state
+    entity_id: binary_sensor.dog_food_container_contact
+    from: 'on'
+    to: 'off'
+    for:
+      minutes: 1
+  conditions: []
+  actions:
+  - action: script.dogs_last_fed
+    data: {}
+  - service: logbook.log
+    data:
+      name: "Dog Feeding"
+      message: "Dogs last fed timestamp updated automatically from container sensor"
+      entity_id: input_datetime.dogs_last_fed
+- actions:
+  - action: input_text.set_value
+    data:
+      value: "{% if trigger.id == 'morning_check' %}\n  Dogs need morning feeding\n\
+        {% else %}\n  Dogs need evening feeding\n{% endif %}"
+    target:
+      entity_id: input_text.alert_message
+  - action: input_select.select_option
+    data:
+      option: warning
+    target:
+      entity_id: input_select.alert_severity
+  alias: Alert - Dogs Need Feeding
+  conditions:
+  - condition: or
+    conditions:
+    - condition: and
+      conditions:
+      - condition: trigger
+        id: morning_check
+      - condition: template
+        value_template: "{% set last_fed = states('input_datetime.dogs_last_fed')\
+          \ %} {% if last_fed != 'unavailable' and last_fed != 'unknown' %}\n  {%\
+          \ set last_fed_date = strptime(last_fed, '%Y-%m-%d %H:%M:%S') %}\n  {% set\
+          \ today_start = now().replace(hour=0, minute=0, second=0, microsecond=0)\
+          \ %}\n  {{ last_fed_date < today_start }}\n{% else %}\n  true\n{% endif\
+          \ %}"
+    - condition: and
+      conditions:
+      - condition: trigger
+        id: evening_check
+      - condition: template
+        value_template: "{% set last_fed = states('input_datetime.dogs_last_fed')\
+          \ %} {% if last_fed != 'unavailable' and last_fed != 'unknown' %}\n  {%\
+          \ set last_fed_time = strptime(last_fed, '%Y-%m-%d %H:%M:%S') %}\n  {% set\
+          \ hours_since = ((now() - last_fed_time).total_seconds() / 3600) | round(2)\
+          \ %}\n  {{ hours_since > 4 }}\n{% else %}\n  true\n{% endif %}"
+  description: Alert when dogs haven't been fed on schedule
+  id: '1736604359088'
+  mode: single
+  triggers:
+  - at: 09:30:00
+    id: morning_check
+    trigger: time
+  - at: '19:30:00'
+    id: evening_check
+    trigger: time
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - m1_pee
+      sequence:
+      - action: script.update_m1_pee
+        data: {}
+        metadata: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - m1_poo
+      sequence:
+      - action: script.update_m1_poo
+        data: {}
+        metadata: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - m2_pee
+      sequence:
+      - action: script.update_m2_pee
+        data: {}
+        metadata: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - m2_poo
+      sequence:
+      - action: script.update_m2_poo
+        data: {}
+        metadata: {}
+  alias: Action Update Dog Activity
+  conditions: []
+  description: ''
+  id: '1741329775380'
+  initial_state: true
+  mode: single
+  triggers:
+  - event_data:
+      actionName: m1_pee
+    event_type: ios.action_fired
+    id: m1_pee
+    trigger: event
+  - event_data:
+      actionName: m1_poo
+    event_type: ios.action_fired
+    id: m1_poo
+    trigger: event
+  - event_data:
+      actionName: m2_pee
+    event_type: ios.action_fired
+    id: m2_pee
+    trigger: event
+  - event_data:
+      actionName: m2_poo
+    event_type: ios.action_fired
+    id: m2_poo
+    trigger: event
+- actions:
+  # REMOVED: Old alert system - replaced with new unified system
+  alias: Daily Morning Medicine Reminder at 9:30 AM
+  conditions:
+  - condition: state
+    entity_id: input_boolean.Child_medicine_morning_taken
+    state: 'off'
+  description: Send morning medicine reminder every day at 9:30 AM
+  id: daily_medicine_morning_reminder
+  mode: single
+  triggers:
+  - at: 09:30:00
+    trigger: time
+- actions:
+  - service: script.send_evening_medicine_reminder
+  alias: Daily Evening Medicine Reminder at 8:00 PM
+  conditions:
+  - condition: state
+    entity_id: input_boolean.Child_medicine_evening_taken
+    state: 'off'
+  description: Send evening medicine reminder every day at 8:00 PM
+  id: daily_medicine_evening_reminder
+  mode: single
+  triggers:
+  - at: '20:00:00'
+    trigger: time
+- actions:
+  - service: input_boolean.turn_off
+    target:
+      entity_id:
+      - input_boolean.Child_medicine_morning_taken
+      - input_boolean.Child_medicine_evening_taken
+      - input_boolean.Child_medicine_morning_reminder_active
+      - input_boolean.Child_medicine_evening_reminder_active
+  alias: Reset Medicine Status Daily
+  description: Reset medicine taken status at midnight for next day
+  id: daily_medicine_reset
+  mode: single
+  triggers:
+  - at: 00:00:00
+    trigger: time
+- actions:
+  - service: script.Child_morning_medicine_taken
+  alias: Handle Morning Medicine Yes Response
+  description: Handle when user confirms morning medicine was taken
+  id: morning_medicine_notification_yes
+  mode: single
+  triggers:
+  - event_data:
+      action: MORNING_MEDICINE_YES
+    event_type: mobile_app_notification_action
+    trigger: event
+# DISABLED - Using consolidated alert system instead
+# - actions:
+#   - service: script.Child_morning_medicine_snooze
+#   alias: Handle Morning Medicine No Response
+#   description: Handle when user says morning medicine not taken (snooze)
+#   id: morning_medicine_notification_no
+#   mode: single
+#   triggers:
+#   - event_data:
+#       action: MORNING_MEDICINE_NO
+#     event_type: mobile_app_notification_action
+#     trigger: event
+- actions:
+  - service: script.Child_evening_medicine_taken
+  alias: Handle Evening Medicine Yes Response
+  description: Handle when user confirms evening medicine was taken
+  id: evening_medicine_notification_yes
+  mode: single
+  triggers:
+  - event_data:
+      action: EVENING_MEDICINE_YES
+    event_type: mobile_app_notification_action
+    trigger: event
+- actions:
+  - service: script.Child_medicine_evening_snooze
+  alias: Handle Evening Medicine No Response
+  description: Handle when user says evening medicine not taken (snooze)
+  id: evening_medicine_notification_no
+  mode: single
+  triggers:
+  - event_data:
+      action: EVENING_MEDICINE_NO
+    event_type: mobile_app_notification_action
+    trigger: event

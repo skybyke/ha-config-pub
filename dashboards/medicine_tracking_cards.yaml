@@ -1,0 +1,196 @@
+# Medicine Tracking Dashboard Cards
+# Monitor Child's daily medicine routine
+
+# Morning Medicine Status
+- type: entities
+  title: Morning Medicine (9:30 AM)
+  icon: mdi:white-balance-sunny
+  show_header_toggle: false
+  entities:
+    - entity: input_boolean.Child_medicine_morning_taken
+      name: Morning Medicine Taken
+      secondary_info: last-changed
+    - entity: input_boolean.Child_medicine_morning_reminder_active
+      name: Morning Reminder Active
+      secondary_info: last-changed
+    - entity: input_datetime.Child_medicine_morning_last_taken
+      name: Last Morning Medicine Time
+      secondary_info: last-changed
+    - type: divider
+    - type: section
+      label: Quick Actions
+    - type: button
+      name: Mark Morning Medicine as Taken
+      icon: mdi:check-circle
+      tap_action:
+        action: call-service
+        service: script.Child_morning_medicine_taken
+    - type: button
+      name: Send Test Morning Reminder
+      icon: mdi:bell-ring
+      tap_action:
+        action: call-service
+        service: script.send_morning_medicine_reminder
+
+# Evening Medicine Status
+- type: entities
+  title: Evening Medicine (8:00 PM)
+  icon: mdi:weather-night
+  show_header_toggle: false
+  entities:
+    - entity: input_boolean.Child_medicine_evening_taken
+      name: Evening Medicine Taken
+      secondary_info: last-changed
+    - entity: input_boolean.Child_medicine_evening_reminder_active
+      name: Evening Reminder Active
+      secondary_info: last-changed
+    - entity: input_datetime.Child_medicine_evening_last_taken
+      name: Last Evening Medicine Time
+      secondary_info: last-changed
+    - type: divider
+    - type: section
+      label: Quick Actions
+    - type: button
+      name: Mark Evening Medicine as Taken
+      icon: mdi:check-circle
+      tap_action:
+        action: call-service
+        service: script.Child_evening_medicine_taken
+    - type: button
+      name: Send Test Evening Reminder
+      icon: mdi:bell-ring
+      tap_action:
+        action: call-service
+        service: script.send_evening_medicine_reminder
+
+# Medicine History
+- type: history-graph
+  title: Medicine Tracking (7 days)
+  hours_to_show: 168
+  refresh_interval: 300
+  entities:
+    - entity: input_boolean.Child_medicine_morning_taken
+      name: Morning Medicine
+    - entity: input_boolean.Child_medicine_evening_taken
+      name: Evening Medicine
+    - entity: input_boolean.Child_medicine_morning_reminder_active
+      name: Morning Reminder Active
+    - entity: input_boolean.Child_medicine_evening_reminder_active
+      name: Evening Reminder Active
+
+# Medicine Automation Status
+- type: entities
+  title: Medicine Automations
+  icon: mdi:robot
+  show_header_toggle: false
+  entities:
+    - entity: automation.daily_morning_medicine_reminder_at_9_30_am
+      name: Daily 9:30 AM Morning Reminder
+      secondary_info: last-triggered
+    - entity: automation.daily_evening_medicine_reminder_at_8_00_pm
+      name: Daily 8:00 PM Evening Reminder
+      secondary_info: last-triggered
+    - entity: automation.reset_medicine_status_daily
+      name: Daily Midnight Reset
+      secondary_info: last-triggered
+    - entity: automation.handle_morning_medicine_yes_response
+      name: Handle Morning Yes Response
+      secondary_info: last-triggered
+    - entity: automation.handle_morning_medicine_no_response
+      name: Handle Morning No Response (Snooze)
+      secondary_info: last-triggered
+    - entity: automation.handle_evening_medicine_yes_response
+      name: Handle Evening Yes Response
+      secondary_info: last-triggered
+    - entity: automation.handle_evening_medicine_no_response
+      name: Handle Evening No Response (Snooze)
+      secondary_info: last-triggered
+
+# Medicine Statistics
+- type: markdown
+  title: Medicine Statistics
+  content: |
+    **Today's Status:**
+    
+    🌅 **Morning (9:30 AM):**
+    {% if is_state('input_boolean.Child_medicine_morning_taken', 'on') %}
+    ✅ **Taken** at {{ states('input_datetime.Child_medicine_morning_last_taken') | as_timestamp | timestamp_custom('%I:%M %p') if states('input_datetime.Child_medicine_morning_last_taken') != 'unknown' else 'Unknown time' }}
+    {% else %}
+    ❌ **Not yet taken**
+    {% endif %}
+    
+    🌙 **Evening (8:00 PM):**
+    {% if is_state('input_boolean.Child_medicine_evening_taken', 'on') %}
+    ✅ **Taken** at {{ states('input_datetime.Child_medicine_evening_last_taken') | as_timestamp | timestamp_custom('%I:%M %p') if states('input_datetime.Child_medicine_evening_last_taken') != 'unknown' else 'Unknown time' }}
+    {% else %}
+    ❌ **Not yet taken**
+    {% endif %}
+    
+    **Active Reminders:**
+    {% if is_state('input_boolean.Child_medicine_morning_reminder_active', 'on') %}
+    🔔 **Morning reminder active** - waiting for response
+    {% endif %}
+    {% if is_state('input_boolean.Child_medicine_evening_reminder_active', 'on') %}
+    🔔 **Evening reminder active** - waiting for response
+    {% endif %}
+    {% if is_state('input_boolean.Child_medicine_morning_reminder_active', 'off') and is_state('input_boolean.Child_medicine_evening_reminder_active', 'off') %}
+    🔕 **No active reminders**
+    {% endif %}
+    
+    **Next Reminders:** 
+    {% set now_hour = now().hour %}
+    {% if is_state('input_boolean.Child_medicine_morning_taken', 'off') and now_hour < 9 %}
+    Today at 9:30 AM (morning dose)
+    {% elif is_state('input_boolean.Child_medicine_evening_taken', 'off') and now_hour < 20 %}
+    Today at 8:00 PM (evening dose)
+    {% else %}
+    {% if is_state('input_boolean.Child_medicine_morning_taken', 'off') and is_state('input_boolean.Child_medicine_evening_taken', 'off') %}
+    Tomorrow at 9:30 AM and 8:00 PM
+    {% elif is_state('input_boolean.Child_medicine_morning_taken', 'off') %}
+    Tomorrow at 9:30 AM (morning dose)
+    {% elif is_state('input_boolean.Child_medicine_evening_taken', 'off') %}
+    Tomorrow at 8:00 PM (evening dose)
+    {% else %}
+    Tomorrow at 9:30 AM and 8:00 PM
+    {% endif %}
+    {% endif %}
+
+# System Health Check
+- type: entities
+  title: System Health Check
+  icon: mdi:stethoscope
+  show_header_toggle: false
+  entities:
+    - type: custom:template-entity-row
+      entity: sensor.time
+      name: Medicine System Status
+      secondary: >
+        {% if is_state('automation.daily_morning_medicine_reminder_at_9_30_am', 'on') and 
+              is_state('automation.daily_evening_medicine_reminder_at_8_00_pm', 'on') and
+              is_state('automation.reset_medicine_status_daily', 'on') and
+              is_state('automation.handle_morning_medicine_yes_response', 'on') and
+              is_state('automation.handle_morning_medicine_no_response', 'on') and
+              is_state('automation.handle_evening_medicine_yes_response', 'on') and
+              is_state('automation.handle_evening_medicine_no_response', 'on') %}
+          ✅ All systems operational
+        {% else %}
+          ⚠️ Some automations disabled
+        {% endif %}
+    - type: custom:template-entity-row
+      entity: sensor.time  
+      name: User's Phone Status
+      secondary: >
+        {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+          ✅ Connected ({{ states('sensor.mjk_iphone_battery_level') }}% battery)
+        {% else %}
+          ❌ Not connected
+        {% endif %}
+    - type: custom:template-entity-row
+      entity: sensor.time  
+      name: Partner's Phone Status
+      secondary: >
+        {% if states('sensor.Partners_phone_battery_level') != 'unknown' %}
+          ✅ Connected ({{ states('sensor.Partners_phone_battery_level') }}% battery)
+        {% else %}
+          ❌ Not connected
+        {% endif %}

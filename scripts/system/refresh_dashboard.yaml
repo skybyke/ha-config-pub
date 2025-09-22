@@ -1,0 +1,17 @@
+refresh_school_dashboard:
+  alias: "Refresh School Dashboard"
+  description: "Force refresh of school dashboard templates"
+  sequence:
+    - service: homeassistant.update_entity
+      target:
+        entity_id:
+          - sensor.individual_class_analysis_data
+          - sensor.course_analysis_database_status
+          - sensor.latest_course_analysis_results
+    - delay:
+        seconds: 2
+    - service: persistent_notification.create
+      data:
+        title: "Dashboard Refreshed"
+        message: "School dashboard templates have been refreshed"
+        notification_id: "dashboard_refresh"

@@ -1,0 +1,14 @@
+# Legacy template switches moved to templates.yaml
+# Internet access switches are now in templates.yaml using modern template format
+
+- platform: frame_art
+  switches:
+    my_tv_art_mode:
+      name: "My TV art switch"
+      resource: 192.168.1.XXX
+
+# --- Wake on LAN Switch ---
+# Send a magic packet to wake a device.
+- platform: wake_on_lan
+  name: lg # Name of the switch entity (switch.lg)
+  mac: "A8:23:FE:FA:5F:6E" # MAC address of the device to wake

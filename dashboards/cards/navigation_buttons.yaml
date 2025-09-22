@@ -1,0 +1,239 @@
+# Modern-Minimalist Navigation Buttons
+# Styled to match the existing dashboard aesthetic
+
+# Navigation Button Row - Spans full width
+- type: horizontal-stack
+  cards:
+    # Home / Overview
+    - type: custom:button-card
+      name: "Overview"
+      icon: "mdi:view-dashboard-outline"
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/modern
+      show_state: false
+      styles:
+        card:
+          - height: 50px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+          - cursor: pointer
+          - transition: all 0.3s ease
+        icon:
+          - color: '#60A5FA'
+          - width: 20px
+          - height: 20px
+        name:
+          - color: 'white'
+          - font-size: 12px
+          - font-weight: 500
+          - margin-top: 4px
+        grid:
+          - grid-template-areas: '"icon" "name"'
+          - grid-template-rows: 1fr auto
+          - align-content: center
+      card_mod:
+        style: |
+          ha-card:hover {
+            background: rgba(30, 41, 59, 1) !important;
+            border-color: rgba(100, 116, 139, 0.5) !important;
+            transform: translateY(-1px);
+          }
+
+    # School / Academic
+    - type: custom:button-card
+      name: "School"
+      icon: "mdi:school-outline"
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/comprehensive-academic
+      show_state: false
+      styles:
+        card:
+          - height: 50px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+          - cursor: pointer
+          - transition: all 0.3s ease
+        icon:
+          - color: '#34D399'
+          - width: 20px
+          - height: 20px
+        name:
+          - color: 'white'
+          - font-size: 12px
+          - font-weight: 500
+          - margin-top: 4px
+        grid:
+          - grid-template-areas: '"icon" "name"'
+          - grid-template-rows: 1fr auto
+          - align-content: center
+      card_mod:
+        style: |
+          ha-card:hover {
+            background: rgba(30, 41, 59, 1) !important;
+            border-color: rgba(100, 116, 139, 0.5) !important;
+            transform: translateY(-1px);
+          }
+
+    # Family Hub
+    - type: custom:button-card
+      name: "Family"
+      icon: "mdi:account-group-outline"
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/family-hub
+      show_state: false
+      styles:
+        card:
+          - height: 50px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+          - cursor: pointer
+          - transition: all 0.3s ease
+        icon:
+          - color: '#F59E0B'
+          - width: 20px
+          - height: 20px
+        name:
+          - color: 'white'
+          - font-size: 12px
+          - font-weight: 500
+          - margin-top: 4px
+        grid:
+          - grid-template-areas: '"icon" "name"'
+          - grid-template-rows: 1fr auto
+          - align-content: center
+      card_mod:
+        style: |
+          ha-card:hover {
+            background: rgba(30, 41, 59, 1) !important;
+            border-color: rgba(100, 116, 139, 0.5) !important;
+            transform: translateY(-1px);
+          }
+
+    # Cars
+    - type: custom:button-card
+      name: "Cars"
+      icon: "mdi:car-electric-outline"
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/car
+      show_state: false
+      styles:
+        card:
+          - height: 50px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+          - cursor: pointer
+          - transition: all 0.3s ease
+        icon:
+          - color: '#10B981'
+          - width: 20px
+          - height: 20px
+        name:
+          - color: 'white'
+          - font-size: 12px
+          - font-weight: 500
+          - margin-top: 4px
+        grid:
+          - grid-template-areas: '"icon" "name"'
+          - grid-template-rows: 1fr auto
+          - align-content: center
+      card_mod:
+        style: |
+          ha-card:hover {
+            background: rgba(30, 41, 59, 1) !important;
+            border-color: rgba(100, 116, 139, 0.5) !important;
+            transform: translateY(-1px);
+          }
+
+    # Controls / Lighting
+    - type: custom:button-card
+      name: "Lighting"
+      icon: "mdi:lightbulb-group-outline"
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/lighting
+      show_state: false
+      styles:
+        card:
+          - height: 50px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+          - cursor: pointer
+          - transition: all 0.3s ease
+        icon:
+          - color: '#FBBF24'
+          - width: 20px
+          - height: 20px
+        name:
+          - color: 'white'
+          - font-size: 12px
+          - font-weight: 500
+          - margin-top: 4px
+        grid:
+          - grid-template-areas: '"icon" "name"'
+          - grid-template-rows: 1fr auto
+          - align-content: center
+      card_mod:
+        style: |
+          ha-card:hover {
+            background: rgba(30, 41, 59, 1) !important;
+            border-color: rgba(100, 116, 139, 0.5) !important;
+            transform: translateY(-1px);
+          }
+
+    # Sensors / Monitoring
+    - type: custom:button-card
+      name: "Sensors"
+      icon: "mdi:motion-sensor"
+      tap_action:
+        action: navigate
+        navigation_path: /lovelace/sensors
+      show_state: false
+      styles:
+        card:
+          - height: 50px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+          - cursor: pointer
+          - transition: all 0.3s ease
+        icon:
+          - color: '#8B5CF6'
+          - width: 20px
+          - height: 20px
+        name:
+          - color: 'white'
+          - font-size: 12px
+          - font-weight: 500
+          - margin-top: 4px
+        grid:
+          - grid-template-areas: '"icon" "name"'
+          - grid-template-rows: 1fr auto
+          - align-content: center
+      card_mod:
+        style: |
+          ha-card:hover {
+            background: rgba(30, 41, 59, 1) !important;
+            border-color: rgba(100, 116, 139, 0.5) !important;
+            transform: translateY(-1px);
+          }
+
+# Spacer for visual separation
+- type: custom:button-card
+  show_name: false
+  show_state: false
+  show_icon: false
+  styles:
+    card:
+      - height: 20px
+      - background: transparent
+      - border: none
+      - box-shadow: none

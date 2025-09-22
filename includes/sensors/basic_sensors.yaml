@@ -1,0 +1,139 @@
+# Academic sensors section removed - moved to new AIS integration
+
+
+# ####################################
+# #         AI INTEGRATION            #
+# ####################################
+
+- platform: rest
+  name: "AI Daily Briefing"
+  resource: "https://api.openai.com/v1/chat/completions"
+  method: POST
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a helpful family assistant. Create a brief, natural 2-3 sentence morning briefing based on the provided data. Keep it conversational and family-friendly."
+        },
+        {
+          "role": "user",
+          "content": "Family Status: {{ states | selectattr('domain', 'eq', 'person') | selectattr('state', 'ne', 'unknown') | list | count }} family members tracked. Weather: {{ state_attr('weather.tomorrow_io_home_daily', 'temperature') }}°F, {{ states('weather.tomorrow_io_home_daily') }}. Screentime remaining: {{ states('sensor.screentime_remaining') }} minutes. People home: {{ expand('group.family') | selectattr('state', 'eq', 'home') | list | count }}/{{ expand('group.family') | list | count }}."
+        }
+      ],
+      "max_tokens": 150,
+      "temperature": 0.7
+    }
+  value_template: >
+    {% if value_json.choices is defined and value_json.choices|length > 0 %}
+      {{ value_json.choices[0].message.content }}
+    {% else %}
+      Good morning! Have a wonderful day ahead.
+    {% endif %}
+  scan_interval: 3600
+  timeout: 30
+
+- platform: rest
+  name: "AI Context Memory"
+  resource: "https://api.openai.com/v1/chat/completions"
+  method: POST
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a family home context analyzer. Summarize the current home status in 1-2 sentences for context memory."
+        },
+        {
+          "role": "user",
+          "content": "Current context: Time: {{ now().strftime('%I:%M %p') }}, Day: {{ now().strftime('%A') }}, Lights on: {{ states.light | selectattr('state', 'eq', 'on') | list | count }}, Doors: {{ 'Open' if is_state('binary_sensor.doors_open', 'on') else 'Closed' }}, Screentime active: {{ states('binary_sensor.screentime_active') }}, Last automation: {{ states.automation | selectattr('attributes.last_triggered', 'defined') | sort(attribute='attributes.last_triggered', reverse=true) | map(attribute='attributes.friendly_name') | first | default('None') }}."
+        }
+      ],
+      "max_tokens": 100,
+      "temperature": 0.5
+    }
+  value_template: >
+    {% if value_json.choices is defined and value_json.choices|length > 0 %}
+      {{ value_json.choices[0].message.content }}
+    {% else %}
+      Context unavailable
+    {% endif %}
+  scan_interval: 1800
+  timeout: 30
+
+# ####################################
+# #         DATABASE HEALTH          #
+# ####################################
+
+- platform: command_line
+  name: "HA Database Size Raw"
+  command: "stat -c %s /config/home-assistant_v2.db" # Adjust path if needed
+  scan_interval: 3780 # Check every 63 minutes (staggered)
+  value_template: "{{ value | int(0) }}" # Ensure it's an integer
+
+# ####################################
+# #         SCHOOL                   #
+# ####################################
+
+
+- platform: sql
+  name: "Assignment Notes"
+  query: >
+    SELECT json_agg(row_to_json(t)) as data
+    FROM (
+      SELECT course, assignment_name, due_date, note, last_updated 
+      FROM assignment_notes
+      ORDER BY last_updated DESC
+    ) t;
+  column: "data"
+  value_template: "{{ value }}"
+
+# ####################################
+# #         FREEZER / FRIDGE         #
+# ####################################
+
+# These check duration that temps have been above thresholds
+- platform: history_stats
+  name: "Fridge Above 45F Duration"
+  unique_id: fridge_above_45f_duration
+  entity_id: binary_sensor.fridge_above_45f
+  state: 'on'
+  type: time
+  start: '{{ now() - timedelta(hours=2) }}'
+  end: '{{ now() }}'
+
+- platform: history_stats
+  name: "Fridge Above 50F Duration" 
+  unique_id: fridge_above_50f_duration
+  entity_id: binary_sensor.fridge_above_50f
+  state: 'on'
+  type: time
+  start: '{{ now() - timedelta(hours=3) }}'
+  end: '{{ now() }}'
+
+- platform: history_stats
+  name: "Freezer Above 10F Duration"
+  unique_id: freezer_above_10f_duration  
+  entity_id: binary_sensor.freezer_above_10f
+  state: 'on'
+  type: time
+  start: '{{ now() - timedelta(hours=2) }}'
+  end: '{{ now() }}'
+
+- platform: history_stats
+  name: "Freezer Above 15F Duration"
+  unique_id: freezer_above_15f_duration
+  entity_id: binary_sensor.freezer_above_15f
+  state: 'on'
+  type: time
+  start: '{{ now() - timedelta(hours=3) }}'
+  end: '{{ now() }}'
+

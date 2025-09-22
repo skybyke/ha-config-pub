@@ -1,0 +1,268 @@
+# ==============================================================================
+# Emotional AI Voice Assistant Helper Entities
+# ==============================================================================
+# Input helpers, counters, and supporting entities for emotional intelligence
+# voice assistant system
+# ==============================================================================
+
+# --- Input Text Helpers for Conversation Memory ---
+
+input_text:
+  # Store the last conversation topic for context continuity
+  last_conversation_topic:
+    name: "Last Conversation Topic"
+    max: 100
+    icon: mdi:chat-outline
+
+  # Store detected emotion from last voice interaction
+  last_detected_emotion:
+    name: "Last Detected Emotion"
+    max: 50
+    icon: mdi:emotion-happy-outline
+
+  # Store the AI's last response for learning and context
+  last_ai_response:
+    name: "Last AI Response"
+    max: 500
+    icon: mdi:robot-outline
+
+  # Temporary storage for voice input processing
+  voice_input_buffer:
+    name: "Voice Input Buffer"
+    max: 300
+    icon: mdi:microphone
+
+  # Store emotional context for API calls
+  emotional_context_buffer:
+    name: "Emotional Context Buffer"
+    max: 1000
+    icon: mdi:brain
+
+# --- Input Select Helpers for AI Personality ---
+
+input_select:
+  # Current conversation tone/mood
+  conversation_tone:
+    name: "Conversation Tone"
+    options:
+      - "neutral"
+      - "supportive"
+      - "enthusiastic"
+      - "calm"
+      - "empathetic"
+      - "encouraging"
+      - "gentle"
+      - "professional"
+    initial: "neutral"
+    icon: mdi:emoticon-outline
+
+  # Voice personality selection
+  ai_voice_personality:
+    name: "AI Voice Personality"
+    options:
+      - "friendly"
+      - "empathetic"
+      - "enthusiastic"
+      - "calming"
+      - "professional"
+      - "gentle"
+      - "energetic"
+      - "supportive"
+    initial: "friendly"
+    icon: mdi:account-voice
+
+  # Response complexity level
+  ai_response_complexity:
+    name: "AI Response Complexity"
+    options:
+      - "brief"
+      - "moderate"
+      - "detailed"
+      - "comprehensive"
+    initial: "moderate"
+    icon: mdi:format-list-bulleted
+
+  # Emotional adaptation mode
+  emotional_adaptation_mode:
+    name: "Emotional Adaptation Mode"
+    options:
+      - "automatic"
+      - "supportive_focus"
+      - "neutral_mode"
+      - "learning_mode"
+    initial: "automatic"
+    icon: mdi:auto-fix
+
+# --- Input Number Helpers for AI Settings ---
+
+input_number:
+  # AI response temperature (creativity vs consistency)
+  ai_response_temperature:
+    name: "AI Response Temperature"
+    min: 0.1
+    max: 1.0
+    step: 0.1
+    initial: 0.7
+    icon: mdi:thermometer
+
+  # Voice speaking rate
+  voice_speaking_rate:
+    name: "Voice Speaking Rate"
+    min: 0.5
+    max: 1.5
+    step: 0.1
+    initial: 1.0
+    icon: mdi:speedometer
+
+  # Emotional sensitivity threshold
+  emotional_sensitivity:
+    name: "Emotional Sensitivity"
+    min: 0.1
+    max: 1.0
+    step: 0.1
+    initial: 0.6
+    icon: mdi:heart-pulse
+
+  # Maximum conversation memory (minutes)
+  conversation_memory_duration:
+    name: "Conversation Memory Duration"
+    min: 5
+    max: 180
+    step: 5
+    initial: 30
+    unit_of_measurement: "minutes"
+    icon: mdi:clock-outline
+
+# --- Input Boolean Helpers for AI Features ---
+
+input_boolean:
+  # Enable/disable emotional intelligence features
+  ai_emotional_intelligence_enabled:
+    name: "AI Emotional Intelligence Enabled"
+    initial: true
+    icon: mdi:brain
+
+  # Enable proactive emotional support
+  ai_proactive_support_enabled:
+    name: "AI Proactive Support Enabled"
+    initial: true
+    icon: mdi:hand-heart
+
+  # Enable mood-based environment automation
+  ai_mood_automation_enabled:
+    name: "AI Mood Automation Enabled"
+    initial: true
+    icon: mdi:home-automation
+
+  # Voice emotion detection active
+  voice_emotion_detection_active:
+    name: "Voice Emotion Detection Active"
+    initial: false
+    icon: mdi:microphone-outline
+
+  # AI learning mode (stores more detailed patterns)
+  ai_learning_mode:
+    name: "AI Learning Mode"
+    initial: true
+    icon: mdi:school-outline
+
+  # Emergency emotional support mode
+  emergency_emotional_support_mode:
+    name: "Emergency Emotional Support Mode"
+    initial: false
+    icon: mdi:heart-flash
+
+  # Quiet hours mode (gentler responses)
+  ai_quiet_hours_mode:
+    name: "AI Quiet Hours Mode"
+    initial: false
+    icon: mdi:volume-low
+
+  # Family preference learning enabled
+  ai_family_learning_enabled:
+    name: "AI Family Learning Enabled"
+    initial: true
+    icon: mdi:account-group
+
+# --- Input DateTime Helpers for Tracking ---
+
+input_datetime:
+  # Last AI voice interaction
+  last_ai_interaction:
+    name: "Last AI Interaction"
+    has_date: true
+    has_time: true
+    icon: mdi:clock-check-outline
+
+  # Last emotion detection timestamp
+  last_emotion_detection:
+    name: "Last Emotion Detection"
+    has_date: true
+    has_time: true
+    icon: mdi:emotion-happy
+
+  # Last stress detection
+  last_stress_detection:
+    name: "Last Stress Detection"
+    has_date: true
+    has_time: true
+    icon: mdi:alert-circle
+
+  # Last positive interaction
+  last_positive_interaction:
+    name: "Last Positive Interaction"
+    has_date: true
+    has_time: true
+    icon: mdi:thumb-up
+
+# --- Counter Helpers for Usage Tracking ---
+
+counter:
+  # Daily AI interactions
+  daily_ai_interactions:
+    name: "Daily AI Interactions"
+    initial: 0
+    step: 1
+    icon: mdi:counter
+
+  # Emotional support requests
+  emotional_support_requests:
+    name: "Emotional Support Requests"
+    initial: 0
+    step: 1
+    icon: mdi:hand-heart
+
+  # Successful emotion detections
+  successful_emotion_detections:
+    name: "Successful Emotion Detections"
+    initial: 0
+    step: 1
+    icon: mdi:check-circle
+
+  # Mood-based automations triggered
+  mood_automations_triggered:
+    name: "Mood Automations Triggered"
+    initial: 0
+    step: 1
+    icon: mdi:auto-fix
+
+# --- Timer Helpers for AI Functions ---
+
+timer:
+  # Conversation context timeout
+  conversation_context_timeout:
+    name: "Conversation Context Timeout"
+    duration: '00:30:00'
+    icon: mdi:timer-outline
+
+  # Emotional state cooldown (prevents over-sensitivity)
+  emotional_state_cooldown:
+    name: "Emotional State Cooldown"
+    duration: '00:05:00'
+    icon: mdi:timer-sand
+
+  # AI response processing timeout
+  ai_response_timeout:
+    name: "AI Response Timeout"
+    duration: '00:01:00'
+    icon: mdi:timer-alert

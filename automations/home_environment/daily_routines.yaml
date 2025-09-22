@@ -1,0 +1,469 @@
+- actions:
+  - action: script.get_daily_forecast
+  - delay:
+      seconds: 2
+  - action: persistent_notification.create
+    data:
+      message: '{{ states(''sensor.weather_forecast_summary'') }}'
+      title: Today's Weather Forecast
+  alias: Daily Forecast Notification
+  description: Gets the latest forecast and shows a morning notification
+  id: daily_forecast_notification
+  mode: single
+  triggers:
+  - at: 06:00:00
+    trigger: time
+- actions:
+  - action: rest_command.openai_weather_summary
+    data:
+      condition: '{{ states(''sensor.forecast_day_1'') }}'
+      day_of_week: '{{ now().strftime(''%A'') }}'
+      humidity: '{{ state_attr(''sensor.forecast_day_1'', ''humidity'') }}'
+      openai_api_key: YOUR_OPENAI_API_KEY
+      precipitation_probability: '{{ state_attr(''sensor.forecast_day_1'', ''precipitation_probability'')
+        }}'
+      temperature: '{{ states(''sensor.forecast_day_1.temperature'') }}'
+      wind_direction: '{% set bearing = state_attr(''sensor.forecast_day_1'', ''wind_bearing'')
+        | int(0) %} {% if bearing >= 337.5 or bearing < 22.5 %}North {% elif bearing
+        < 67.5 %}Northeast {% elif bearing < 112.5 %}East {% elif bearing < 157.5
+        %}Southeast {% elif bearing < 202.5 %}South {% elif bearing < 247.5 %}Southwest
+        {% elif bearing < 292.5 %}West {% else %}Northwest{% endif %}
+
+        '
+      wind_speed: '{{ state_attr(''sensor.forecast_day_1'', ''wind_speed'') }}'
+  - action: mqtt.publish
+    data:
+      payload: '{{ value_json.choices[0].message.content }}'
+      retain: true
+      topic: home/weather/summary
+  alias: Generate Daily Family Summary
+  description: Generate Weather Summary
+  id: '1744860851849'
+  triggers:
+  - hours: /3
+    trigger: time_pattern
+  - entity_id: weather.my_weather_entity
+    trigger: state
+- actions:
+  - if:
+    - condition: time
+      weekday:
+      - mon
+      - tue
+      - wed
+      - thu
+      - fri
+    then:
+    - action: input_text.set_value
+      data:
+        value: Today's IXL time
+      target:
+        entity_id: input_text.todo_item_7
+    - action: input_select.select_option
+      data:
+        option: not started
+      target:
+        entity_id: input_select.todo_status_7
+  - choose:
+    - conditions:
+      - condition: time
+        weekday: mon
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: Bring in the garbage can
+        target:
+          entity_id: input_text.todo_item_6
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_6
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.monday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+    - conditions:
+      - condition: time
+        weekday: tue
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.tuesday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+    - conditions:
+      - condition: time
+        weekday: wed
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.wednesday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+    - conditions:
+      - condition: time
+        weekday: thu
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.thursday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+    - conditions:
+      - condition: time
+        weekday: fri
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.friday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+    - conditions:
+      - condition: time
+        weekday: sat
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.saturday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+    - conditions:
+      - condition: time
+        weekday: sun
+      sequence:
+      - action: input_text.set_value
+        data:
+          value: '{{ states(''input_text.sunday_todo'') }}'
+        target:
+          entity_id: input_text.todo_item_8
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_8
+  - action: input_boolean.turn_on
+    data: {}
+    metadata: {}
+    target:
+      entity_id: input_boolean.daily_chore_8
+  alias: Set Childs Daily Todo Item
+  conditions: []
+  description: Sets a specific todo item in slot 8 based on the day of the week
+  id: daily_todo_update
+  mode: single
+  triggers:
+  - at: 00:08:30
+    trigger: time
+- actions:
+  - action: input_select.select_option
+    data:
+      option: Weekday Morning
+    target:
+      entity_id: input_select.wall_panel_mode
+  alias: Set Wall Panel Mode to Weekday Morning
+  conditions:
+  - condition: time
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+  description: Changes the wall panel mode back to Normal in the morning on weekdays
+  id: '1745198459862'
+  triggers:
+  - at: 07:00:00
+    trigger: time
+- actions:
+  - action: script.announce_daily_summary
+    data: {}
+  alias: Give me my Daily Briefing
+  description: Announce summary when requested via voice assistant
+  id: '1746106870492'
+  triggers:
+  - command: tell me my daily summary
+    trigger: conversation
+  - command: what's on my agenda
+    trigger: conversation
+  - command: give me my briefing
+    trigger: conversation
+  - command: what's going on today
+    trigger: conversation
+- actions:
+  - action: input_boolean.turn_off
+    data: {}
+    metadata: {}
+    target:
+      entity_id: input_boolean.daily_chore_approved
+  alias: Daily Chore Approve Reset
+  conditions: []
+  description: ''
+  id: '1746764681482'
+  mode: single
+  triggers:
+  - at: 01:00:00
+    trigger: time
+- actions:
+  - variables:
+      current_day: '{{ now().strftime(''%A'').lower() }}'
+      daily_tasks:
+        friday: Remove trash from car
+        monday: Yard pickup, tools and debris
+        saturday: ''
+        sunday: Family outdoor event
+        thursday: Laundry and towels to laundry room
+        tuesday: Clear TV area
+        wednesday: Vacuum hardwood floor area
+      item7_status: '{{ states(''input_select.todo_status_7'') }}'
+      item7_text: '{{ states(''input_text.todo_item_7'') }}'
+      todays_task: '{{ daily_tasks[now().strftime(''%A'').lower()] }}'
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{{ item7_text != '' and \n   item7_status not in ['completed',\
+          \ 'approved'] and \n   todays_task != '' }}\n"
+      sequence:
+      - variables:
+          empty_slot: "{% set slot = 0 %} {% for i in range(1, 7) %}\n  {% if states('input_text.todo_item_'\
+            \ ~ i) == '' %}\n    {% set slot = i %}\n    {% break %}\n  {% endif %}\n\
+            {% endfor %} {{ slot }}\n"
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ empty_slot > 0 }}'
+          sequence:
+          - action: input_text.set_value
+            data:
+              value: '{{ item7_text }}'
+            target:
+              entity_id: input_text.todo_item_{{ empty_slot }}
+          - action: input_select.select_option
+            data:
+              option: '{{ item7_status }}'
+            target:
+              entity_id: input_select.todo_status_{{ empty_slot }}
+          - else:
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.todo_required_{{ empty_slot }}
+            if:
+              condition: state
+              entity_id: input_boolean.todo_required_7
+              state: 'on'
+            then:
+            - action: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.todo_required_{{ empty_slot }}
+        default:
+        - action: persistent_notification.create
+          data:
+            message: Could not move incomplete task '{{ item7_text }}' as all todo
+              slots are full.
+            title: Todo List Full
+  - if:
+      condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: '{{ todays_task != '''' }}'
+        - condition: or
+          conditions:
+          - condition: template
+            value_template: '{{ item7_text == '''' }}'
+          - condition: template
+            value_template: '{{ item7_status in [''completed'', ''approved''] }}'
+          - condition: template
+            value_template: '{{ empty_slot is defined and empty_slot > 0 }}'
+      - condition: template
+        value_template: '{{ current_day == ''saturday'' }}'
+    then:
+    - action: input_text.set_value
+      data:
+        value: '{{ todays_task }}'
+      target:
+        entity_id: input_text.todo_item_7
+    - if:
+        condition: template
+        value_template: '{{ todays_task != '''' }}'
+      then:
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_7
+  - else:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.todo_required_7
+    if:
+      condition: template
+      value_template: '{{ todays_task != '''' }}'
+    then:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.todo_required_7
+  alias: Set Daily Todo Task for Child
+  description: Assigns a daily task to Child based on the day of the week, handling
+    incomplete tasks intelligently
+  id: daily_todo_item_7_assignment
+  mode: single
+  triggers:
+  - at: 06:00:00
+    trigger: time
+- actions:
+  - variables:
+      current_day: '{{ now().strftime(''%A'').lower() }}'
+      daily_tasks:
+        friday: Remove trash from car
+        monday: Yard pickup, tools and debris
+        saturday: ''
+        sunday: Family outdoor event
+        thursday: Laundry and towels to laundry room
+        tuesday: Clear TV area
+        wednesday: Vacuum hardwood floor area
+      item7_status: '{{ states(''input_select.todo_status_7'') }}'
+      item7_text: '{{ states(''input_text.todo_item_7'') }}'
+      todays_task: '{{ daily_tasks[now().strftime(''%A'').lower()] }}'
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{{ item7_text != '' and \n   item7_status not in ['completed',\
+          \ 'approved'] and \n   todays_task != '' }}\n"
+      sequence:
+      - variables:
+          empty_slot: "{% set slot = 0 %} {% for i in range(1, 7) %}\n  {% if states('input_text.todo_item_'\
+            \ ~ i) == '' %}\n    {% set slot = i %}\n    {% break %}\n  {% endif %}\n\
+            {% endfor %} {{ slot }}\n"
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ empty_slot > 0 }}'
+          sequence:
+          - action: input_text.set_value
+            data:
+              value: '{{ item7_text }}'
+            target:
+              entity_id: input_text.todo_item_{{ empty_slot }}
+          - action: input_select.select_option
+            data:
+              option: '{{ item7_status }}'
+            target:
+              entity_id: input_select.todo_status_{{ empty_slot }}
+          - else:
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.todo_required_{{ empty_slot }}
+            if:
+              condition: state
+              entity_id: input_boolean.todo_required_7
+              state: 'on'
+            then:
+            - action: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.todo_required_{{ empty_slot }}
+        default:
+        - action: persistent_notification.create
+          data:
+            message: Could not move incomplete task '{{ item7_text }}' as all todo
+              slots are full.
+            title: Todo List Full
+  - if:
+      condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: template
+          value_template: '{{ todays_task != '''' }}'
+        - condition: or
+          conditions:
+          - condition: template
+            value_template: '{{ item7_text == '''' }}'
+          - condition: template
+            value_template: '{{ item7_status in [''completed'', ''approved''] }}'
+          - condition: template
+            value_template: '{{ empty_slot is defined and empty_slot > 0 }}'
+      - condition: template
+        value_template: '{{ current_day == ''saturday'' }}'
+    then:
+    - action: input_text.set_value
+      data:
+        value: '{{ todays_task }}'
+      target:
+        entity_id: input_text.todo_item_7
+    - if:
+        condition: template
+        value_template: '{{ todays_task != '''' }}'
+      then:
+      - action: input_select.select_option
+        data:
+          option: not started
+        target:
+          entity_id: input_select.todo_status_7
+  - else:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.todo_required_7
+    if:
+      condition: template
+      value_template: '{{ todays_task != '''' }}'
+    then:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.todo_required_7
+  alias: Set Daily Todo Task for Child v2
+  description: Assigns a daily task to Child based on the day of the week, handling
+    incomplete tasks intelligently
+  id: daily_todo_item_7_assignment_v2
+  mode: single
+  triggers:
+  - at: 06:00:00
+    trigger: time
+- actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.temp_alerts_recovery_sent
+  alias: Reset Temperature Recovery Flag
+  conditions:
+  - condition: state
+    entity_id: input_boolean.temp_alerts_recovery_sent
+    state: 'on'
+  description: Reset recovery flag when temperatures go out of safe range
+  id: '1750253667488'
+  mode: single
+  triggers:
+  - entity_id: binary_sensor.temperatures_in_safe_range
+    to: 'off'
+    trigger: state

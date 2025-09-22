@@ -1,0 +1,114 @@
+
+
+# TV CONTENT MONITORING
+tv_content_violations:
+  name: "TV Content Violations"
+  initial: 0
+  step: 1
+  minimum: 0
+  icon: mdi:alert-circle
+
+# UNIFIED ALERT SYSTEM - REPEAT COUNTERS
+alert_garbage_tomorrow_repeat_count:
+  name: "Garbage Tomorrow Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_garbage_today_repeat_count:
+  name: "Garbage Today Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_recycling_tomorrow_repeat_count:
+  name: "Recycling Tomorrow Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_Child_watch_critical_repeat_count:
+  name: "Child Watch Critical Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_Child_watch_warning_repeat_count:
+  name: "Child Watch Warning Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_bird_buddy_dead_repeat_count:
+  name: "Bird Buddy Dead Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_eva_battery_low_repeat_count:
+  name: "Eva Battery Low Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_morning_medicine_repeat_count:
+  name: "Morning Medicine Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_evening_medicine_repeat_count:
+  name: "Evening Medicine Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_dog_feeding_morning_repeat_count:
+  name: "Morning Dog Feeding Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_dog_feeding_evening_repeat_count:
+  name: "Evening Dog Feeding Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_fridge_temperature_warning_repeat_count:
+  name: "Fridge Temperature Warning Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_freezer_temperature_critical_repeat_count:
+  name: "Freezer Temperature Critical Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_windows_open_bedtime_repeat_count:
+  name: "Windows Open Bedtime Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+alert_alert_system_test_repeat_count:
+  name: "Alert System Test Repeat Count"
+  icon: mdi:counter
+  initial: 0
+  step: 1
+
+# TV Monitoring Counters
+tv_power_changes:
+  name: "TV Power Changes"
+  icon: mdi:television
+  initial: 0
+  step: 1
+
+tv_total_minutes:
+  name: "TV Total Minutes"
+  icon: mdi:timer
+  initial: 0
+  step: 1
+  minimum: 0

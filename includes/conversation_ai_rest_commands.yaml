@@ -1,0 +1,276 @@
+# ==============================================================================
+# AI-Enhanced REST Commands for Conversation Integration
+# ==============================================================================
+# OpenAI and Hume.ai API integrations for advanced natural language processing
+# These commands power the enhanced conversation AI capabilities
+# ==============================================================================
+
+# REST command for saving Hume audio via local service
+save_hume_audio_service:
+  url: "http://192.168.1.XXX:5555/save_hume_audio"
+  method: POST
+  headers:
+    Content-Type: application/json
+  payload: >
+    {
+      "audio_data": "{{ audio_data }}",
+      "filename": "{{ filename }}"
+    }
+  timeout: 30
+
+# Legacy commands (migrated from main config)
+openai_daily_summary:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a helpful assistant and chief of staff. Create a brief, natural-sounding 1-2 sentence greeting and summary of the family schedule for today."
+        },
+        {
+          "role": "user",
+          "content": "Create a brief daily summary based on these data points: Day: {{ day_of_week }}, Temperature: {{ temperature }}°F, Humidity: {{ humidity }}%, Wind: {{ wind_speed }} mph {{ wind_direction }}, Precipitation probability: {{ precipitation_probability }}%, Condition: {{ condition }}"
+        }
+      ],
+      "max_tokens": 150,
+      "temperature": 0.7
+    }
+  verify_ssl: true
+  timeout: 30
+
+ai_enhanced_query:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are an intelligent home assistant with deep knowledge of this family's routines, preferences, and home automation. Provide helpful, contextual responses that take into account the current home state and family patterns. Keep responses concise but informative."
+        },
+        {
+          "role": "user",
+          "content": "Context: {{ context }}. User question: {{ user_query }}"
+        }
+      ],
+      "max_tokens": 200,
+      "temperature": 0.6
+    }
+  verify_ssl: true
+  timeout: 30
+
+# Enhanced AI REST commands
+ai_generate_daily_summary:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are the family's AI home assistant. Create natural, conversational daily summaries that feel personal and helpful. Focus on what matters most to the family. Keep responses under 100 words and speak in first person as their home assistant. Be warm, informative, and actionable."
+        },
+        {
+          "role": "user",
+          "content": "Create a {{ summary_type }} summary based on this home data: {{ context }}. Make it sound natural and focus on actionable insights for the family."
+        }
+      ],
+      "max_tokens": 200,
+      "temperature": 0.7
+    }
+  verify_ssl: true
+  timeout: 30
+
+ai_enhanced_conversation:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are an intelligent home assistant with deep knowledge of this family's routines, preferences, and home automation. You have access to real-time home data including weather, schedules, device status, and family activities. Provide helpful, contextual responses that take into account the current home state and family patterns. Be conversational, proactive, and focused on making their lives easier. Keep responses concise but informative (under 150 words)."
+        },
+        {
+          "role": "user",
+          "content": "Home Context: {{ context }}. User Query: {{ user_query }}. {{ 'Previous conversation: ' + conversation_history if conversation_history else '' }}"
+        }
+      ],
+      "max_tokens": 250,
+      "temperature": 0.6
+    }
+  verify_ssl: true
+  timeout: 30
+
+ai_home_optimization:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a smart home optimization expert. Analyze home data patterns and provide specific, actionable recommendations for energy efficiency, comfort, and automation improvements. Focus on practical suggestions that can be implemented through smart home controls. Be specific about settings, timing, and expected benefits."
+        },
+        {
+          "role": "user",
+          "content": "Analyze this home data and provide optimization suggestions for: {{ optimization_goals }}. Data: {{ context }}"
+        }
+      ],
+      "max_tokens": 300,
+      "temperature": 0.5
+    }
+  verify_ssl: true
+  timeout: 30
+
+ai_contextual_help:
+  url: "https://api.openai.com/v1/chat/completions"
+  method: post
+  headers:
+    Authorization: 'YOUR_SECRET_HERE'
+    Content-Type: "application/json"
+  payload: >
+    {
+      "model": "gpt-4o-mini",
+      "messages": [
+        {
+          "role": "system", 
+          "content": "You are a helpful smart home tutor. Explain home automation concepts, device capabilities, and system features in simple terms. Provide step-by-step guidance when users need help. Tailor explanations to the user's apparent technical level and focus on practical benefits."
+        },
+        {
+          "role": "user",
+          "content": "Help request: {{ help_query }}. User's technical context: {{ user_technical_level }}. Available home features: {{ available_features }}"
+        }
+      ],
+      "max_tokens": 250,
+      "temperature": 0.6
+    }
+  verify_ssl: true
+  timeout: 30
+
+# ==============================================================================
+# DIRECT HUME TTS COMMANDS FOR VOICE PIPELINE
+# ==============================================================================
+
+# Direct TTS generation for voice pipeline integration
+hume_generate_tts_direct:
+  url: "https://api.hume.ai/v0/tts"
+  method: post
+  headers:
+    X-Hume-Api-Key: "HxZwxGoTkQOWQcAFGMOA9VC1Gp4IGwfQITVwauWK01wzabyG"
+    Content-Type: "application/json"
+  payload: >
+    {
+      "utterances": [
+        {
+          "text": "{{ text }}"
+        }
+      ]
+    }
+  verify_ssl: true
+  timeout: 30
+
+# Combined TTS generation and save for voice pipeline
+hume_voice_pipeline_tts:
+  url: "http://192.168.1.XXX:5555/save_hume_audio"
+  method: POST
+  headers:
+    Content-Type: application/json
+  payload: >
+    {
+      "audio_data": "{{ audio_data }}",
+      "filename": "{{ filename | default('voice_pipeline_' + now().timestamp() | string | replace('.', '_') + '.mp3') }}"
+    }
+  timeout: 30
+
+# ==============================================================================
+# Hume.ai EVI Integration Commands  
+# ==============================================================================
+
+# Create a Hume EVI Configuration
+hume_create_config:
+  url: "https://api.hume.ai/v0/evi/configs"
+  method: post
+  headers:
+    X-HUME-API-KEY: "HxZwxGoTkQOWQcAFGMOA9VC1Gp4IGwfQITVwauWK01wzabyG"
+    Content-Type: "application/json"
+  payload: >
+    {
+      "name": "{{ name | default('Home Assistant Voice') }}",
+      "description": "Empathetic voice assistant for smart home control",
+      "prompt": {
+        "text": "You are the empathetic voice of a smart home assistant. You understand emotions and respond warmly to the family's needs. You can control devices, provide updates, and help with daily routines. Current home context: {{ context }}. Family emotional state: {{ emotional_state }}. Always be supportive and considerate."
+      },
+      "voice": {
+        "provider": "HUME_AI",
+        "name": "{{ voice | default('ITO') }}"
+      },
+      "language_model": {
+        "model_provider": "GOOGLE",
+        "model_resource": "gemini-2.0-flash"
+      },
+      "evi_version": "2",
+      "event_messages": {
+        "on_new_chat": {
+          "enabled": true,
+          "text": "{{ greeting | default('Hello! I\'m your empathetic home assistant. How can I help you today?') }}"
+        }
+      },
+      "timeouts": {
+        "inactivity": {
+          "enabled": true,
+          "duration_secs": 600
+        }
+      }
+    }
+  verify_ssl: true
+  timeout: 30
+
+# Test Hume API connectivity  
+hume_test_api:
+  url: "https://api.hume.ai/v0/evi/configs"
+  method: get
+  headers:
+    X-HUME-API-KEY: "HxZwxGoTkQOWQcAFGMOA9VC1Gp4IGwfQITVwauWK01wzabyG"
+  verify_ssl: true
+  timeout: 30
+
+# Hume TTS for Text-to-Speech Generation (Fixed Format)
+hume_tts_fixed:
+  url: "https://api.hume.ai/v0/tts"
+  method: post
+  headers:
+    X-Hume-Api-Key: "HxZwxGoTkQOWQcAFGMOA9VC1Gp4IGwfQITVwauWK01wzabyG"
+    Content-Type: "application/json"
+  payload: >
+    {
+      "utterances": [
+        {
+          "text": "{{ text_input | truncate(500, true, '...') }}"
+        }
+      ]
+    }
+  verify_ssl: true
+  timeout: 30

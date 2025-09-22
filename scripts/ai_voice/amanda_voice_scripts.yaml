@@ -1,0 +1,356 @@
+# ==============================================================================
+# Amanda AI Voice Scripts - Unified Cross-Platform Personality
+# ==============================================================================
+# Universal voice scripts that ensure Amanda F personality consistency
+# across all Home Assistant AI interactions
+# ==============================================================================
+
+# Universal Amanda Voice TTS Script
+amanda_speak:
+  alias: "🗣️ Amanda Speak"
+  description: "Universal Amanda F voice script for all TTS needs"
+  fields:
+    message:
+      name: Message
+      description: The text Amanda should speak
+      required: true
+      example: "Good morning! How can I help you today?"
+    media_player:
+      name: Media Player
+      description: Which speaker to use (optional, defaults to Jarvis office)
+      required: false
+      example: "media_player.jarvis_Users_office"
+    personality_override:
+      name: Personality Override
+      description: Override current personality (optional)
+      required: false
+      example: "supportive_calm_amanda"
+  sequence:
+    - variables:
+        # Get current Amanda personality settings
+        current_personality: "{{ states('sensor.amanda_ai_personality_controller') }}"
+        personality_to_use: "{{ personality_override if personality_override else current_personality }}"
+        target_player: "{{ media_player if media_player else 'media_player.jarvis_Users_office' }}"
+        
+        # Get Amanda voice configuration
+        amanda_voice_id: "{{ state_attr('sensor.amanda_tts_configuration', 'voice_id') }}"
+        amanda_model: "{{ state_attr('sensor.amanda_tts_configuration', 'model') }}"
+    
+    - action: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: "{{ target_player }}"
+        message: "{{ message }}"
+        options:
+          voice: "{{ amanda_voice_id }}"
+          model: "{{ amanda_model }}"
+
+# Amanda Notification + Voice Combo
+amanda_notify_and_speak:
+  alias: "📱🗣️ Amanda Notify and Speak"
+  description: "Send notification to phone AND speak with Amanda voice"
+  fields:
+    title:
+      name: Notification Title
+      description: Title for the phone notification
+      required: true
+      example: "🏠 Home Assistant"
+    message:
+      name: Message
+      description: The message content (used for both notification and voice)
+      required: true
+      example: "The system is working perfectly"
+    phone_target:
+      name: Phone Target
+      description: Phone notification service (optional)
+      required: false
+      example: "notify.mobile_app_device
+    voice_message:
+      name: Voice Message
+      description: Different message for voice (optional, uses main message if not provided)
+      required: false
+      example: "System status is normal"
+    actions:
+      name: Notification Actions
+      description: Action buttons for notification (optional)
+      required: false
+    priority:
+      name: Priority
+      description: Notification priority (optional)
+      required: false
+      example: "time-sensitive"
+  sequence:
+    - variables:
+        notification_target: "{{ phone_target if phone_target else 'notify.mobile_app_device
+        spoken_message: "{{ voice_message if voice_message else message }}"
+        current_personality: "{{ states('sensor.amanda_ai_personality_controller') }}"
+        
+    # Send phone notification first
+    - service: "{{ notification_target }}"
+      data:
+        title: "{{ title }}"
+        message: "{{ message }}"
+        data:
+          priority: "{{ priority if priority else 'default' }}"
+          actions: "{{ actions if actions else [] }}"
+    
+    # Small delay then speak with Amanda voice
+    - delay:
+        seconds: 1
+    
+    - service: script.amanda_speak
+      data:
+        message: "{{ spoken_message }}"
+
+# Context-Aware Amanda Response
+amanda_contextual_response:
+  alias: "🧠 Amanda Contextual Response"
+  description: "Amanda responds with context-appropriate personality and tone"
+  fields:
+    base_message:
+      name: Base Message
+      description: The core message Amanda should convey
+      required: true
+      example: "The dogs need to be fed"
+    response_type:
+      name: Response Type
+      description: Type of response (reminder, alert, info, etc.)
+      required: false
+      example: "reminder"
+    include_greeting:
+      name: Include Greeting
+      description: Whether to include Amanda's personality greeting
+      required: false
+      default: false
+  sequence:
+    - variables:
+        personality: "{{ states('sensor.amanda_ai_personality_controller') }}"
+        greeting: "{{ state_attr('sensor.amanda_ai_personality_controller', 'greeting_style') }}"
+        emotional_context: "{{ state_attr('sensor.amanda_ai_personality_controller', 'emotional_context') }}"
+        
+        # Build contextual message
+        full_message: >
+          {% if include_greeting %}
+            {{ greeting }} {{ base_message }}
+          {% else %}
+            {{ base_message }}
+          {% endif %}
+    
+    - service: script.amanda_speak
+      data:
+        message: "{{ full_message }}"
+
+# Amanda Medicine Reminder (Updated)
+amanda_medicine_reminder:
+  alias: "💊 Amanda Medicine Reminder"
+  description: "Medicine reminder with Amanda's caring personality"
+  fields:
+    medicine_type:
+      name: Medicine Type
+      description: Morning or evening medicine
+      required: true
+      example: "morning"
+    reminder_message:
+      name: Custom Message
+      description: Custom reminder message (optional)
+      required: false
+  sequence:
+    - variables:
+        time_appropriate_message: >
+          {% if medicine_type == 'morning' %}
+            {% if reminder_message %}
+              {{ reminder_message }}
+            {% else %}
+              It's time for Child's morning medicine. Did he take it yet?
+            {% endif %}
+          {% else %}
+            {% if reminder_message %}
+              {{ reminder_message }}
+            {% else %}
+              Evening medicine time for Child. Has he taken it?
+            {% endif %}
+          {% endif %}
+    
+    # Send phone notification with buttons
+    - service: notify.mobile_app_device
+      data:
+        title: "💊 Amanda: Medicine Reminder"
+        message: "{{ time_appropriate_message }}"
+        data:
+          actions:
+            - action: "{{ medicine_type.upper() }}_MEDICINE_YES"
+              title: "Yes ✅"
+              icon: "sfsymbols:checkmark.circle.fill"
+            - action: "{{ medicine_type.upper() }}_MEDICINE_NO"
+              title: "No, remind me in 5 min ⏰"
+              icon: "sfsymbols:clock.fill"
+          category: "medicine_reminder"
+          priority: "time-sensitive"
+          thread-id: "medicine-{{ medicine_type }}"
+    
+    # Amanda speaks the reminder
+    - delay:
+        seconds: 1
+    
+    - service: script.amanda_contextual_response
+      data:
+        base_message: "{{ time_appropriate_message }}"
+        response_type: "medicine_reminder"
+
+# Amanda Dog Feeding Reminder (Updated)
+amanda_dog_reminder:
+  alias: "🐕 Amanda Dog Feeding Reminder"
+  description: "Dog feeding reminder with Amanda's caring tone"
+  fields:
+    feeding_time:
+      name: Feeding Time
+      description: Morning or evening feeding
+      required: true
+      example: "morning"
+  sequence:
+    - variables:
+        feeding_message: >
+          {% if feeding_time == 'morning' %}
+            Have the dogs been fed this morning? They're probably waiting patiently.
+          {% else %}
+            Evening feeding time for the dogs. Have they been fed yet?
+          {% endif %}
+    
+    # Phone notification with action buttons
+    - service: notify.mobile_app_device
+      data:
+        title: "🐕 Amanda: Dog Feeding Reminder"
+        message: "{{ feeding_message }}"
+        data:
+          actions:
+            - action: "{{ feeding_time.upper() }}_DOGS_YES"
+              title: "Yes ✅"
+            - action: "{{ feeding_time.upper() }}_DOGS_NO"
+              title: "No, remind me in 15 min ⏰"
+          category: "dog_feeding"
+          thread-id: "dog-feeding-{{ feeding_time }}"
+    
+    # Amanda voice reminder
+    - delay:
+        seconds: 1
+        
+    - service: script.amanda_speak
+      data:
+        message: "{{ feeding_message }}"
+
+# Amanda System Status Report
+amanda_system_status:
+  alias: "⚙️ Amanda System Status"
+  description: "Amanda provides system status in her characteristic style"
+  sequence:
+    - variables:
+        personality: "{{ states('sensor.amanda_ai_personality_controller') }}"
+        time_context: "{{ state_attr('sensor.family_emotional_state', 'time_context') }}"
+        
+        status_message: >
+          {% set battery_issues = states | selectattr('entity_id', 'match', '.*battery.*') | selectattr('state', 'lt', 20) | list | length %}
+          {% set unavailable_count = states | selectattr('state', 'eq', 'unavailable') | list | length %}
+          
+          System check complete. 
+          {% if battery_issues > 0 %}{{ battery_issues }} devices have low battery. {% endif %}
+          {% if unavailable_count > 5 %}{{ unavailable_count }} entities are currently unavailable. {% endif %}
+          {% if battery_issues == 0 and unavailable_count <= 5 %}Everything looks good!{% endif %}
+    
+    - service: script.amanda_contextual_response
+      data:
+        base_message: "{{ status_message }}"
+        response_type: "system_info"
+        include_greeting: true
+
+# Amanda Emergency Alert
+amanda_emergency_alert:
+  alias: "🚨 Amanda Emergency Alert"
+  description: "Emergency alerts with Amanda's urgent but calm tone"
+  fields:
+    alert_title:
+      name: Alert Title
+      description: Title for the emergency alert
+      required: true
+      example: "Temperature Warning"
+    alert_message:
+      name: Alert Message
+      description: The emergency message
+      required: true
+      example: "Freezer temperature is critically high"
+    alert_priority:
+      name: Alert Priority
+      description: Priority level for notification
+      required: false
+      default: "critical"
+  sequence:
+    # Force supportive calm personality for emergencies
+    - service: script.amanda_notify_and_speak
+      data:
+        title: "🚨 Amanda Alert: {{ alert_title }}"
+        message: "{{ alert_message }}"
+        priority: "{{ alert_priority }}"
+        personality_override: "supportive_calm_amanda"
+        voice_message: "Alert: {{ alert_message }}. Please check the system when it's safe to do so."
+
+# Amanda Good Morning Routine
+amanda_good_morning:
+  alias: "🌅 Amanda Good Morning"
+  description: "Amanda's personalized good morning greeting and status"
+  sequence:
+    - variables:
+        weather_condition: "{{ states('weather.tomorrow_io_home_daily') }}"
+        temperature: "{{ state_attr('weather.tomorrow_io_home_daily', 'temperature') }}"
+        
+        morning_message: >
+          Good morning! It's {{ now().strftime('%A, %B %d') }}. 
+          The weather is {{ weather_condition }} with a temperature of {{ temperature }} degrees.
+          {% if is_state('input_boolean.Child_medicine_morning_taken', 'off') %}
+          Don't forget Child's morning medicine.
+          {% endif %}
+          {% if is_state('input_boolean.dogs_morning_fed', 'off') %}
+          The dogs are probably ready for their breakfast too.
+          {% endif %}
+          Have a wonderful day!
+    
+    - service: script.amanda_speak
+      data:
+        message: "{{ morning_message }}"
+
+# Test Amanda Personality
+test_amanda_personality:
+  alias: "🧪 Test Amanda Personality System"
+  description: "Test all Amanda personality modes and voice consistency"
+  sequence:
+    - service: script.amanda_speak
+      data:
+        message: "Testing Amanda personality system. This is my normal helpful voice."
+    
+    - delay:
+        seconds: 3
+        
+    - service: script.amanda_speak
+      data:
+        message: "Now testing supportive calm mode for stressful situations."
+        personality_override: "supportive_calm_amanda"
+    
+    - delay:
+        seconds: 3
+        
+    - service: script.amanda_speak
+      data:
+        message: "This is gentle quiet mode for the evening hours."
+        personality_override: "gentle_quiet_amanda"
+    
+    - delay:
+        seconds: 3
+        
+    - service: script.amanda_speak
+      data:
+        message: "And this is my warm enthusiastic voice for celebrating good news!"
+        personality_override: "warm_enthusiastic_amanda"
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Amanda Personality Test Complete"
+        message: "Amanda's voice consistency and personality system test completed successfully!"

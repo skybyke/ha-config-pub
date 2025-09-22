@@ -1,0 +1,262 @@
+# ==============================================================================
+# Emotional AI Voice Assistant Template Sensors
+# ==============================================================================
+# Advanced emotional intelligence sensors that analyze family patterns,
+# detect emotional states, and provide context for empathetic AI responses
+# ==============================================================================
+
+# Main Family Emotional State Sensor
+- sensor:
+    - name: "Family Emotional State"
+      unique_id: family_emotional_state
+      state: >
+        {% set current_hour = now().hour %}
+        {% set is_weekend = now().weekday() >= 5 %}
+        
+        {# Base emotional indicators #}
+        {% set stress_indicators = [] %}
+        {% set positive_indicators = [] %}
+        
+        {# Time-based mood patterns #}
+        {% if current_hour >= 6 and current_hour < 9 %}
+          {% set base_mood = 'morning_routine' %}
+        {% elif current_hour >= 17 and current_hour < 20 %}
+          {% set base_mood = 'evening_family_time' %}
+        {% elif current_hour >= 20 and current_hour < 23 %}
+          {% set base_mood = 'relaxation' %}
+        {% elif current_hour >= 23 or current_hour < 6 %}
+          {% set base_mood = 'quiet_hours' %}
+        {% else %}
+          {% set base_mood = 'daytime_active' %}
+        {% endif %}
+        
+        {# Analyze stress indicators using available entities #}
+        {% if not (is_state('input_boolean.dogs_morning_fed', 'on') and is_state('input_boolean.dogs_evening_fed', 'on')) and current_hour > 8 %}
+          {% set stress_indicators = stress_indicators + ['dog_care_delayed'] %}
+        {% endif %}
+        
+        {% if states('sensor.missing_assignments') not in ['unknown', 'unavailable'] and state_attr('sensor.missing_assignments', 'missing_assignments') | length > 0 %}
+          {% set stress_indicators = stress_indicators + ['school_pressure'] %}
+        {% endif %}
+        
+        {# Analyze positive indicators #}
+        {% if is_weekend %}
+          {% set positive_indicators = positive_indicators + ['weekend_relaxation'] %}
+        {% endif %}
+        
+        {% if states('weather.tomorrow_io_home_daily') in ['sunny', 'clear'] %}
+          {% set positive_indicators = positive_indicators + ['good_weather'] %}
+        {% endif %}
+        
+        {# Determine overall emotional state #}
+        {% if stress_indicators | length > positive_indicators | length %}
+          {% if 'school_pressure' in stress_indicators %}
+            {{ 'stressed_active' }}
+          {% else %}
+            {{ 'mildly_stressed' }}
+          {% endif %}
+        {% elif positive_indicators | length > stress_indicators | length %}
+          {{ 'positive_calm' }}
+        {% else %}
+          {{ base_mood }}
+        {% endif %}
+      attributes:
+        stress_indicators: >
+          {% set stress_indicators = [] %}
+          {% if not (is_state('input_boolean.dogs_morning_fed', 'on') and is_state('input_boolean.dogs_evening_fed', 'on')) and now().hour > 8 %}
+            {% set stress_indicators = stress_indicators + ['dog_care_delayed'] %}
+          {% endif %}
+          {% if states('sensor.missing_assignments') not in ['unknown', 'unavailable'] and state_attr('sensor.missing_assignments', 'missing_assignments') | length > 0 %}
+            {% set stress_indicators = stress_indicators + ['school_pressure'] %}
+          {% endif %}
+          {{ stress_indicators | join(', ') }}
+        positive_indicators: >
+          {% set positive_indicators = [] %}
+          {% if now().weekday() >= 5 %}
+            {% set positive_indicators = positive_indicators + ['weekend_relaxation'] %}
+          {% endif %}
+          {% if states('weather.tomorrow_io_home_daily') in ['sunny', 'clear'] %}
+            {% set positive_indicators = positive_indicators + ['good_weather'] %}
+          {% endif %}
+          {{ positive_indicators | join(', ') }}
+        emotional_intensity: >
+          {% set stress_indicators = this.attributes.stress_indicators | default('') %}
+          {% set positive_indicators = this.attributes.positive_indicators | default('') %}
+          {% set stress_count = 1 if stress_indicators and stress_indicators != '' else 0 %}
+          {% set positive_count = 1 if positive_indicators and positive_indicators != '' else 0 %}
+          {% set total_indicators = stress_count + positive_count %}
+          {% if total_indicators >= 2 %}high
+          {% elif total_indicators >= 1 %}medium
+          {% else %}low{% endif %}
+        time_context: >
+          {% set current_hour = now().hour %}
+          {% if current_hour >= 6 and current_hour < 9 %}morning_routine
+          {% elif current_hour >= 17 and current_hour < 20 %}evening_family_time
+          {% elif current_hour >= 20 and current_hour < 23 %}relaxation_time
+          {% elif current_hour >= 23 or current_hour < 6 %}quiet_hours
+          {% else %}daytime_active{% endif %}
+        suggested_response_tone: >
+          {% if 'stressed' in states('sensor.family_emotional_state') %}
+            supportive_calm
+          {% elif 'content' in states('sensor.family_emotional_state') or 'positive' in states('sensor.family_emotional_state') %}
+            warm_enthusiastic
+          {% elif state_attr('sensor.family_emotional_state', 'time_context') == 'quiet_hours' %}
+            gentle_quiet
+          {% else %}
+            friendly_helpful
+          {% endif %}
+
+# Voice Interaction Context Sensor
+- sensor:
+    - name: "Voice Assistant Context"
+      unique_id: voice_assistant_context
+      state: >
+        {% set home_context = {
+          'weather': states('weather.tomorrow_io_home_daily'),
+          'temperature': state_attr('weather.tomorrow_io_home_daily', 'temperature'),
+          'time_period': state_attr('sensor.family_emotional_state', 'time_context'),
+          'dogs_status': 'fed' if (is_state('input_boolean.dogs_morning_fed', 'on') and is_state('input_boolean.dogs_evening_fed', 'on')) else 'needs_attention',
+          'recent_activity': 'normal'
+        } %}
+        {{ home_context | to_json }}
+      attributes:
+        emotional_state: "{{ states('sensor.family_emotional_state') }}"
+        suggested_tone: "{{ state_attr('sensor.family_emotional_state', 'suggested_response_tone') }}"
+        context_summary: >
+          {% set weather = states('weather.tomorrow_io_home_daily') %}
+          {% set time_period = state_attr('sensor.family_emotional_state', 'time_context') %}
+          Family at {{ time_period }} with {{ weather }} weather
+        priority_alerts: >
+          {% set alerts = [] %}
+          {# Academic alerts removed - will be handled by new AIS integration #}
+          {{ alerts | join(', ') if alerts else 'None' }}
+
+# Conversation Memory Sensor - Simplified
+- sensor:
+    - name: "AI Conversation Memory"
+      unique_id: ai_conversation_memory
+      state: >
+        {% set current_hour = now().hour %}
+        {% if current_hour >= 6 and current_hour < 12 %}
+          morning_session
+        {% elif current_hour >= 12 and current_hour < 18 %}
+          afternoon_session
+        {% elif current_hour >= 18 and current_hour < 22 %}
+          evening_session
+        {% else %}
+          quiet_session
+        {% endif %}
+      attributes:
+        suggested_greeting: >
+          {% set time_period = state_attr('sensor.family_emotional_state', 'time_context') %}
+          {% if time_period == 'morning_routine' %}Hi there! Ready to start the day?
+          {% elif time_period == 'evening_family_time' %}Good evening! How can I help?
+          {% elif time_period == 'quiet_hours' %}Hello, speaking softly for the quiet hours
+          {% else %}Hello! What can I help you with?{% endif %}
+
+# Personalized Response Preferences Sensor  
+- sensor:
+    - name: "AI Response Personalization"
+      unique_id: ai_response_personalization
+      state: >
+        {% set emotional_state = states('sensor.family_emotional_state') %}
+        {% if emotional_state and 'stressed' in emotional_state %}
+          supportive_calm
+        {% elif emotional_state and 'positive' in emotional_state %}
+          warm_enthusiastic
+        {% else %}
+          friendly_helpful
+        {% endif %}
+      attributes:
+        speaker_identity: "unknown"
+        preferred_response_length: >
+          {% set time_period = state_attr('sensor.family_emotional_state', 'time_context') %}
+          {% if time_period == 'quiet_hours' %}brief
+          {% else %}detailed{% endif %}
+        emotional_adaptation: >
+          {% set emotional_state = states('sensor.family_emotional_state') %}
+          {% if emotional_state and 'stressed' in emotional_state %}
+            Focus on validation and practical help. Use calming tone.
+          {% elif (emotional_state and 'positive' in emotional_state) or (emotional_state and 'content' in emotional_state) %}
+            Match positive energy. Be enthusiastic but not overwhelming.
+          {% elif 'quiet_hours' in state_attr('sensor.family_emotional_state', 'time_context') %}
+            Use gentle, quiet tone. Keep responses brief.
+          {% else %}
+            Use warm, helpful tone. Provide detailed assistance.
+          {% endif %}
+        suggested_voice_settings: >
+          {% set emotional_state = states('sensor.family_emotional_state') %}
+          {% set time_period = state_attr('sensor.family_emotional_state', 'time_context') %}
+          {% if emotional_state and 'stressed' in emotional_state %}
+            {"speaking_rate": 0.9, "pitch_variation": 0.6, "voice_personality": "calming"}
+          {% elif emotional_state and 'positive' in emotional_state %}
+            {"speaking_rate": 1.1, "pitch_variation": 0.9, "voice_personality": "enthusiastic"}
+          {% elif time_period == 'quiet_hours' %}
+            {"speaking_rate": 0.8, "pitch_variation": 0.5, "voice_personality": "gentle"}
+          {% else %}
+            {"speaking_rate": 1.0, "pitch_variation": 0.8, "voice_personality": "friendly"}
+          {% endif %}
+
+# Smart Home Emotional Response Sensor
+- sensor:
+    - name: "Emotional Environment Suggestions"
+      unique_id: emotional_environment_suggestions
+      state: >
+        {% set emotional_state = states('sensor.family_emotional_state') %}
+        {% set current_hour = now().hour %}
+        {% if emotional_state and 'stressed' in emotional_state %}
+          calming_mode
+        {% elif (emotional_state and 'positive' in emotional_state) or (emotional_state and 'content' in emotional_state) %}
+          enhancement_mode  
+        {% elif current_hour >= 20 %}
+          relaxation_mode
+        {% else %}
+          comfort_mode
+        {% endif %}
+      attributes:
+        lighting_suggestions: >
+          {% set emotional_state = states('sensor.family_emotional_state') %}
+          {% set current_hour = now().hour %}
+          {% if emotional_state and 'stressed' in emotional_state %}
+            Soft warm lighting at 40-60% brightness to promote calm
+          {% elif emotional_state and 'positive' in emotional_state %}
+            Bright, cheerful lighting to maintain energy
+          {% elif current_hour >= 20 %}
+            Dim warm lighting for evening relaxation
+          {% elif current_hour < 8 %}
+            Gradual morning light to ease into the day
+          {% else %}
+            Natural daylight balanced lighting for productivity
+          {% endif %}
+        temperature_suggestions: >
+          {% set emotional_state = states('sensor.family_emotional_state') %}
+          {% if emotional_state and 'stressed' in emotional_state %}
+            Slightly cooler (72-74°F) to reduce stress response
+          {% elif emotional_state and 'relaxation' in emotional_state %}
+            Comfortable warmth (75-77°F) for cozy feeling
+          {% else %}
+            Standard comfort range (73-75°F)
+          {% endif %}
+        automation_suggestions: >
+          {% set emotional_state = states('sensor.family_emotional_state') %}
+          {% set suggestions = [] %}
+          {% if emotional_state and 'stressed' in emotional_state %}
+            {% set suggestions = suggestions + ['Enable Do Not Disturb mode', 'Play calming ambient sounds', 'Reduce notification volume'] %}
+          {% elif emotional_state and 'positive' in emotional_state %}
+            {% set suggestions = suggestions + ['Play upbeat background music', 'Optimize lighting for activities', 'Enable party mode if appropriate'] %}
+          {% elif 'dog_care_delayed' in state_attr('sensor.family_emotional_state', 'stress_indicators') %}
+            {% set suggestions = suggestions + ['Send dog care reminder', 'Display dog status on family hub'] %}
+          {% endif %}
+          {{ suggestions | join(' | ') if suggestions else 'No specific automations needed' }}
+        voice_response_guidance: >
+          {% set emotional_state = states('sensor.family_emotional_state') %}
+          {% set intensity = state_attr('sensor.family_emotional_state', 'emotional_intensity') %}
+          {% if emotional_state and 'stressed' in emotional_state %}
+            Use validating language. Offer specific help. Avoid overwhelming with options. Speak more slowly and clearly.
+          {% elif emotional_state and 'positive' in emotional_state %}
+            Match their energy level. Be enthusiastic. Offer enhancement suggestions. Use encouraging language.
+          {% elif intensity == 'low' %}
+            Use standard friendly tone. Provide helpful information. Keep responses moderately detailed.
+          {% else %}
+            Adapt to specific emotional indicators. Use empathetic language. Focus on practical support.
+          {% endif %}

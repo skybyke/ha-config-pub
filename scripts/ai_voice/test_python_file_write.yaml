@@ -1,0 +1,26 @@
+# ==============================================================================
+# Test Python File Write
+# ==============================================================================
+# Test file creation using Python instead of shell commands
+# ==============================================================================
+
+test_python_file_write:
+  alias: "🐍 Test Python File Write"
+  description: "Test file creation using Python script"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🐍 Starting Python Test"
+        message: "Testing file creation with Python script"
+        notification_id: python_test_start
+    
+    - service: shell_command.test_python_file_write
+      response_variable: python_result
+    
+    - service: persistent_notification.create
+      data:
+        title: "🐍 Python Test Result"
+        message: |
+          Python command executed
+          Check tts_cache directory for python_test.mp3
+        notification_id: python_test_result

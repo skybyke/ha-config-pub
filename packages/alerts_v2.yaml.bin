@@ -1,0 +1,657 @@
+# =============================================================================
+# UNIFIED ALERT SYSTEM V2 - PACKAGE-BASED ARCHITECTURE
+# =============================================================================
+# New human-readable alert system with all configurations in one maintainable file
+# This replaces the hardcoded approach in automations/alerts/alert_engine.yaml
+
+# =============================================================================
+# MAIN ALERT ENGINE V2
+# =============================================================================
+automation:
+  - id: unified_alert_engine_v2
+    alias: "🚨 Unified Alert Engine v2"
+    description: "New package-based alert engine that reads from YAML config files"
+    mode: parallel
+    max: 50
+
+    trigger:
+      # Time-based triggers (runs every minute to check all alerts)
+      - platform: time_pattern
+        minutes: "*"
+        id: "time_check"
+
+      # State-based triggers for numeric sensors
+      - platform: state
+        entity_id:
+          - sensor.Childs_watch_ic3_battery
+          - sensor.bird_buddy_battery
+          - sensor.refrigerator_sensor_temperature
+          - sensor.freezer_sensor_temperature
+          - input_text.eva_last_battery
+          - sensor.required_todos_remaining
+          - input_boolean.after_school_parent_review_requested
+          - sensor.screentime_remaining_today
+        id: "sensor_change"
+
+      # State-based triggers for todo status changes
+      - platform: state
+        entity_id:
+          - input_select.todo_status_1
+          - input_select.todo_status_2
+          - input_select.todo_status_3
+          - input_select.todo_status_4
+          - input_select.todo_status_5
+          - input_select.todo_status_6
+          - input_select.todo_status_7
+          - input_select.todo_status_8
+          - input_select.todo_status_9
+          - input_select.todo_status_10
+        id: "todo_status_change"
+
+      # Manual trigger for testing
+      - platform: event
+        event_type: unified_alert_trigger_v2
+        id: "manual_trigger"
+
+    condition:
+      # Master system must be enabled
+      - condition: state
+        entity_id: input_boolean.alert_system_master_enabled
+        state: 'on'
+
+    action:
+      - variables:
+          # All alert configurations - human readable and organized
+          all_alerts:
+            # FAMILY CARE ALERTS
+            morning_medicine:
+              name: "Morning Medicine Reminder"
+              enabled: true
+              category: family
+              trigger:
+                platform: time
+                at: "08:00:00"
+                condition: "{{ is_state('input_boolean.Child_medicine_morning_taken', 'off') }}"
+              notification:
+                title: "💊 Morning Medicine"
+                message: "Has Child taken his morning medicine?"
+                priority: high
+                recipients: parents
+                actions:
+                  - id: "MEDICINE_TAKEN"
+                    title: "✅ Yes, taken"
+                  - id: "MEDICINE_SNOOZE_5M"
+                    title: "⏰ Ask in 5 min"
+                  - id: "MEDICINE_SKIP"
+                    title: "⏭️ Skip today"
+              tts:
+                enabled: false
+                media_players: office
+                message: "Good morning! This is your reminder for Child's morning medicine."
+                volume: 0.4
+                announce_on_first: false
+                announce_on_repeat: true
+                delay_before_tts: 300
+              repeat:
+                interval: 5
+                max_count: 6
+                stop_on_acknowledge: true
+
+            evening_medicine:
+              name: "Evening Medicine Reminder"
+              enabled: true
+              category: family
+              trigger:
+                platform: time
+                at: "20:00:00"
+                condition: "{{ is_state('input_boolean.Child_medicine_evening_taken', 'off') }}"
+              notification:
+                title: "💊 Evening Medicine"
+                message: "Has Child taken his evening medicine?"
+                priority: high
+                recipients: parents
+                actions:
+                  - id: "EVENING_MEDICINE_TAKEN"
+                    title: "✅ Yes, taken"
+                  - id: "EVENING_MEDICINE_SNOOZE_5M"
+                    title: "⏰ Ask in 5 min"
+              tts:
+                enabled: true
+                media_players: downstairs
+                message: "Evening medicine reminder for Child."
+                volume: 0.4
+                announce_on_first: false
+                announce_on_repeat: true
+                delay_before_tts: 300
+              repeat:
+                interval: 5
+                max_count: 6
+                stop_on_acknowledge: true
+
+            bedtime_charging:
+              name: "Bedtime Device Charging"
+              enabled: true
+              category: family
+              trigger:
+                platform: time
+                at: "20:30:00"
+              notification:
+                title: "🔋 Bedtime Charging Reminder"
+                message: "Time to put Child's phone and watch on the charger for the night!"
+                priority: default
+                recipients: everyone
+                actions:
+                  - id: "DEVICES_CHARGING"
+                    title: "✅ On charger"
+                  - id: "CHARGING_SNOOZE_15M"
+                    title: "⏰ Remind in 15 min"
+              tts:
+                enabled: true
+                media_players: everywhere
+                message: "Bedtime reminder: Please put Child's phone and watch on the charger for the night."
+                volume: 0.5
+                announce_on_first: true
+                announce_on_repeat: false
+              repeat:
+                interval: 15
+                max_count: 8
+                stop_on_acknowledge: true
+
+            # HOUSEHOLD MAINTENANCE ALERTS
+            garbage_tomorrow:
+              name: "Garbage Day Tomorrow"
+              enabled: true
+              category: household
+              trigger:
+                platform: template
+                value: "{{ (now() + timedelta(days=1)).weekday() == 0 }}"
+                check_time: "19:00"
+              notification:
+                title: "🗑️ Garbage Day Tomorrow"
+                message: "Don't forget to roll out the garbage can tonight!"
+                priority: default
+                tag: "garbage_tomorrow"
+                recipients: parents
+                actions:
+                  - id: "GARBAGE_OUT"
+                    title: "✅ Already out"
+                    destructive: false
+                  - id: "GARBAGE_SNOOZE_1H"
+                    title: "⏰ Remind in 1 hour"
+                  - id: "GARBAGE_DISMISS"
+                    title: "🚫 Dismiss"
+              tts:
+                enabled: true
+                media_players: downstairs
+                message: "Reminder: Tomorrow is garbage day. Please roll out the garbage can tonight."
+                volume: 0.5
+                announce_on_first: true
+                announce_on_repeat: false
+              repeat:
+                interval: 60
+                max_count: 3
+                stop_on_acknowledge: true
+                stop_when: "{{ is_state('input_boolean.garbage_rolled_out', 'on') }}"
+
+            garbage_today:
+              name: "Garbage Day Today"
+              enabled: true
+              category: household
+              trigger:
+                platform: template
+                value: "{{ now().weekday() == 0 }}"
+                check_time: "06:00"
+              notification:
+                title: "🗑️ Garbage Day TODAY!"
+                message: "URGENT: Make sure the garbage can is out - pickup is today!"
+                priority: high
+                tag: "garbage_today"
+                recipients: parents
+                actions:
+                  - id: "GARBAGE_OUT"
+                    title: "✅ It's out"
+                  - id: "GARBAGE_ROLLING_NOW"
+                    title: "🏃 Rolling out now"
+              tts:
+                enabled: true
+                media_players: everywhere
+                message: "Urgent reminder: Today is garbage day! Make sure the garbage can is rolled out."
+                volume: 0.6
+                announce_on_first: true
+                announce_on_repeat: true
+              repeat:
+                interval: 15
+                max_count: 8
+                stop_on_acknowledge: true
+
+            # SAFETY AND CRITICAL ALERTS
+            Child_watch_critical:
+              name: "Child's Watch Critical"
+              enabled: true
+              category: safety
+              trigger:
+                platform: numeric_state
+                entity_id: sensor.Childs_watch_ic3_battery
+                below: 5
+                for: "00:02:00"
+              notification:
+                title: "⚠️ Child's Watch CRITICAL"
+                message: "Watch battery at {{ states('sensor.Childs_watch_ic3_battery') }}%! Charge immediately!"
+                priority: critical
+                sound: "alarm"
+                recipients: everyone
+                actions:
+                  - id: "WATCH_CHARGING"
+                    title: "🔌 Now charging"
+                  - id: "WATCH_SNOOZE_5M"
+                    title: "⏰ Snooze 5 min"
+              tts:
+                enabled: true
+                media_players: everywhere
+                message: "Critical alert! Child's watch battery is at {{ states('sensor.Childs_watch_ic3_battery') }} percent and needs immediate charging!"
+                volume: 0.7
+                announce_on_first: true
+                announce_on_repeat: true
+              repeat:
+                interval: 5
+                max_count: 10
+                stop_when: "{{ states('sensor.Childs_watch_ic3_battery')|int(0) > 10 }}"
+
+          # Configuration data
+          recipients:
+            mjk_primary:
+              name: "User"
+              service: "mobile_app_Users_iphone"
+              enabled_entity: "input_boolean.alert_recipient_mjk_primary_enabled"
+            Partner_primary:
+              name: "Partner"
+              service: "mobile_app_Partner_phone"
+              enabled_entity: "input_boolean.alert_recipient_Partner_primary_enabled"
+            Child_primary:
+              name: "Child"
+              service: "mobile_app_Child_phone"
+              enabled_entity: "input_boolean.alert_recipient_Child_primary_enabled"
+
+          recipient_groups:
+            parents:
+              - mjk_primary
+              - Partner_primary
+            everyone:
+              - mjk_primary
+              - Partner_primary
+              - Child_primary
+            mjk_only:
+              - mjk_primary
+            Child_only:
+              - Child_primary
+
+          media_groups:
+            downstairs:
+              - media_player.kitchen_display
+              - media_player.living_room_tv_cast
+            office:
+              - media_player.jarvis_Users_office
+            everywhere:
+              - media_player.kitchen_display
+              - media_player.jarvis_Users_office
+            bedroom:
+              - media_player.bedroom_speaker
+
+          # Current time info
+          current_time: "{{ now().strftime('%H:%M') }}"
+          current_weekday: "{{ now().weekday() }}"
+
+          # Quiet hours check
+          is_quiet_hours: >
+            {% if is_state('input_boolean.alert_system_quiet_hours_enabled', 'on') %}
+              {% set current = now().time() %}
+              {% set start = states('input_datetime.alert_quiet_hours_start') %}
+              {% set end = states('input_datetime.alert_quiet_hours_end') %}
+              {% if start != 'unknown' and end != 'unknown' %}
+                {% set start_time = strptime(start, '%H:%M:%S').time() %}
+                {% set end_time = strptime(end, '%H:%M:%S').time() %}
+                {% if start_time <= end_time %}
+                  {{ start_time <= current <= end_time }}
+                {% else %}
+                  {{ current >= start_time or current <= end_time }}
+                {% endif %}
+              {% else %}
+                false
+              {% endif %}
+            {% else %}
+              false
+            {% endif %}
+
+      # Process each alert
+      - repeat:
+          for_each: "{{ all_alerts.keys() | list }}"
+          sequence:
+            - variables:
+                alert_id: "{{ repeat.item }}"
+                alert: "{{ all_alerts[repeat.item] }}"
+
+                # Check if this alert should fire
+                should_trigger: >
+                  {% if not alert.enabled %}
+                    false
+                  {% elif trigger.id == 'manual_trigger' and trigger.event.data.alert_id != alert_id %}
+                    false
+                  {% else %}
+                    {% set t = alert.trigger %}
+                    {% if t.platform == 'time' %}
+                      {% if trigger.id == 'time_check' and current_time == t.at[:5] %}
+                        {% if 'condition' in t %}
+                          {{ t.condition | from_json if t.condition.startswith('{') else (t.condition) }}
+                        {% else %}
+                          true
+                        {% endif %}
+                      {% else %}
+                        false
+                      {% endif %}
+                    {% elif t.platform == 'template' and 'check_time' in t %}
+                      {% if trigger.id == 'time_check' and current_time == t.check_time %}
+                        {{ t.value | from_json if t.value.startswith('{') else (t.value) }}
+                      {% else %}
+                        false
+                      {% endif %}
+                    {% elif t.platform == 'numeric_state' and trigger.id == 'sensor_change' %}
+                      {% if trigger.entity_id == t.entity_id %}
+                        {% set current_value = states(t.entity_id) | float(0) %}
+                        {% set meets_condition = false %}
+                        {% if 'below' in t and 'above' in t %}
+                          {% set meets_condition = (current_value < t.below and current_value > t.above) %}
+                        {% elif 'below' in t %}
+                          {% set meets_condition = current_value < t.below %}
+                        {% elif 'above' in t %}
+                          {% set meets_condition = current_value > t.above %}
+                        {% endif %}
+                        {{ meets_condition }}
+                      {% else %}
+                        false
+                      {% endif %}
+                    {% elif t.platform == 'state' and trigger.id in ['sensor_change', 'todo_status_change'] %}
+                      {% if trigger.entity_id == t.entity_id or (t.entity_id is iterable and trigger.entity_id in t.entity_id) %}
+                        {% if 'to' in t %}
+                          {{ trigger.to_state.state == t.to }}
+                        {% else %}
+                          true
+                        {% endif %}
+                      {% else %}
+                        false
+                      {% endif %}
+                    {% elif trigger.id == 'manual_trigger' and trigger.event.data.alert_id == alert_id %}
+                      true
+                    {% else %}
+                      false
+                    {% endif %}
+                  {% endif %}
+
+                # Check if we're in a snooze period
+                snooze_entity: "input_datetime.alert_{{ alert_id }}_snooze_until"
+                is_snoozed: >
+                  {% if states(snooze_entity) not in ['unknown', 'unavailable', ''] %}
+                    {% set snooze_until = as_timestamp(states(snooze_entity)) %}
+                    {{ now().timestamp() < snooze_until }}
+                  {% else %}
+                    false
+                  {% endif %}
+
+                # Check if we're acknowledged
+                ack_entity: "input_boolean.alert_{{ alert_id }}_acknowledged"
+                is_acknowledged: "{{ is_state(ack_entity, 'on') }}"
+
+                # Get last sent time and repeat info
+                last_sent_entity: "input_datetime.alert_{{ alert_id }}_last_sent"
+                repeat_count_entity: "counter.alert_{{ alert_id }}_repeat_count"
+                current_repeat_count: "{{ states(repeat_count_entity) | int(0) }}"
+
+                # Check if enough time has passed for repeat
+                can_repeat: >
+                  {% if states(last_sent_entity) in ['unknown', 'unavailable', ''] %}
+                    true
+                  {% else %}
+                    {% set last_sent = as_timestamp(states(last_sent_entity)) %}
+                    {% set interval_seconds = alert.repeat.interval * 60 %}
+                    {{ now().timestamp() - last_sent >= interval_seconds }}
+                  {% endif %}
+
+                # Final decision to send
+                should_send: >
+                  {{ should_trigger and not is_snoozed and
+                     (not is_acknowledged or (current_repeat_count | int < alert.repeat.max_count and can_repeat)) }}
+
+            # If we should send, process the alert
+            - choose:
+                - conditions: "{{ should_send }}"
+                  sequence:
+                    # Update last sent time
+                    - service: input_datetime.set_datetime
+                      target:
+                        entity_id: "input_datetime.alert_{{ alert_id }}_last_sent"
+                      data:
+                        timestamp: "{{ now().timestamp() }}"
+
+                    # Increment repeat counter
+                    - service: counter.increment
+                      target:
+                        entity_id: "counter.alert_{{ alert_id }}_repeat_count"
+
+                    # Send push notifications
+                    - service: script.send_push_notification_v2
+                      data:
+                        alert_id: "{{ alert_id }}"
+                        alert_config: "{{ alert }}"
+                        recipients_config: "{{ recipients }}"
+                        recipient_groups_config: "{{ recipient_groups }}"
+                        is_quiet_hours: "{{ is_quiet_hours }}"
+
+                    # Send TTS if enabled and conditions met
+                    - choose:
+                        - conditions: >
+                            {{ alert.tts.enabled and
+                               (alert.tts.announce_on_first or current_repeat_count > 0) and
+                               (not is_quiet_hours or alert.notification.priority == 'critical') }}
+                          sequence:
+                            # Optional delay before TTS
+                            - choose:
+                                - conditions: "{{ 'delay_before_tts' in alert.tts and current_repeat_count == 0 }}"
+                                  sequence:
+                                    - delay:
+                                        seconds: "{{ alert.tts.delay_before_tts }}"
+
+                            - service: script.send_tts_announcement_v2
+                              data:
+                                alert_id: "{{ alert_id }}"
+                                alert_config: "{{ alert }}"
+                                media_groups_config: "{{ media_groups }}"
+
+# =============================================================================
+# HELPER SCRIPTS V2
+# =============================================================================
+script:
+  send_push_notification_v2:
+    alias: "Send Push Notification v2"
+    mode: parallel
+    fields:
+      alert_id:
+        description: "Alert ID"
+        required: true
+      alert_config:
+        description: "Alert configuration"
+        required: true
+      recipients_config:
+        description: "Recipients configuration"
+        required: true
+      recipient_groups_config:
+        description: "Recipient groups configuration"
+        required: true
+      is_quiet_hours:
+        description: "Whether it's quiet hours"
+        default: false
+    variables:
+      config: "{{ alert_config }}"
+      notification: "{{ config.notification }}"
+
+      # Resolve recipient group to actual services
+      recipients: >
+        {% set target_group = recipient_groups_config.get(notification.recipients, [notification.recipients]) %}
+        {% set enabled_recipients = [] %}
+        {% for recipient in target_group %}
+          {% if recipient in recipients_config and is_state(recipients_config[recipient].enabled_entity, 'on') %}
+            {% set enabled_recipients = enabled_recipients + [recipients_config[recipient].service] %}
+          {% endif %}
+        {% endfor %}
+        {{ enabled_recipients }}
+
+      # Adjust priority for quiet hours
+      effective_priority: >
+        {% if is_quiet_hours and notification.priority != 'critical' %}
+          default
+        {% else %}
+          {{ notification.priority }}
+        {% endif %}
+
+    sequence:
+      # Send to each enabled recipient
+      - repeat:
+          for_each: "{{ recipients }}"
+          sequence:
+            - service: "notify.{{ repeat.item }}"
+              data:
+                title: "{{ notification.title }}"
+                message: "{{ notification.message }}"
+                data:
+                  priority: "{{ effective_priority }}"
+                  sound: "{{ notification.sound | default('default') }}"
+                  tag: "alert_{{ alert_id }}"
+                  group: "unified_alerts_v2"
+                  actions: >
+                    {% set actions = [] %}
+                    {% for action in notification.actions %}
+                      {% set actions = actions + [{
+                        'action': action.id,
+                        'title': action.title,
+                        'destructive': action.get('destructive', false)
+                      }] %}
+                    {% endfor %}
+                    {{ actions }}
+
+  send_tts_announcement_v2:
+    alias: "Send TTS Announcement v2"
+    mode: parallel
+    fields:
+      alert_id:
+        description: "Alert ID"
+        required: true
+      alert_config:
+        description: "Alert configuration"
+        required: true
+      media_groups_config:
+        description: "Media player groups configuration"
+        required: true
+    variables:
+      config: "{{ alert_config }}"
+      tts: "{{ config.tts }}"
+
+      # Resolve media player group
+      media_players: >
+        {% if tts.media_players in media_groups_config %}
+          {{ media_groups_config[tts.media_players] }}
+        {% else %}
+          [{{ tts.media_players }}]
+        {% endif %}
+
+    sequence:
+      - repeat:
+          for_each: "{{ media_players }}"
+          sequence:
+            - service: media_player.volume_set
+              target:
+                entity_id: "{{ repeat.item }}"
+              data:
+                volume_level: "{{ tts.volume }}"
+
+            - service: tts.speak
+              target:
+                entity_id: tts.elevenlabs
+              data:
+                media_player_entity_id: "{{ repeat.item }}"
+                message: "{{ tts.message }}"
+                cache: false
+
+  # Test script for the new system
+  test_alert_v2:
+    alias: "Test Alert v2"
+    description: "Test the new package-based alert system"
+    fields:
+      alert_id:
+        description: "The alert ID to test"
+        required: true
+        example: "morning_medicine"
+    sequence:
+      - event: unified_alert_trigger_v2
+        event_data:
+          alert_id: "{{ alert_id }}"
+          test: true
+
+      - service: logbook.log
+        data:
+          name: "Alert System v2 Test"
+          message: "Manual test triggered for alert '{{ alert_id }}' using new system"
+          entity_id: input_boolean.alert_system_master_enabled
+
+  # Legacy helper scripts (for response handler compatibility)
+  acknowledge_alert_v2:
+    alias: "Acknowledge Alert v2"
+    description: "Mark an alert as acknowledged to stop repeating"
+    fields:
+      alert_id:
+        description: "The alert ID to acknowledge"
+        required: true
+        example: "morning_medicine"
+    sequence:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: "input_boolean.alert_{{ alert_id }}_acknowledged"
+
+      - service: counter.reset
+        target:
+          entity_id: "counter.alert_{{ alert_id }}_repeat_count"
+
+      - service: logbook.log
+        data:
+          name: "Alert System v2"
+          message: "Alert '{{ alert_id }}' acknowledged and stopped"
+          entity_id: input_boolean.alert_system_master_enabled
+
+  snooze_alert_v2:
+    alias: "Snooze Alert v2"
+    description: "Snooze an alert for a specified number of minutes"
+    fields:
+      alert_id:
+        description: "The alert ID to snooze"
+        required: true
+        example: "morning_medicine"
+      duration:
+        description: "Minutes to snooze"
+        required: true
+        example: 30
+    sequence:
+      - service: input_datetime.set_datetime
+        target:
+          entity_id: "input_datetime.alert_{{ alert_id }}_snooze_until"
+        data:
+          timestamp: "{{ (now().timestamp() + (duration | int * 60)) }}"
+
+      - service: logbook.log
+        data:
+          name: "Alert System v2"
+          message: "Alert '{{ alert_id }}' snoozed for {{ duration }} minutes"
+          entity_id: input_boolean.alert_system_master_enabled
+
+      # Send confirmation notification
+      - service: notify.mobile_app_device
+        data:
+          message: "⏰ Alert snoozed for {{ duration }} minutes"
+          data:
+            tag: "snooze_confirmation"

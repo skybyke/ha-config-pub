@@ -1,0 +1,2705 @@
+# Template Entities Configuration
+# This configuration file defines various template entities organized by category
+
+
+# ####################################
+# #       DOGGY DAYCARE SENSORS      #
+# ####################################
+
+- binary_sensor:
+    # Trigger pickup reminder at 5:30 PM if dogs were dropped off today
+    - name: "Doggy Daycare Pickup Reminder"
+      unique_id: doggy_daycare_pickup_reminder
+      icon: mdi:dog
+      state: >
+        {% set current_time = now() %}
+        {% set is_530pm = current_time.hour == 17 and current_time.minute == 30 %}
+        {% set dogs_at_daycare = is_state('input_boolean.dogs_at_daycare', 'on') %}
+        {% set reminder_not_active = is_state('input_boolean.daycare_pickup_reminder_active', 'off') %}
+        {{ is_530pm and dogs_at_daycare and reminder_not_active }}
+      attributes:
+        friendly_name: "Doggy Daycare Pickup Reminder"
+
+    # Eva at Dogs Bay Zone Detection
+    - name: "Eva at Dogs Bay"
+      unique_id: eva_at_dogs_bay
+      state: >
+        {{ is_state('device_tracker.eva_location', 'dogs_bay') }}
+      device_class: presence
+      icon: mdi:dog
+
+    # Child's Watch Battery Alerts
+    - name: "Childs Watch Battery 10 Percent"
+      unique_id: Childs_watch_battery_10_percent
+      icon: mdi:battery-10
+      device_class: battery
+      state: >
+        {% set battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
+        {% set previously_triggered = is_state('input_boolean.watch_10_percent_triggered', 'on') %}
+        {{ battery <= 10 and battery > 5 and not previously_triggered }}
+      attributes:
+        battery_level: "{{ states('sensor.Childs_watch_ic3_battery') }}"
+
+    - name: "Childs Watch Battery 5 Percent"
+      unique_id: Childs_watch_battery_5_percent
+      icon: mdi:battery-low
+      device_class: battery
+      state: >
+        {% set battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
+        {% set previously_triggered = is_state('input_boolean.watch_5_percent_triggered', 'on') %}
+        {{ battery <= 5 and battery > 2 and not previously_triggered }}
+      attributes:
+        battery_level: "{{ states('sensor.Childs_watch_ic3_battery') }}"
+
+    - name: "Childs Watch Battery 2 Percent"
+      unique_id: Childs_watch_battery_2_percent
+      icon: mdi:battery-alert
+      device_class: battery
+      state: >
+        {% set battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
+        {% set previously_triggered = is_state('input_boolean.watch_2_percent_triggered', 'on') %}
+        {{ battery <= 2 and not previously_triggered }}
+      attributes:
+        battery_level: "{{ states('sensor.Childs_watch_ic3_battery') }}"
+
+# ####################################
+# #         INTERNET ACCESS           #
+# ####################################
+
+- switch:
+    # Child's Chromebook Internet Access
+    - name: "Child's Chromebook Internet"
+      unique_id: Childs_chromebook_internet_access
+      icon: mdi:laptop
+      state: "{{ is_state('switch.Childs_chromebook_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.Childs_chromebook_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.Childs_chromebook_block_internet
+
+    # Family iPad Internet Access
+    - name: "Family iPad Internet"
+      unique_id: family_ipad_internet_access
+      icon: mdi:tablet
+      state: "{{ is_state('switch.family_ipad_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.family_ipad_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.family_ipad_block_internet
+
+    # Peloton Internet Access
+    - name: "Peloton Internet"
+      unique_id: peloton_internet_access
+      icon: mdi:bicycle-electric
+      state: "{{ is_state('switch.peloton_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.peloton_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.peloton_block_internet
+
+    # Nintendo Switch Internet Access
+    - name: "Nintendo Switch Internet"
+      unique_id: nintendo_switch_internet_access
+      icon: mdi:nintendo-switch
+      state: "{{ is_state('switch.nintendo_switch_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.nintendo_switch_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.nintendo_switch_block_internet
+
+    # Childs iPhone Internet Access
+    - name: "Childs Phone Internet"
+      unique_id: Childs_iphone_internet_access
+      icon: mdi:cellphone
+      state: "{{ is_state('switch.Childs_iphone_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.Childs_iphone_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.Childs_iphone_block_internet
+
+    # Kitchen Hub Internet Access
+    - name: "Kitchen Hub Internet"
+      unique_id: kitchen_hub_internet_access
+      icon: mdi:tablet
+      state: "{{ is_state('switch.kitchen_hub_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.kitchen_hub_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.kitchen_hub_block_internet
+
+    # Upstairs TV Internet Access
+    - name: "Upstairs TV Internet"
+      unique_id: upstairs_tv_internet_access
+      icon: mdi:television
+      state: "{{ is_state('switch.upstairs_tv_block_internet', 'off') }}"
+      turn_on:
+        service: switch.turn_off
+        target:
+          entity_id: switch.upstairs_tv_block_internet
+      turn_off:
+        service: switch.turn_on
+        target:
+          entity_id: switch.upstairs_tv_block_internet
+
+- binary_sensor:
+    # ####################################
+    # #         FREEZER / FRIDGE         #
+    # ####################################
+
+    # Check if temperatures are back in safe range
+    - name: "Temperatures In Safe Range"
+      unique_id: temperatures_safe_range
+      device_class: safety
+      state: >-
+        {% set fridge_temp = states('sensor.refrigerator_sensor_temperature') | float(0) %}
+        {% set freezer_temp = states('sensor.freezer_sensor_temperature') | float(0) %}
+        {{ fridge_temp <= 40 and freezer_temp <= 5 }}
+
+    # These track when temperatures exceed thresholds
+    - name: "Fridge Above 45F"
+      unique_id: fridge_above_45f
+      device_class: problem
+      state: >-
+        {{ states('sensor.refrigerator_sensor_temperature') | float(0) > 45 }}
+
+    - name: "Fridge Above 50F"
+      unique_id: fridge_above_50f
+      device_class: problem
+      state: >-
+        {{ states('sensor.refrigerator_sensor_temperature') | float(0) > 50 }}
+
+    - name: "Freezer Above 10F"
+      unique_id: freezer_above_10f
+      device_class: problem
+      state: >-
+        {{ states('sensor.freezer_sensor_temperature') | float(0) > 10 }}
+
+    - name: "Freezer Above 15F"
+      unique_id: freezer_above_15f
+      device_class: problem
+      state: >-
+        {{ states('sensor.freezer_sensor_temperature') | float(0) > 15 }}
+
+    ####################################
+    #          HOUSEHOLD MODES         #
+    ####################################
+
+    - name: "After School Mode"
+      state: >
+        {% set start = today_at("15:30") %}
+        {% set end = today_at("18:00") %}
+        {{ start <= now() < end }}
+      device_class: occupancy
+
+    - name: "Nighttime Mode"
+      state: >
+        {% set hour = now().hour %}
+        {{ hour >= 22 or hour < 5 }}
+
+
+    ####################################
+    #          DEVICE HEALTH           #
+    ####################################
+
+    # Battery monitoring across all devices
+    - name: "Low Battery Alert"
+      unique_id: low_battery_alert
+      state: >
+        {% set battery_sensors = states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | rejectattr('entity_id', 'search', '^binary_sensor') | list %}
+        {% for sensor in battery_sensors %}
+          {% if sensor.state not in ['unknown', 'unavailable'] and sensor.state | float(100) < 20 %}
+            {{ true }}
+          {% endif %}
+        {% endfor %}
+        {{ false }}
+
+    # Lists devices with low batteries
+    - name: "Low Battery List"
+      unique_id: low_battery_list
+      state: >
+        {% set battery_sensors = states.sensor | selectattr('attributes.device_class', 'eq', 'battery') | rejectattr('entity_id', 'search', '^binary_sensor') | list %}
+        {% set low_batteries = [] %}
+        {% for sensor in battery_sensors %}
+          {% if sensor.state not in ['unknown', 'unavailable'] and sensor.state|float(0)< 20 %}
+            {% set low_batteries = low_batteries + [sensor.name] %}
+          {% endif %}
+        {% endfor %}
+        {{ ', '.join(low_batteries) if low_batteries|length > 0 else 'No low batteries' }}
+
+    # Monitors API health for school grades
+    - name: "Grades API Health"
+      unique_id: grades_api_health
+      device_class: problem
+      state: >
+        {% if states('sensor.grade_data') not in ['unavailable', 'unknown', ''] %}
+          {{ true }}
+        {% else %}
+          {{ false }}
+        {% endif %}
+      attributes:
+        last_successful_update: >
+          {% if states.sensor.grade_data %}
+            {{ states.sensor.grade_data.last_updated }}
+          {% else %}
+            unknown
+          {% endif %}
+        error_count: >
+          {% if states.sensor.grade_data %}
+            {{ states.sensor.grade_data.attributes.error_count | default(0) }}
+          {% else %}
+            0
+          {% endif %}
+
+    # Monitors Bird Buddy device health
+    - name: "Bird Buddy Health"
+      unique_id: bird_buddy_health
+      device_class: problem
+      state: >
+        {% if states('sensor.bird_buddy_recent_visitor') not in ['unavailable', 'unknown', ''] 
+            and states('sensor.bird_buddy_battery') not in ['unavailable', 'unknown', ''] %}
+          {{ true }}
+        {% else %}
+          {{ false }}
+        {% endif %}
+      attributes:
+        last_successful_sighting: >
+          {% if states.sensor.bird_buddy_recent_visitor %}
+            {{ states.sensor.bird_buddy_recent_visitor.last_updated }}
+          {% else %}
+            unknown
+          {% endif %}
+        battery_level: >
+          {{ states('sensor.bird_buddy_battery') }}
+        api_status: >
+          {% if states('sensor.bird_buddy_recent_visitor') not in ['unavailable', 'unknown', ''] %}
+            online
+          {% else %}
+            offline
+          {% endif %}
+
+    # Bird Buddy battery status monitor
+    - name: Bird Buddy Battery Low
+      unique_id: bird_buddy_battery_low
+      state: >
+        {% if states('sensor.bird_buddy_battery') not in ['unknown', 'unavailable'] %}
+          {{ states('sensor.bird_buddy_battery') | float(0)< 31 }}
+        {% else %}
+          false
+        {% endif %}
+
+    # Detects new bird species
+    - name: "New Bird Species Detected"
+      unique_id: new_bird_species
+      state: >-
+        {% set known_species = states('input_text.known_bird_species').split(',') | map('trim') | list %}
+        {% set current_visitor = states('sensor.bird_buddy_recent_visitor') %}
+        {{ current_visitor not in known_species and current_visitor != 'unknown' 
+            and current_visitor != 'unavailable' and current_visitor != '' }}
+
+    ####################################
+    #         PRINTER STATUS           #
+    ####################################
+
+    # Monitors color ink level
+    - name: "Printer Color Ink Low"
+      unique_id: printer_color_ink_low
+      state: >
+        {% if states('sensor.printer_color') not in ['unknown', 'unavailable'] %}
+          {{ states('sensor.printer_color') | float(0)<= 10 }}
+        {% else %}
+          false
+        {% endif %}
+
+    # Monitors black ink level
+    - name: "Printer Black Ink Low"
+      unique_id: printer_black_ink_low
+      state: >
+        {% if states('sensor.printer_black') not in ['unknown', 'unavailable'] %}
+          {{ states('sensor.printer_black') | float(0)<= 10 }}
+        {% else %}
+          false
+        {% endif %}
+
+    ####################################
+    #       WINDOWS AND DOORS          #
+    ####################################
+
+    # Master sensor for all windows
+    - name: "Windows Open"
+      unique_id: windows_open
+      device_class: window
+      state: >-
+        {{ expand('binary_sensor.all')
+          | selectattr('entity_id', 'search', 'window')
+          | selectattr('state', 'eq', 'on')
+          | list
+          | length > 0
+        }}
+
+    # Master sensor for all doors
+    - name: "Doors Open"
+      unique_id: doors_open
+      device_class: door
+      state: >-
+        {{ expand('binary_sensor.all')
+          | selectattr('entity_id', 'search', 'door')
+          | selectattr('entity_id', 'search', 'contact')
+          | selectattr('state', 'eq', 'on')
+          | list
+          | length > 0
+        }}
+
+    # Child's bedroom window sensors
+    - name: "Child's Bedroom Windows"
+      unique_id: Childs_bedroom_windows
+      device_class: window
+      state: >-
+        {{ 
+          is_state('binary_sensor.Childs_bedroom_window_back', 'on') 
+          or 
+          is_state('binary_sensor.Childs_bedroom_window_side', 'on') 
+        }}
+
+    # Alternative format for Child's bedroom windows
+    - name: "Child's Bedroom Windows Open"
+      unique_id: Childs_bedroom_windows_open
+      state: >
+        {{ is_state('binary_sensor.Child_s_bedroom_windows', 'on') }}
+
+    # Downstairs windows status
+    - name: "Downstairs Windows"
+      unique_id: downstairs_windows
+      device_class: window
+      state: >-
+        {{ 
+          is_state('binary_sensor.downstairs_window_1', 'on') 
+          or 
+          is_state('binary_sensor.downstairs_window_2', 'on') 
+          or 
+          is_state('binary_sensor.downstairs_window_3', 'on') 
+          or 
+          is_state('binary_sensor.downstairs_window_4', 'on') 
+          or 
+          is_state('binary_sensor.downstairs_window_5', 'on') 
+          or 
+          is_state('binary_sensor.downstairs_window_6', 'on') 
+        }}
+
+    # Basement window status
+    - name: Basement Windows Open
+      unique_id: basement_windows_open
+      state: >
+        {{ is_state('binary_sensor.downstairs_windows', 'on') }}
+
+    # Garage door open for too long
+    - name: Garage Bay Door Open Too Long
+      unique_id: garage_bay_door_open_too_long
+      state: >
+        {% if states('binary_sensor.garage_bay_door') not in ['unknown', 'unavailable'] %}
+          {{ is_state('binary_sensor.garage_bay_door', 'on') and 
+          (as_timestamp(now()) - as_timestamp(states.binary_sensor.garage_bay_door.last_changed)) > 300 }}
+        {% else %}
+          false
+        {% endif %}
+
+    ####################################
+    #          VEHICLE STATUS          #
+    ####################################
+
+    # Tesla battery status monitor
+    - name: Eva Battery Low
+      unique_id: eva_battery_low
+      state: >
+        {% set battery_level = states('sensor.eva_s_last_recorded_charge') %}
+        {% if battery_level not in ['unknown', 'unavailable', 'None', ''] %}
+          {% set numeric_value = battery_level | replace('%', '') | float(default=100) %}
+          {{ numeric_value < 20 }}
+        {% else %}
+          false
+        {% endif %}
+
+    # Tesla charging status monitor
+    - name: Eva Charging Status Alert
+      unique_id: eva_charging_status_alert
+      state: >
+        {{ states('sensor.eva_charging') in ['starting', 'stopped', 'no_power', 'disconnected'] }}
+
+    ####################################
+    #        HOUSEHOLD REMINDERS       #
+    ####################################
+
+    # Reminder for garbage collection
+    - name: "Garbage Pickup Tomorrow"
+      unique_id: garbage_pickup_tomorrow
+      state: >
+        {% set tomorrow = (now() + timedelta(days=1)).weekday() %}
+        {{ tomorrow == 0 }}  # Monday is 0 in Python's weekday() function
+
+    # Current day garbage collection
+    - name: "Garbage Pickup Today"
+      unique_id: garbage_pickup_today
+      state: >
+        {% set today = now().weekday() %}
+        {{ today == 0 }}  # Monday is 0 in Python's weekday() function
+
+    # Reminder for recycling collection
+    - name: "Recycling Pickup Tomorrow"
+      unique_id: recycling_pickup_tomorrow
+      state: >
+        {% set recycling_days = [
+          '2025-01-02', '2025-01-29', 
+          '2025-02-26', '2025-03-26',
+          '2025-04-23', '2025-05-21',
+          '2025-06-18', '2025-07-16',
+          '2025-08-13', '2025-09-10',
+          '2025-10-08', '2025-11-05',
+          '2025-12-03', '2025-12-31'
+        ] %}
+        {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+        {{ tomorrow in recycling_days }}
+
+    # Current day recycling collection
+    - name: "Recycling Pickup Today"
+      unique_id: recycling_pickup_today
+      state: >
+        {% set recycling_days = [
+          '2025-01-02', '2025-01-29', 
+          '2025-02-26', '2025-03-26',
+          '2025-04-23', '2025-05-21',
+          '2025-06-18', '2025-07-16',
+          '2025-08-13', '2025-09-10',
+          '2025-10-08', '2025-11-05',
+          '2025-12-03', '2025-12-31'
+        ] %}
+        {% set today = now().strftime('%Y-%m-%d') %}
+        {{ today in recycling_days }}
+
+    ####################################
+    #       ENTERTAINMENT STATUS       #
+    ####################################
+
+    - name: "Screentime Active"
+      unique_id: screentime_active
+      state: >-
+        {% set current_time = now() %}
+        {% set time_hour = current_time.hour %}
+        {% set time_minute = current_time.minute %}
+        {% set remaining_screentime = states('sensor.screentime_remaining') | int(default=0) %}
+        {% set screentime_mode = states('input_select.screentime_mode') %}
+        {% set within_allowed_hours = (time_hour == 7 and time_minute >= 30) or (time_hour >= 8 and time_hour <= 23) %}
+        {% set delay_minutes = states('counter.screentime_delay') | int(default=0) %}
+        {% set homework_required = states('input_boolean.block_screentime_for_homework') == 'on' %}
+        {% set required_todos_remaining = states('sensor.required_todos_remaining') | int(default=0) %}
+        {{ (screentime_mode == 'Granted' or 
+            (remaining_screentime > 0 and 
+            within_allowed_hours and 
+            screentime_mode != 'Blocked')) and
+            required_todos_remaining == 0 and
+            delay_minutes == 0 and
+            not homework_required }}
+      device_class: running
+
+    ####################################
+    #       TV SESSION TRACKING        #
+    ####################################
+    
+    # TV Upstairs Session Log - tracks all on/off events for the day
+    - name: "TV Upstairs Session Log"
+      unique_id: tv_upstairs_session_log
+      state: >
+        {% set sessions = states('input_text.tv_upstairs_sessions_today') %}
+        {% if sessions in ['unknown', 'unavailable', '', none] %}
+          0
+        {% else %}
+          {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+          {{ session_list | length }}
+        {% endif %}
+      attributes:
+        sessions_today: >
+          {% set sessions = states('input_text.tv_upstairs_sessions_today') %}
+          {% if sessions in ['unknown', 'unavailable', '', none] %}
+            []
+          {% else %}
+            {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+            {{ session_list }}
+          {% endif %}
+        formatted_sessions: >
+          {% set sessions = states('input_text.tv_upstairs_sessions_today') %}
+          {% if sessions in ['unknown', 'unavailable', '', none] %}
+            No sessions today
+          {% else %}
+            {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+            {% set formatted = [] %}
+            {% for session in session_list %}
+              {% if session and session != '' %}
+                {% if '-active' in session %}
+                  {% set start_time = session.split('-')[0] %}
+                  {% set formatted = formatted + [start_time ~ ' - ongoing (active)'] %}
+                {% elif ':' in session and '-' in session %}
+                  {% set parts = session.split(':') %}
+                  {% if parts | length >= 2 %}
+                    {% set time_part = parts[0] %}
+                    {% set duration = parts[1] %}
+                    {% if '-' in time_part %}
+                      {% set times = time_part.split('-') %}
+                      {% if times | length >= 2 %}
+                        {% set start_time = times[0] %}
+                        {% set end_time = times[1] %}
+                        {% set formatted = formatted + [start_time ~ ' - ' ~ end_time ~ ' (' ~ duration ~ ' min)'] %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ formatted | join('\n') if formatted else 'No completed sessions today' }}
+          {% endif %}
+        total_minutes: >
+          {% set sessions = states('input_text.tv_upstairs_sessions_today') %}
+          {% if sessions in ['unknown', 'unavailable', '', none] %}
+            0
+          {% else %}
+            {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+            {% set total = 0 %}
+            {% for session in session_list %}
+              {% if session and session != '' and ':' in session and '-' in session %}
+                {% set parts = session.split(':') %}
+                {% if parts | length >= 2 %}
+                  {% set duration = parts[1] | int(0) %}
+                  {% set total = total + duration %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ total }}
+          {% endif %}
+    
+    # TV Downstairs Session Log - tracks all on/off events for the day  
+    - name: "TV Downstairs Session Log"
+      unique_id: tv_downstairs_session_log
+      state: >
+        {% set sessions = states('input_text.tv_downstairs_sessions_today') %}
+        {% if sessions in ['unknown', 'unavailable', '', none] %}
+          0
+        {% else %}
+          {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+          {{ session_list | length }}
+        {% endif %}
+      attributes:
+        sessions_today: >
+          {% set sessions = states('input_text.tv_downstairs_sessions_today') %}
+          {% if sessions in ['unknown', 'unavailable', '', none] %}
+            []
+          {% else %}
+            {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+            {{ session_list }}
+          {% endif %}
+        formatted_sessions: >
+          {% set sessions = states('input_text.tv_downstairs_sessions_today') %}
+          {% if sessions in ['unknown', 'unavailable', '', none] %}
+            No sessions today
+          {% else %}
+            {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+            {% set formatted = [] %}
+            {% for session in session_list %}
+              {% if session and session != '' %}
+                {% if '-active' in session %}
+                  {% set start_time = session.split('-')[0] %}
+                  {% set formatted = formatted + [start_time ~ ' - ongoing (active)'] %}
+                {% elif ':' in session and '-' in session %}
+                  {% set parts = session.split(':') %}
+                  {% if parts | length >= 2 %}
+                    {% set time_part = parts[0] %}
+                    {% set duration = parts[1] %}
+                    {% if '-' in time_part %}
+                      {% set times = time_part.split('-') %}
+                      {% if times | length >= 2 %}
+                        {% set start_time = times[0] %}
+                        {% set end_time = times[1] %}
+                        {% set formatted = formatted + [start_time ~ ' - ' ~ end_time ~ ' (' ~ duration ~ ' min)'] %}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ formatted | join('\n') if formatted else 'No completed sessions today' }}
+          {% endif %}
+        total_minutes: >
+          {% set sessions = states('input_text.tv_downstairs_sessions_today') %}
+          {% if sessions in ['unknown', 'unavailable', '', none] %}
+            0
+          {% else %}
+            {% set session_list = sessions.split('|') if sessions and sessions != '' else [] %}
+            {% set total = 0 %}
+            {% for session in session_list %}
+              {% if session and session != '' and ':' in session and '-' in session %}
+                {% set parts = session.split(':') %}
+                {% if parts | length >= 2 %}
+                  {% set duration = parts[1] | int(0) %}
+                  {% set total = total + duration %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ total }}
+          {% endif %}
+
+
+
+    ####################################
+    #          WEATHER                 #
+    ####################################
+
+    - name: "Forecast Data Available"
+      unique_id: forecast_data_available
+      state: >-
+        {% set forecast = state_attr('weather.tomorrow_io_home_daily', 'forecast') %}
+        {{ forecast is not none and forecast | length > 0 }}
+      attributes:
+        weather_entity_attributes: >-
+          {% set attrs = states.weather.tomorrow_io_home_daily.attributes %}
+          {{ attrs | tojson }}
+
+      attributes:
+        media_player_state: "{{ states('media_player.tv_upstairs_sts') }}"
+        media_player_2_state: "{{ states('media_player.tv_upstairs_2') }}"
+        art_mode_state: "{{ states('switch.my_tv_art_mode') }}"
+        media_player_on: "{{ is_state('media_player.tv_upstairs_sts', 'on') or is_state('media_player.tv_upstairs_2', 'on') }}"
+        art_mode_not_on: "{{ not is_state('switch.my_tv_art_mode', 'on') }}"
+        active_media_players: >
+          {% set players = [] %}
+          {% if is_state('media_player.tv_upstairs_sts', 'on') %}
+            {% set players = players + ['tv_upstairs_sts'] %}
+          {% endif %}
+          {% if is_state('media_player.tv_upstairs_2', 'on') %}
+            {% set players = players + ['tv_upstairs_2'] %}
+          {% endif %}
+          {{ players | join(', ') if players else 'none' }}
+        detected_via: >
+          {% set mp1_on = is_state('media_player.tv_upstairs_sts', 'on') %}
+          {% set mp2_on = is_state('media_player.tv_upstairs_2', 'on') %}
+          {% set any_mp_on = mp1_on or mp2_on %}
+          {% set art_mode_on = is_state('switch.my_tv_art_mode', 'on') %}
+          {% if any_mp_on and not art_mode_on %}
+            both_conditions_met
+          {% elif any_mp_on and art_mode_on %}
+            media_player_on_but_art_mode_on
+          {% elif not art_mode_on and not any_mp_on %}
+            art_mode_off_but_media_player_off
+          {% else %}
+            neither_condition_met
+          {% endif %}
+        last_updated: "{{ now() }}"
+
+############################################################################
+############################################################################
+##          SENSORS                 ########################################
+############################################################################
+############################################################################
+
+- sensor:
+    # ####################################
+    # #         FREEZER / FRIDGE         #
+    # ####################################
+
+    # Monitor current status of all temperature alerts
+    - name: "Temperature Alert Status"
+      unique_id: temperature_alert_status
+      icon: mdi:thermometer-alert
+      state: >-
+        {% set alerts = [] %}
+        {% if is_state('input_boolean.fridge_warning_active', 'on') %}
+          {% set alerts = alerts + ['Fridge Warning'] %}
+        {% endif %}
+        {% if is_state('input_boolean.fridge_critical_active', 'on') %}
+          {% set alerts = alerts + ['Fridge Critical'] %}
+        {% endif %}
+        {% if is_state('input_boolean.freezer_warning_active', 'on') %}
+          {% set alerts = alerts + ['Freezer Warning'] %}
+        {% endif %}
+        {% if is_state('input_boolean.freezer_critical_active', 'on') %}
+          {% set alerts = alerts + ['Freezer Critical'] %}
+        {% endif %}
+        {{ alerts | join(', ') if alerts else 'Normal' }}
+      attributes:
+        fridge_temp: "{{ states('sensor.refrigerator_sensor_temperature') }}"
+        freezer_temp: "{{ states('sensor.freezer_sensor_temperature') }}"
+        active_alerts: >-
+          {% set alerts = [] %}
+          {% if is_state('input_boolean.fridge_warning_active', 'on') %}
+            {% set alerts = alerts + ['fridge_warning'] %}
+          {% endif %}
+          {% if is_state('input_boolean.fridge_critical_active', 'on') %}
+            {% set alerts = alerts + ['fridge_critical'] %}
+          {% endif %}
+          {% if is_state('input_boolean.freezer_warning_active', 'on') %}
+            {% set alerts = alerts + ['freezer_warning'] %}
+          {% endif %}
+          {% if is_state('input_boolean.freezer_critical_active', 'on') %}
+            {% set alerts = alerts + ['freezer_critical'] %}
+          {% endif %}
+          {{ alerts }}
+
+    # --------------------------------------------------------------
+    # Sensor to fetch and process upcoming calendar events (LEGACY FORMAT)
+    # --------------------------------------------------------------
+
+    # This is the key for the sensor, becomes part of entity_id
+
+    - name: "Upcoming Calendar Events"
+      unique_id: upcoming_calendar_events_data
+      icon: mdi:calendar-month
+      state: >
+        {% set cal_entities = states.calendar | map(attribute='entity_id') | list %}
+        {% if cal_entities | count > 0 %}
+          {{ cal_entities | count }}
+        {% else %}
+          0
+        {% endif %}
+      attributes:
+        events: >
+          {% set start_time = now() %}
+          {% set end_time = now() + timedelta(days=7) %}
+          {% set events_list = [] %}
+
+          {% for cal_entity in states.calendar | map(attribute='entity_id') | list %}
+            {% if states(cal_entity) != 'unavailable' %}
+              {% set cal_events = state_attr(cal_entity, 'events') %}
+              {% if cal_events is not none and cal_events | is_list %}
+                {% for event in cal_events %}
+                  {% set event_with_source = dict(event) %}
+                  {% set event_with_source = dict(event_with_source, calendar_entity=cal_entity) %}
+                  {% set events_list = events_list + [event_with_source] %}
+                {% endfor %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+          {% if events_list | count > 0 %}
+            {{ events_list | sort(attribute='start.dateTime') | list }}
+          {% else %}
+            []
+          {% endif %}
+
+
+    ####################################
+    #       WINDOWS AND DOORS          #
+    ####################################
+
+    # Count of open windows
+    - name: "Open Windows Count"
+      unique_id: open_windows_count
+      icon: mdi:window-open
+      state: >
+        {{ states.binary_sensor
+          | selectattr('entity_id', 'search', 'window')
+          | selectattr('state', 'eq', 'on')
+          | list
+          | length
+        }}
+      attributes:
+        windows: >
+          {{ states.binary_sensor
+            | selectattr('entity_id', 'search', 'window')
+            | selectattr('state', 'eq', 'on')
+            | map(attribute='entity_id')
+            | list
+          }}
+
+    # Names of open windows
+    - name: "Open Windows List"
+      unique_id: open_windows_list_detailed
+      icon: mdi:window-open-variant
+      state: >
+        {% set open_windows = states.binary_sensor
+          | selectattr('entity_id', 'search', 'window')
+          | selectattr('state', 'eq', 'on')
+          | map(attribute='name')
+          | list
+        %}
+        {{ open_windows | join(', ') if open_windows else 'All Windows Closed' }}
+
+    # Alternative windows list
+    - name: "Open Windows List"
+      unique_id: open_windows_list
+      state: >-
+        {{ expand('binary_sensor.all')
+          | selectattr('entity_id', 'search', 'window')
+          | selectattr('state', 'eq', 'on')
+          | map(attribute='name')
+          | list
+          | join(', ')
+        }}
+
+    # Names of open doors
+    - name: "Open Doors List"
+      unique_id: open_doors_list
+      state: >-
+        {% set open_doors = expand('binary_sensor.all')
+          | selectattr('entity_id', 'search', 'door')
+          | selectattr('entity_id', 'search', 'contact')
+          | selectattr('state', 'eq', 'on')
+          | map(attribute='name')
+          | list
+        %}
+        {{ open_doors | join(', ') if open_doors else 'All Doors Closed' }}
+
+    ####################################
+    #          DEVICE STATUS           #
+    ####################################
+
+    # Tesla vehicle status
+    - name: "Eva Status Combined"
+      unique_id: eva_status_combined
+      icon: mdi:battery
+      state: >-
+        {{ states('input_text.eva_last_battery') | default('unknown') ~ '% • ' ~ 
+           states('input_text.eva_last_charging') | default('unknown') }}
+
+    # Child watch status
+    - name: "Childs Watch Status Combined"
+      unique_id: Childs_watch_status_combined
+      state: >-
+        {% set battery = states('sensor.Childs_watch_ic3_battery') %}
+        {% set status = states('sensor.Childs_watch_ic3_battery_status') %}
+        {% set badge = states('sensor.Childs_watch_ic3_badge') %}
+        {% set status_display = 'Not Charging' if status == 'NotCharging' else status %}
+        {% if battery != 'unknown' and battery != 'unavailable' %}
+          {{ battery }}%{% if status_display != 'unknown' and status_display != 'unavailable' %} • {{ status_display }}{% endif %}{% if badge != 'unknown' and badge != 'unavailable' and badge %} • {{ badge }}{% endif %}
+        {% else %}
+          No data
+        {% endif %}
+      attributes:
+        battery: "{{ states('sensor.Childs_watch_ic3_battery') }}"
+        status: "{{ states('sensor.Childs_watch_ic3_battery_status') }}"
+        badge: "{{ states('sensor.Childs_watch_ic3_badge') }}"
+        minutes_since_update: >-
+          {% if states.sensor.Childs_watch_ic3_battery.last_updated %}
+            {{ ((now() - states.sensor.Childs_watch_ic3_battery.last_updated).total_seconds() / 60) | int(0) }}
+          {% else %}
+            unknown
+          {% endif %}
+
+    # Natural language watch status description
+    - name: "Childs Watch Status - Natural Language"
+      unique_id: Childs_watch_status_natural_language
+      state: >-
+        The charge is at {{ states('sensor.Childs_watch_ic3_battery') | default('unknown') }} percent and is currently 
+        {% if states('sensor.Childs_watch_ic3_zone_name') != 'unavailable' and states('sensor.Childs_watch_ic3_zone_name') != 'unknown' %}
+          {{ states('sensor.Childs_watch_ic3_zone_name') }}
+        {% else %}
+          in an unknown location
+        {% endif %}. 
+        {% if states('sensor.Childs_watch_ic3_last_located') != 'unavailable' and states('sensor.Childs_watch_ic3_last_located') != 'unknown' %}
+          {% if states('sensor.Childs_watch_ic3_last_located') | regex_match('^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$') %}
+            {% set last_located = strptime(states('sensor.Childs_watch_ic3_last_located'), '%Y-%m-%d %H:%M:%S') %}
+            {% set minutes_ago = ((now() - last_located).total_seconds() / 60) | round(0) %}
+            It last checked in {{ minutes_ago }} minutes ago.
+          {% elif states('sensor.Childs_watch_ic3_last_located') | regex_match('\d{1,2}:\d{2}:\d{2}') %}
+            It last checked in recently at {{ states('sensor.Childs_watch_ic3_last_located') }}.
+          {% else %}
+            It was last seen at {{ states('sensor.Childs_watch_ic3_last_located') }}.
+          {% endif %}
+        {% else %}
+          It's been a while since it last checked in.
+        {% endif %}
+
+    ####################################
+    #      BIRD BUDDY MONITORING       #
+    ####################################
+
+    # Bird Buddy status
+    - name: "Bird Buddy Status Combined"
+      unique_id: bird_buddy_status_combined
+      icon: mdi:bird
+      state: >-
+        {{ states('sensor.bird_buddy_battery') | default('unknown') ~ '% • ' ~ 
+           (('Charging') if is_state('binary_sensor.bird_buddy_charging', 'on') else ('Not charging')) }}
+
+    # Bird species detection
+    - name: "Bird Buddy Species Name"
+      unique_id: bird_buddy_species_name_improved
+      state: >-
+        {% set recent_visitor = states('sensor.bird_buddy_recent_visitor') %}
+        {% set species_attr = state_attr('sensor.bird_buddy_recent_visitor', 'species') %}
+        {% if species_attr %}
+          {{ species_attr }}
+        {% elif recent_visitor and recent_visitor != 'Unknown' and recent_visitor != 'unknown' %}
+          {{ recent_visitor }}
+        {% else %}
+          Unknown
+        {% endif %}
+
+    # Bird image availability status
+    - name: "Bird Buddy Image Status"
+      unique_id: bird_buddy_image_status
+      icon: mdi:bird
+      state: >-
+        {% set entity_picture = state_attr('sensor.bird_buddy_recent_visitor', 'entity_picture') %}
+        {% if entity_picture and entity_picture|length > 0 %}
+          Image Available
+        {% else %}
+          No Image Available
+        {% endif %}
+
+    - name: "Average Living Area Illuminance"
+      unique_id: average_living_area_illuminance
+      device_class: illuminance
+      unit_of_measurement: "lx"
+      state_class: measurement
+      state: >
+        {% set dining = states('sensor.illuminance_dining_room') | float(0) %}
+        {% set entry = states('sensor.illuminance_front_entry') | float(0) %}
+        {{ ((dining + entry) / 2) | round(1) }}
+      icon: mdi:brightness-6
+      availability: >
+        {{ states('sensor.illuminance_dining_room') not in ['unknown', 'unavailable'] 
+           and states('sensor.illuminance_front_entry') not in ['unknown', 'unavailable'] }}
+      attributes:
+        dining_area_illuminance: "{{ states('sensor.illuminance_dining_room') }}"
+        entry_area_illuminance: "{{ states('sensor.illuminance_front_entry') }}"
+
+    # Reason for screentime being blocked
+    - name: "Screentime Block Reason"
+      unique_id: screentime_block_reason_text
+      state: >-
+        {% set current_time = now() %}
+        {% set time_hour = current_time.hour %}
+        {% set time_minute = current_time.minute %}
+        {% set after_school_mode = states('sensor.after_school_mode') %}
+        {% set weekday = current_time.weekday() %}
+        {% set outside_hours = (
+            time_hour >= 21 or 
+            (time_hour < 7) or
+            (time_hour == 7 and time_minute < 30)
+        ) %}
+
+        {% if after_school_mode == 'Homework' %}
+          Homework time. 
+        {% elif after_school_mode == 'Chores' %}
+          Chores and free time. 
+        {% elif states('sensor.required_todos_remaining') | int(0) > 0 %}
+          Required todos must be completed first
+        {% elif states('sensor.screentime_remaining') | float(0) <= 0 %}
+          All time has been used today
+        {% elif weekday < 5 and ((time_hour < 7) or (time_hour == 7 and time_minute < 30)) %}
+          No screentime before 7:30 AM
+        {% elif states('counter.screentime_delay') | int(0) > 0 %}
+          Screentime delay
+        {% elif outside_hours %}
+          It is outside of screentime hours.
+        {% elif is_state('input_select.screentime_mode', 'Blocked') %}
+          Manually blocked
+        {% else %}
+          reason unavailable
+        {% endif %}
+
+
+    ####################################
+    #     COURSE CONTENT EXTRACTION    #
+    ####################################
+    
+    # Environmental Science Raw Content Extractor
+    - name: "Environmental Science Raw Content"
+      unique_id: environmental_science_raw_content
+      state: >
+        {% set materials = state_attr('sensor.course_analysis_environmental_science', 'materials') or [] %}
+        {% set assignments = state_attr('sensor.course_analysis_environmental_science', 'assignments') or [] %}
+        {% set discussions = state_attr('sensor.course_analysis_environmental_science', 'discussions') or [] %}
+        {{ materials | length + assignments | length + discussions | length }}
+      attributes:
+        all_materials_text: >
+          {% set materials = state_attr('sensor.course_analysis_environmental_science', 'materials') or [] %}
+          {% set all_content = [] %}
+          {% for material in materials %}
+            {% if material.content_text %}
+              {% set content_block = '=== ' + (material.title or 'Material') + ' ===\n' + material.content_text %}
+              {% set all_content = all_content + [content_block] %}
+            {% endif %}
+          {% endfor %}
+          {{ all_content | join('\n\n') if all_content else 'No materials content available' }}
+        all_assignments_text: >
+          {% set assignments = state_attr('sensor.course_analysis_environmental_science', 'assignments') or [] %}
+          {% set all_content = [] %}
+          {% for assignment in assignments %}
+            {% if assignment.content_text %}
+              {% set content_block = '=== ' + (assignment.title or 'Assignment') + ' ===\n' + assignment.content_text %}
+              {% set all_content = all_content + [content_block] %}
+            {% endif %}
+          {% endfor %}
+          {{ all_content | join('\n\n') if all_content else 'No assignments content available' }}
+        all_discussions_text: >
+          {% set discussions = state_attr('sensor.course_analysis_environmental_science', 'discussions') or [] %}
+          {% set all_content = [] %}
+          {% for discussion in discussions %}
+            {% if discussion.content_text %}
+              {% set content_block = '=== ' + (discussion.title or 'Discussion') + ' ===\n' + discussion.content_text %}
+              {% set all_content = all_content + [content_block] %}
+            {% endif %}
+          {% endfor %}
+          {{ all_content | join('\n\n') if all_content else 'No discussions content available' }}
+        combined_raw_text: >
+          {% set materials = state_attr('sensor.course_analysis_environmental_science', 'materials') or [] %}
+          {% set assignments = state_attr('sensor.course_analysis_environmental_science', 'assignments') or [] %}
+          {% set discussions = state_attr('sensor.course_analysis_environmental_science', 'discussions') or [] %}
+          {% set all_content = [] %}
+          
+          {% if materials %}
+            {% set all_content = all_content + ['\n==== COURSE MATERIALS ===='] %}
+            {% for material in materials %}
+              {% if material.content_text %}
+                {% set content_block = '\n=== ' + (material.title or 'Material') + ' ===\n' + material.content_text %}
+                {% set all_content = all_content + [content_block] %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          
+          {% if assignments %}
+            {% set all_content = all_content + ['\n\n==== ASSIGNMENTS ===='] %}
+            {% for assignment in assignments %}
+              {% if assignment.content_text %}
+                {% set content_block = '\n=== ' + (assignment.title or 'Assignment') + ' ===\n' + assignment.content_text %}
+                {% set all_content = all_content + [content_block] %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          
+          {% if discussions %}
+            {% set all_content = all_content + ['\n\n==== DISCUSSIONS ===='] %}
+            {% for discussion in discussions %}
+              {% if discussion.content_text %}
+                {% set content_block = '\n=== ' + (discussion.title or 'Discussion') + ' ===\n' + discussion.content_text %}
+                {% set all_content = all_content + [content_block] %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          
+          {{ all_content | join('') if all_content else 'No Environmental Science content has been scraped yet' }}
+        last_updated: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+        course_name: "Environmental Science 7 A"
+        content_summary: >
+          {% set materials = state_attr('sensor.course_analysis_environmental_science', 'materials') or [] %}
+          {% set assignments = state_attr('sensor.course_analysis_environmental_science', 'assignments') or [] %}
+          {% set discussions = state_attr('sensor.course_analysis_environmental_science', 'discussions') or [] %}
+          Materials: {{ materials | length }}, Assignments: {{ assignments | length }}, Discussions: {{ discussions | length }}
+
+    ####################################
+    #       HOUSEHOLD REMINDERS        #
+    ####################################
+
+    # Next recycling pickup date
+    - name: "Next Recycling Day"
+      unique_id: next_recycling_day
+      state: >
+        {% set recycling_days = [
+          '2025-01-02', '2025-01-29', 
+          '2025-02-26', '2025-03-26',
+          '2025-04-23', '2025-05-21',
+          '2025-06-18', '2025-07-16',
+          '2025-08-13', '2025-09-10',
+          '2025-10-08', '2025-11-05',
+          '2025-12-03', '2025-12-31'
+        ] %}
+        {% set today = now().strftime('%Y-%m-%d') %}
+        {% set future_days = recycling_days | select('>', today) | list %}
+        {% if future_days | length > 0 %}
+          {{ future_days | first }}
+        {% else %}
+          No future recycling days
+        {% endif %}
+      attributes:
+        days_until: >
+          {% set recycling_days = [
+            '2025-01-02', '2025-01-29', 
+            '2025-02-26', '2025-03-26',
+            '2025-04-23', '2025-05-21',
+            '2025-06-18', '2025-07-16',
+            '2025-08-13', '2025-09-10',
+            '2025-10-08', '2025-11-05',
+            '2025-12-03', '2025-12-31'
+          ] %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set future_days = recycling_days | select('>', today) | list %}
+          {% if future_days | length > 0 %}
+            {% set next_date = future_days | first %}
+            {% set next_date_dt = strptime(next_date, '%Y-%m-%d') %}
+            {% set today_dt = now().replace(tzinfo=None).replace(hour=0, minute=0, second=0, microsecond=0) %}
+            {{ ((next_date_dt - today_dt).total_seconds() / 86400) | int(0) }}
+          {% else %}
+            -1
+          {% endif %}
+
+        friendly_date: >
+          {% set recycling_days = [
+            '2025-01-02', '2025-01-29', 
+            '2025-02-26', '2025-03-26',
+            '2025-04-23', '2025-05-21',
+            '2025-06-18', '2025-07-16',
+            '2025-08-13', '2025-09-10',
+            '2025-10-08', '2025-11-05',
+            '2025-12-03', '2025-12-31'
+          ] %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set future_days = recycling_days | select('>', today) | list %}
+          {% if future_days | length > 0 %}
+            {% set next_date = future_days | first %}
+            {{ strptime(next_date, '%Y-%m-%d') | as_timestamp | timestamp_custom('%A, %B %-d, %Y') }}
+          {% else %}
+            No future recycling days
+          {% endif %}
+
+####################################
+#       CALENDAR                   #
+####################################
+
+- trigger:
+    - platform: time
+      at: "23:55"
+    - trigger: homeassistant
+      event: start
+    - platform: event
+      event_type: event_template_reloaded
+  action:
+    action: calendar.get_events
+    target:
+      entity_id: calendar.mca_family_gmail_com
+    data:
+      duration:
+        days: 3
+    response_variable: agenda
+
+  sensor:
+    - name: "Upcoming Calendar Events"
+      unique_id: "upcoming_calendar_events"
+      state: >
+        {% if agenda is defined and agenda['calendar.mca_family_gmail_com'] is defined %}
+          {{ agenda['calendar.mca_family_gmail_com']['events'] | length }}
+        {% else %}
+          0
+        {% endif %}
+      attributes:
+        events_list: >
+          {% if agenda is defined and agenda['calendar.mca_family_gmail_com'] is defined %}
+            {{ agenda['calendar.mca_family_gmail_com']['events'] | tojson }}
+          {% else %}
+            []
+          {% endif %}
+
+####################################
+#       WEATHER                    #
+####################################
+
+# This sensor fetches and stores the forecast data list
+- trigger:
+    - platform: time
+      at: "23:55" # Update daily near midnight
+    - platform: homeassistant
+      event: start # Update on HA start
+    - platform: event
+      event_type: event_template_reloaded # Update on template reload
+  action:
+    service: weather.get_forecasts
+    target:
+      # *** Verify this is your correct weather entity ID ***
+      entity_id: weather.tomorrow_io_home_daily
+    data:
+      type: daily
+    response_variable: service_response # Store the service response here
+  sensor:
+    - name: "Daily Forecast Data"
+      unique_id: "daily_forecast_data"
+      state: "{{ now().isoformat() }}"
+      attributes:
+        # *** CORRECTED TEMPLATE BELOW ***
+        # Access the forecast list nested inside the entity_id key
+        forecast: >
+          {% if service_response and 'weather.tomorrow_io_home_daily' in service_response %}
+            {{ service_response['weather.tomorrow_io_home_daily'].forecast }}
+          {% else %}
+            none
+          {% endif %}
+
+# Add this block *in addition* to the trigger sensor block above
+# These sensors extract individual data points for use in cards
+- sensor:
+    # --- Day 1 Sensors (Index 0) ---
+    - name: "Forecast Day 1 Temp"
+      unique_id: forecast_day_1_temp # Use simpler IDs if preferred
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].temperature | default(none) }}
+      unit_of_measurement: "°F" # Adjust if needed
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].temperature is defined }}
+
+    - name: "Forecast Day 1 Low Temp"
+      unique_id: forecast_day_1_low_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].templow | default(none) }}
+      unit_of_measurement: "°F" # Adjust if needed
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].templow is defined }}
+
+    - name: "Forecast Day 1 Condition"
+      unique_id: forecast_day_1_condition
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].condition | default('unknown') }}
+      icon: >
+        {% set forecast_attr = state_attr('sensor.daily_forecast_data', 'forecast') %}
+        {% if forecast_attr is not none and forecast_attr|length > 0 %}
+          {% set condition = forecast_attr[0].condition | default('unknown') %}
+        {% else %}
+          {% set condition = 'unknown' %}
+        {% endif %}
+        {% set icon_map = {'cloudy': 'mdi:weather-cloudy', 'rainy': 'mdi:weather-rainy', 'sunny': 'mdi:weather-sunny', 'partlycloudy': 'mdi:weather-partly-cloudy', 'snowy': 'mdi:weather-snowy', 'fog': 'mdi:weather-fog'} %}
+        {{ icon_map.get(condition, 'mdi:weather-cloudy') }}      availability: >
+
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].condition is defined }}
+
+    - name: "Forecast Day 1 Precip Probability"
+      unique_id: forecast_day_1_precip_prob
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].precipitation_probability | default(none) }}
+      unit_of_measurement: "%"
+      icon: mdi:weather-rainy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].precipitation_probability is defined }}
+
+    # --- Dew Point (Day 1) ---
+    - name: "Forecast Day 1 Dew Point"
+      unique_id: forecast_day_1_dew_point
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].dew_point | default(none) }}
+      unit_of_measurement: "°F" # Assuming Fahrenheit based on previous temperature units
+      device_class: temperature # Dew point is a temperature
+      icon: mdi:thermometer-lines # Icon representing dew point
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].dew_point is defined }}
+
+    # --- Wind Speed (Day 1) ---
+    - name: "Forecast Day 1 Wind Speed"
+      unique_id: forecast_day_1_wind_speed
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].wind_speed | default(none) }}
+      unit_of_measurement: "mph" # Assuming mph based on previous data
+      icon: mdi:weather-windy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].wind_speed is defined }}
+
+    # --- Precipitation Amount (Day 1) ---
+    - name: "Forecast Day 1 Precip Amount"
+      unique_id: forecast_day_1_precip_amount
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].precipitation | default(none) }}
+      unit_of_measurement: "in" # Assuming inches based on previous data
+      icon: mdi:cup-water # Or mdi:weather-rainy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].precipitation is defined }}
+
+    # --- Humidity (Day 1) ---
+    - name: "Forecast Day 1 Humidity"
+      unique_id: forecast_day_1_humidity
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[0].humidity | default(none) }}
+      unit_of_measurement: "%"
+      device_class: humidity
+      icon: mdi:water-percent
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[0].humidity is defined }}
+
+    # --- Day 2 Sensors (Index 1) ---
+    - name: "Forecast Day 2 Temp"
+      unique_id: forecast_day_2_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].temperature | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].temperature is defined }}
+
+    - name: "Forecast Day 2 Low Temp"
+      unique_id: forecast_day_2_low_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].templow | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].templow is defined }}
+
+    - name: "Forecast Day 2 Condition"
+      unique_id: forecast_day_2_condition
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].condition | default('unknown') }}
+      icon: >
+        {% set forecast_attr = state_attr('sensor.daily_forecast_data', 'forecast') %}
+        {% if forecast_attr is not none and forecast_attr|length > 0 %}
+          {% set condition = forecast_attr[0].condition | default('unknown') %}
+        {% else %}
+          {% set condition = 'unknown' %}
+        {% endif %}
+        {% set icon_map = {'cloudy': 'mdi:weather-cloudy', 'rainy': 'mdi:weather-rainy', 'sunny': 'mdi:weather-sunny', 'partlycloudy': 'mdi:weather-partly-cloudy', 'snowy': 'mdi:weather-snowy', 'fog': 'mdi:weather-fog'} %}
+        {{ icon_map.get(condition, 'mdi:weather-cloudy') }}      availability: >
+
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].condition is defined }}
+
+    - name: "Forecast Day 2 Precip Probability"
+      unique_id: forecast_day_2_precip_prob
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].precipitation_probability | default(none) }}
+      unit_of_measurement: "%"
+      icon: mdi:weather-rainy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].precipitation_probability is defined }}
+
+    # --- Dew Point (Day 2) ---
+    - name: "Forecast Day 2 Dew Point"
+      unique_id: forecast_day_2_dew_point
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].dew_point | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      icon: mdi:thermometer-lines
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].dew_point is defined }}
+
+    # --- Wind Speed (Day 2) ---
+    - name: "Forecast Day 2 Wind Speed"
+      unique_id: forecast_day_2_wind_speed
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].wind_speed | default(none) }}
+      unit_of_measurement: "mph"
+      icon: mdi:weather-windy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].wind_speed is defined }}
+
+    # --- Precipitation Amount (Day 2) ---
+    - name: "Forecast Day 2 Precip Amount"
+      unique_id: forecast_day_2_precip_amount
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].precipitation | default(none) }}
+      unit_of_measurement: "in"
+      icon: mdi:cup-water
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].precipitation is defined }}
+
+    # --- Humidity (Day 2) ---
+    - name: "Forecast Day 2 Humidity"
+      unique_id: forecast_day_2_humidity
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[1].humidity | default(none) }}
+      unit_of_measurement: "%"
+      device_class: humidity
+      icon: mdi:water-percent
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 1 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[1].humidity is defined }}
+
+    # --- Day 3 Sensors (Index 2) ---
+    - name: "Forecast Day 3 Temp"
+      unique_id: forecast_day_3_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].temperature | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].temperature is defined }}
+
+    - name: "Forecast Day 3 Low Temp"
+      unique_id: forecast_day_3_low_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].templow | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].templow is defined }}
+
+    - name: "Forecast Day 3 Condition"
+      unique_id: forecast_day_3_condition
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].condition | default('unknown') }}
+      icon: >
+        {% set forecast_attr = state_attr('sensor.daily_forecast_data', 'forecast') %}
+        {% if forecast_attr is not none and forecast_attr|length > 0 %}
+          {% set condition = forecast_attr[0].condition | default('unknown') %}
+        {% else %}
+          {% set condition = 'unknown' %}
+        {% endif %}
+        {% set icon_map = {'cloudy': 'mdi:weather-cloudy', 'rainy': 'mdi:weather-rainy', 'sunny': 'mdi:weather-sunny', 'partlycloudy': 'mdi:weather-partly-cloudy', 'snowy': 'mdi:weather-snowy', 'fog': 'mdi:weather-fog'} %}
+        {{ icon_map.get(condition, 'mdi:weather-cloudy') }}      availability: >
+
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].condition is defined }}
+
+    - name: "Forecast Day 3 Precip Probability"
+      unique_id: forecast_day_3_precip_prob
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].precipitation_probability | default(none) }}
+      unit_of_measurement: "%"
+      icon: mdi:weather-rainy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].precipitation_probability is defined }}
+
+    # --- Dew Point (Day 3) ---
+    - name: "Forecast Day 3 Dew Point"
+      unique_id: forecast_day_3_dew_point
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].dew_point | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      icon: mdi:thermometer-lines
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].dew_point is defined }}
+
+    # --- Wind Speed (Day 3) ---
+    - name: "Forecast Day 3 Wind Speed"
+      unique_id: forecast_day_3_wind_speed
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].wind_speed | default(none) }}
+      unit_of_measurement: "mph"
+      icon: mdi:weather-windy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].wind_speed is defined }}
+
+    # --- Precipitation Amount (Day 3) ---
+    - name: "Forecast Day 3 Precip Amount"
+      unique_id: forecast_day_3_precip_amount
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].precipitation | default(none) }}
+      unit_of_measurement: "in"
+      icon: mdi:cup-water
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].precipitation is defined }}
+
+    # --- Humidity (Day 3) ---
+    - name: "Forecast Day 3 Humidity"
+      unique_id: forecast_day_3_humidity
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[2].humidity | default(none) }}
+      unit_of_measurement: "%"
+      device_class: humidity
+      icon: mdi:water-percent
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 2 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[2].humidity is defined }}
+
+    - name: "Forecast Day 4 Temp"
+      unique_id: forecast_day_4_temp # Use simpler IDs if preferred
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].temperature | default(none) }}
+      unit_of_measurement: "°F" # Adjust if needed
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+            state_attr('sensor.daily_forecast_data', 'forecast') | length > 0 and
+            state_attr('sensor.daily_forecast_data', 'forecast')[3].temperature is defined }}
+
+    - name: "Forecast Day 4 Low Temp"
+      unique_id: forecast_day_4_low_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].templow | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].templow is defined }}
+
+    - name: "Forecast Day 4 Condition"
+      unique_id: forecast_day_4_condition
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].condition | default('unknown') }}
+      icon: >
+        {% set forecast_attr = state_attr('sensor.daily_forecast_data', 'forecast') %}
+        {% if forecast_attr is not none and forecast_attr|length > 0 %}
+          {% set condition = forecast_attr[0].condition | default('unknown') %}
+        {% else %}
+          {% set condition = 'unknown' %}
+        {% endif %}
+        {% set icon_map = {'cloudy': 'mdi:weather-cloudy', 'rainy': 'mdi:weather-rainy', 'sunny': 'mdi:weather-sunny', 'partlycloudy': 'mdi:weather-partly-cloudy', 'snowy': 'mdi:weather-snowy', 'fog': 'mdi:weather-fog'} %}
+        {{ icon_map.get(condition, 'mdi:weather-cloudy') }}      availability: >
+
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].condition is defined }}
+
+    - name: "Forecast Day 4 Precip Probability"
+      unique_id: forecast_day_4_precip_prob
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].precipitation_probability | default(none) }}
+      unit_of_measurement: "%"
+      icon: mdi:weather-rainy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].precipitation_probability is defined }}
+
+    # --- Dew Point (Day 4) ---
+    - name: "Forecast Day 4 Dew Point"
+      unique_id: forecast_day_4_dew_point
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].dew_point | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      icon: mdi:thermometer-lines
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].dew_point is defined }}
+
+    # --- Wind Speed (Day 4) ---
+    - name: "Forecast Day 4 Wind Speed"
+      unique_id: forecast_day_4_wind_speed
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].wind_speed | default(none) }}
+      unit_of_measurement: "mph"
+      icon: mdi:weather-windy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].wind_speed is defined }}
+
+    # --- Precipitation Amount (Day 4) ---
+    - name: "Forecast Day 4 Precip Amount"
+      unique_id: forecast_day_4_precip_amount
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].precipitation | default(none) }}
+      unit_of_measurement: "in"
+      icon: mdi:cup-water
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].precipitation is defined }}
+
+    # --- Humidity (Day 4) ---
+    - name: "Forecast Day 4 Humidity"
+      unique_id: forecast_day_4_humidity
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[3].humidity | default(none) }}
+      unit_of_measurement: "%"
+      device_class: humidity
+      icon: mdi:water-percent
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 3 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[3].humidity is defined }}
+
+    # --- Day 5 Sensors (Index 4) ---
+    - name: "Forecast Day 5 Temp"
+      unique_id: forecast_day_5_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].temperature | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].temperature is defined }}
+
+    - name: "Forecast Day 5 Low Temp"
+      unique_id: forecast_day_5_low_temp
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].templow | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].templow is defined }}
+
+    - name: "Forecast Day 5 Condition"
+      unique_id: forecast_day_5_condition
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].condition | default('unknown') }}
+      icon: >
+        {% set forecast_attr = state_attr('sensor.daily_forecast_data', 'forecast') %}
+        {% if forecast_attr is not none and forecast_attr|length > 0 %}
+          {% set condition = forecast_attr[0].condition | default('unknown') %}
+        {% else %}
+          {% set condition = 'unknown' %}
+        {% endif %}
+        {% set icon_map = {'cloudy': 'mdi:weather-cloudy', 'rainy': 'mdi:weather-rainy', 'sunny': 'mdi:weather-sunny', 'partlycloudy': 'mdi:weather-partly-cloudy', 'snowy': 'mdi:weather-snowy', 'fog': 'mdi:weather-fog'} %}
+        {{ icon_map.get(condition, 'mdi:weather-cloudy') }}      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].condition is defined }}
+
+    - name: "Forecast Day 5 Precip Probability"
+      unique_id: forecast_day_5_precip_prob
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].precipitation_probability | default(none) }}
+      unit_of_measurement: "%"
+      icon: mdi:weather-rainy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].precipitation_probability is defined }}
+
+    # --- Dew Point (Day 5) ---
+    - name: "Forecast Day 5 Dew Point"
+      unique_id: forecast_day_5_dew_point
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].dew_point | default(none) }}
+      unit_of_measurement: "°F"
+      device_class: temperature
+      icon: mdi:thermometer-lines
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].dew_point is defined }}
+
+    # --- Wind Speed (Day 5) ---
+    - name: "Forecast Day 5 Wind Speed"
+      unique_id: forecast_day_5_wind_speed
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].wind_speed | default(none) }}
+      unit_of_measurement: "mph"
+      icon: mdi:weather-windy
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].wind_speed is defined }}
+
+    # --- Precipitation Amount (Day 5) ---
+    - name: "Forecast Day 5 Precip Amount"
+      unique_id: forecast_day_5_precip_amount
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].precipitation | default(none) }}
+      unit_of_measurement: "in"
+      icon: mdi:cup-water
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].precipitation is defined }}
+
+    # --- Humidity (Day 5) ---
+    - name: "Forecast Day 5 Humidity"
+      unique_id: forecast_day_5_humidity
+      state: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast')[4].humidity | default(none) }}
+      unit_of_measurement: "%"
+      device_class: humidity
+      icon: mdi:water-percent
+      state_class: measurement
+      availability: >
+        {{ state_attr('sensor.daily_forecast_data', 'forecast') is not none and
+          state_attr('sensor.daily_forecast_data', 'forecast') | length > 4 and
+          state_attr('sensor.daily_forecast_data', 'forecast')[4].humidity is defined }}
+
+    - name: "Today's Weather Summary"
+      unique_id: "todays_weather_summary"
+      icon: mdi:weather-cloudy
+      state: >-
+        {% set condition = states('sensor.forecast_day_0') %}
+        {% set temp = state_attr('sensor.forecast_day_0', 'temperature') | float(0) | round(0) %}
+        {% set rain_chance = state_attr('sensor.forecast_day_0', 'precipitation_probability') | float(0) | round(0) %}
+        {% set wind = state_attr('sensor.forecast_day_0', 'wind_speed') | float(0) | round(0) %}
+
+        {% if rain_chance > 60 %}
+          {{ condition }}, {{ temp }}°, high chance of rain.
+        {% elif rain_chance > 30 %}
+          {{ condition }}, {{ temp }}°, chance of rain.
+        {% elif wind > 15 %}
+          {{ condition }}, {{ temp }}°, windy.
+        {% else %}
+          {{ condition }}, {{ temp }}°.
+        {% endif %}
+
+    - name: "Weather Statement"
+      unique_id: "weather_statement"
+      icon: mdi:weather-cloudy-clock
+      state: >-
+        {% set condition = states('sensor.forecast_day_0') %}
+        {% set temp = state_attr('sensor.forecast_day_0', 'temperature') | float(0) | round(0) %}
+        {% set rain_chance = state_attr('sensor.forecast_day_0', 'precipitation_probability') | float(0) | round(0) %}
+        {% set wind = state_attr('sensor.forecast_day_0', 'wind_speed') | float(0) | round(0) %}
+        {% set humidity = state_attr('sensor.forecast_day_0', 'humidity') | float(0) | round(0) %}
+
+        {% if condition == 'sunny' or condition == 'clear' %}
+          {% if temp > 80 %}
+            Gorgeous but hot day! {{ temp }}° with clear skies.
+          {% elif temp > 65 %}
+            Perfect day ahead! {{ temp }}° and sunny skies.
+          {% else %}
+            Bright but cool today. {{ temp }}° with sunshine.
+          {% endif %}
+
+        {% elif condition == 'partly-cloudy' or condition == 'partly_cloudy' or condition == 'partly cloudy' %}
+          {% if rain_chance > 30 %}
+            Mix of sun and clouds with a {{ rain_chance }}% chance of rain.
+          {% else %}
+            Some clouds, some sun. Expecting around {{ temp }}°.
+          {% endif %}
+
+        {% elif condition == 'cloudy' %}
+          {% if rain_chance > 50 %}
+            Cloudy with {{ rain_chance }}% chance of showers. Grab an umbrella!
+          {% else %}
+            Overcast day ahead. Staying around {{ temp }}°.
+          {% endif %}
+
+        {% elif condition == 'rainy' or condition == 'rain' %}
+          {% if temp < 45 %}
+            Cold rain today. {{ temp }}° - stay warm and dry!
+          {% else %}
+            Rainy day ahead. {{ rain_chance }}% chance of showers.
+          {% endif %}
+
+        {% elif condition == 'snowy' or condition == 'snow' %}
+          Snowfall expected today! Currently {{ temp }}°.
+
+        {% elif wind > 20 %}
+          Quite windy today ({{ wind }} mph). {{ condition }} and {{ temp }}°.
+
+        {% else %}
+          {{ condition | title }} today. Expect {{ temp }}° with {{ humidity }}% humidity.
+        {% endif %}
+
+
+
+    - name: "Device Status Summary"
+      unique_id: device_status_summary
+      state: >-
+        {% set now_ts = now().timestamp() %}
+        {% set device_problems = [] %}
+
+        {% set low_battery_names = state_attr('sensor.low_battery_list', 'entity_id') | default([]) %}
+        {% if low_battery_names is iterable and low_battery_names | length > 0 %}
+          {% set readable_names = low_battery_names
+            | map('replace', 'sensor.', '')
+            | map('replace', '_', ' ')
+            | map('title')
+            | list %}
+          {% set device_problems = device_problems + [readable_names | join(', ') ~ ' have low battery'] %}
+        {% endif %}
+
+        {% set offline_devices = states.sensor
+          | selectattr('entity_id', 'search', '_status')
+          | selectattr('state', 'eq', 'dead')
+          | map(attribute='name')
+          | list %}
+        {% if offline_devices | length > 0 %}
+          {% set device_problems = device_problems + [offline_devices | join(', ') ~ ' appear to be offline'] %}
+        {% endif %}
+
+        {% set stale_devices = states.sensor
+          | rejectattr('state', 'in', ['unavailable', 'unknown'])
+          | rejectattr('entity_id', 'search', 'weather')
+          | rejectattr('entity_id', 'search', 'time')
+          | rejectattr('entity_id', 'search', 'date')
+          | selectattr('last_changed', 'defined')
+          | selectattr('last_changed', 'ne', none)
+          | selectattr('last_changed', 'lt', now() - timedelta(hours=6))
+          | map(attribute='name')
+          | list %}
+        {% if stale_devices | length > 0 %}
+          {% set device_problems = device_problems + [stale_devices | join(', ') ~ ' have not updated in over 6 hours'] %}
+        {% endif %}
+
+        {% if is_state('binary_sensor.eva_charging_status_alert', 'on') %}
+          {% set device_problems = device_problems + ["Eva is not charging correctly"] %}
+        {% endif %}
+
+        {% if is_state('binary_sensor.bird_buddy_battery_low', 'on') %}
+          {% set device_problems = device_problems + ["Bird Buddy battery is low"] %}
+        {% endif %}
+
+        {% set watch_battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
+        {% if watch_battery < 25 %}
+          {% set device_problems = device_problems + ["Child's watch battery is at " ~ watch_battery ~ "%"] %}
+        {% endif %}
+
+        {{ device_problems | join('. ') ~ '.' if device_problems | length > 0 else 'All critical devices are online, charged, and updating normally.' }}
+    - name: "Device Status Summary"
+      unique_id: debug_device_status_summary
+      state: >-
+        {{ "Hello world" }}
+
+    - name: "Partners Greeting"
+      unique_id: sensor_Partners_greeting # Using the same unique ID
+      icon: mdi:hand-wave # Keep or change as desired
+      state: >
+        {# Define condition variables #}
+        {% set current_hour = now().hour %}
+        {% set current_minute = now().minute %}
+        {% set coffee_switch = states.switch.coffee_maker %}
+        {% set coffee_on_long = false %}
+
+        {# --- Check Coffee Maker condition --- #}
+        {# This check is relevant only if the time falls into the potential 'morning' window #}
+        {% if coffee_switch is not none and coffee_switch.state == 'on' %}
+          {% if (now() - coffee_switch.last_changed).total_seconds() >= 600 %}
+            {% set coffee_on_long = true %}
+          {% endif %}
+        {% endif %}
+
+        {# --- Determine state based on priority: morning -> evening -> none --- #}
+
+        {# 1. Check for "morning" conditions: 4:00 AM <= time < 9:00 AM AND coffee maker not on for 10+ mins #}
+        {% set is_morning_hours = current_hour >= 4 and current_hour < 9 %} {# MODIFIED: Check hour is 4, 5, 6, 7, or 8 #}
+        {% if is_morning_hours and not coffee_on_long %}
+          morning
+        {# 2. Else, check for "evening" conditions (9:30 PM - 11:59 PM) - Unchanged #}
+        {% elif (current_hour == 21 and current_minute >= 30) or (current_hour >= 22 and current_hour <= 23) %}
+          evening
+        {# 3. Else, default to "none" - Unchanged #}
+        {% else %}
+          none
+          {% endif %}
+
+    - name: "Daily Summary TTS"
+      unique_id: daily_summary_tts
+      icon: mdi:text-to-speech
+      state: >-
+        {% set hour = now().hour %}
+        {% if hour < 12 %}Morning{% elif hour < 17 %}Afternoon{% else %}Evening{% endif %} summary ready
+      attributes:
+        full_summary: >-
+          {% set hour = now().hour %}
+          {% if hour < 12 %}Good morning{% elif hour < 17 %}Good afternoon{% else %}Good evening{% endif %}!  
+
+          {% set current_time = now().strftime("%-I:%M %p") %}
+          {% set dow = now().strftime("%A") %}
+          {% set date = now().strftime("%B %-d") %}
+          It's {{ current_time }} on {{ dow }}, {{ date }}.
+
+          {# Calendar section #}
+          {% set today_date = now().strftime('%Y-%m-%d') %}
+          {% set events_attr = state_attr('sensor.upcoming_calendar_events', 'events_list') %}
+
+          {% if events_attr is defined and events_attr is iterable %}
+            {% set todays_events = [] %}
+            
+            {# Find today's events #}
+            {% for event in events_attr %}
+              {% if event is mapping and event.start is defined %}
+                {% if event.start == today_date or (event.start is string and event.start.startswith(today_date)) %}
+                  {% set todays_events = todays_events + [event] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            
+            {# Output events #}
+            {% if todays_events|length > 0 %}
+              Today's calendar includes:
+              {% for event in todays_events %}
+                {{ event.summary }}
+                {% if event.start is string and 'T' in event.start %}
+                  at {{ event.start.split('T')[1][:5].replace(':', ' ') }}
+                {% endif %}
+                {% if not loop.last %}, {% endif %}
+              {% endfor %}.
+            {% else %}
+              There are no events scheduled for today.
+            {% endif %}
+          {% else %}
+            Calendar information is not available.
+          {% endif %}
+
+          {# Weather conditions #}
+          {% set weather_entity = "weather.tomorrow_io_home_daily" %}
+          {% set current_temp = states('sensor.tomorrow_io_temperature') | float(none) %}
+          {% set current_feels_like = states('sensor.tomorrow_io_temperature_apparent') | float(none) %}
+          {% set current_humidity = states('sensor.tomorrow_io_humidity') | float(none) %}
+          {% set current_wind_speed = states('sensor.tomorrow_io_wind_speed') | float(none) %}
+          {% set current_wind_direction = states('sensor.tomorrow_io_wind_direction_full') | default('') %}
+          {% set current_condition = states('sensor.tomorrow_io_weather') | default('') %}
+          {% set precipitation_probability = states('sensor.tomorrow_io_precipitation_probability') | float(0) %}
+
+          {# Today's forecast #}
+          {% set forecast_condition = state_attr(weather_entity, 'forecast')[0].condition | default('') if state_attr(weather_entity, 'forecast') else '' %}
+          {% set forecast_temp_high = state_attr(weather_entity, 'forecast')[0].temperature | default(none) if state_attr(weather_entity, 'forecast') else none %}
+          {% set forecast_temp_low = state_attr(weather_entity, 'forecast')[0].templow | default(none) if state_attr(weather_entity, 'forecast') else none %}
+          {% set forecast_precip_prob = state_attr(weather_entity, 'forecast')[0].precipitation_probability | default(0) if state_attr(weather_entity, 'forecast') else 0 %}
+
+          {# Next few days outlook - analyze patterns in forecast data #}
+          {% set temp_trend = "steady" %}
+          {% set precip_outlook = "dry" %}
+
+          {% if state_attr(weather_entity, 'forecast') and state_attr(weather_entity, 'forecast')|length > 2 %}
+            {# Temperature trend #}
+            {% set today_high = state_attr(weather_entity, 'forecast')[0].temperature | float(0) %}
+            {% set tomorrow_high = state_attr(weather_entity, 'forecast')[1].temperature | float(0) %}
+            {% set day_after_high = state_attr(weather_entity, 'forecast')[2].temperature | float(0) %}
+            
+            {% if tomorrow_high - today_high > 3 and day_after_high - tomorrow_high > 3 %}
+              {% set temp_trend = "warming up significantly" %}
+            {% elif tomorrow_high - today_high > 3 %}
+              {% set temp_trend = "warming up tomorrow" %}
+            {% elif today_high - tomorrow_high > 3 and tomorrow_high - day_after_high > 3 %}
+              {% set temp_trend = "cooling down significantly" %}
+            {% elif today_high - tomorrow_high > 3 %}
+              {% set temp_trend = "cooling down tomorrow" %}
+            {% else %}
+              {% set temp_trend = "staying fairly consistent" %}
+            {% endif %}
+            
+            {# Precipitation outlook #}
+            {% set has_rain = false %}
+            {% set consecutive_rain = false %}
+            {% for day in range(3) %}
+              {% if state_attr(weather_entity, 'forecast')[day].precipitation_probability|float(0) > 30 or 
+                    state_attr(weather_entity, 'forecast')[day].condition in ["rainy", "pouring", "snowy", "snowy-rainy", "hail", "thunderstorm"] %}
+                {% set has_rain = true %}
+                {% if day < 2 and 
+                      (state_attr(weather_entity, 'forecast')[day+1].precipitation_probability|float(0) > 30 or
+                        state_attr(weather_entity, 'forecast')[day+1].condition in ["rainy", "pouring", "snowy", "snowy-rainy", "hail", "thunderstorm"]) %}
+                  {% set consecutive_rain = true %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            
+            {% if consecutive_rain %}
+              {% set precip_outlook = "with periods of precipitation over the next couple of days" %}
+            {% elif has_rain %}
+              {% set precip_outlook = "with some chance of precipitation" %}
+            {% else %}
+              {% set precip_outlook = "staying mostly dry" %}
+            {% endif %}
+          {% endif %}
+
+          Currently, {% if current_temp is not none %}it's {{ current_temp | round(0) }} degrees
+          {% if current_feels_like is not none and (current_feels_like - current_temp)|abs > 3 %}
+            , but it feels like {{ current_feels_like | round(0) }}
+          {% endif %}
+          {% if current_condition %}
+            with {{ current_condition }}
+          {% endif %}.{% endif %}
+
+          {% if current_wind_speed is not none and current_wind_direction %}
+            Winds are from the {{ current_wind_direction }} at {{ current_wind_speed | round(0) }} miles per hour.
+          {% endif %}
+
+          {% if precipitation_probability > 30 %}
+            There's a {{ precipitation_probability | round(0) }}% chance of precipitation today.
+          {% endif %}
+
+          {% if forecast_temp_high is not none and forecast_temp_low is not none %}
+            Today's forecast calls for a high of {{ forecast_temp_high | round(0) }} and a low of {{ forecast_temp_low | round(0) }}.
+          {% endif %}
+
+          Looking ahead, temperatures are {{ temp_trend }} with conditions {{ precip_outlook }}.
+        greeting: >-
+          {% set hour = now().hour %}
+          {% if hour < 12 %}
+            Good morning
+          {% elif hour < 17 %}
+            Good afternoon
+          {% else %}
+            Good evening
+          {% endif %}
+        events_count: >-
+          {% set today_date = now().strftime('%Y-%m-%d') %}
+          {% set events_attr = state_attr('sensor.upcoming_calendar_events', 'events_list') %}
+          {% set count = 0 %}
+
+          {% if events_attr is defined and events_attr is iterable %}
+            {% for event in events_attr %}
+              {% if event is mapping and event.start is defined %}
+                {% if event.start == today_date or (event.start is string and event.start.startswith(today_date)) %}
+                  {% set count = count + 1 %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+
+          {{ count }}
+        precipitation_chance: "{{ states('sensor.tomorrow_io_precipitation_probability') | float(0) | round(0) }}"
+        temperature_trend: >-
+          {% set weather_entity = "weather.tomorrow_io_home_daily" %}
+          {% if state_attr(weather_entity, 'forecast') and state_attr(weather_entity, 'forecast')|length > 2 %}
+            {% set today_high = state_attr(weather_entity, 'forecast')[0].temperature | float(0) %}
+            {% set tomorrow_high = state_attr(weather_entity, 'forecast')[1].temperature | float(0) %}
+            {% set day_after_high = state_attr(weather_entity, 'forecast')[2].temperature | float(0) %}
+            
+            {% if tomorrow_high - today_high > 3 and day_after_high - tomorrow_high > 3 %}
+              warming up significantly
+            {% elif tomorrow_high - today_high > 3 %}
+              warming up tomorrow
+            {% elif today_high - tomorrow_high > 3 and tomorrow_high - day_after_high > 3 %}
+              cooling down significantly
+            {% elif today_high - tomorrow_high > 3 %}
+              cooling down tomorrow
+            {% else %}
+              staying fairly consistent
+            {% endif %}
+          {% else %}
+            unknown
+          {% endif %}
+
+- trigger:
+    - platform: time
+      at: "23:55"
+    - trigger: homeassistant
+      event: start
+    - platform: event
+      event_type: event_template_reloaded
+  action:
+    action: calendar.get_events
+    target:
+      entity_id: calendar.mca_family_gmail_com
+    data:
+      duration:
+        days: 1
+    response_variable: agenda
+
+  sensor:
+    - name: "Todays Calendar Events"
+      unique_id: "todays_calendar_events"
+      state: >
+        {% if agenda is defined and agenda['calendar.mca_family_gmail_com'] is defined %}
+          {{ agenda['calendar.mca_family_gmail_com']['events'] | length }}
+        {% else %}
+          0
+        {% endif %}
+      attributes:
+        events_list: >
+          {% if agenda is defined and agenda['calendar.mca_family_gmail_com'] is defined %}
+            {{ agenda['calendar.mca_family_gmail_com']['events'] | tojson }}
+          {% else %}
+            []
+          {% endif %}
+
+    - name: "Active Alerts Structured Data"
+      unique_id: active_alerts_structured_data_v1
+      state: >
+        {{ states.alert | selectattr('state', 'eq', 'on') | list | count }}
+      attributes:
+        active_alerts_json: >
+          {% set ns = namespace(alerts_list=[]) %}
+          {% for alert_entity in states.alert | selectattr('state', 'eq', 'on') %}
+            {% set alert_level = state_attr(alert_entity.entity_id, 'alert_level') | default('info') | lower %}
+            {% set created_val = alert_entity.last_changed %}
+            {% if created_val is object and created_val.__class__.__name__ == 'datetime' %}
+              {% set created_val = created_val.isoformat() %}
+            {% elif created_val is not string %}
+              {% set created_val = created_val | string %}
+            {% endif %}
+            {% set alert_data = {
+                'entity_id': alert_entity.entity_id,
+                'title': alert_entity.name,
+                'message': 'This alert requires attention.',
+                'type': alert_level,
+                'created': created_val
+              } %}
+            {% set ns.alerts_list = ns.alerts_list + [alert_data] %}
+          {% endfor %}
+          {% set sorted_alerts = ns.alerts_list | sort(attribute='type', reverse=true) %}
+          {{ sorted_alerts | to_json }}
+        error_count: >
+          {{ states.alert | selectattr('state', 'eq', 'on')
+                            | selectattr('attributes.alert_level', 'eq', 'error') | list | count }}
+        warning_count: >
+          {{ states.alert | selectattr('state', 'eq', 'on')
+                            | selectattr('attributes.alert_level', 'eq', 'warning') | list | count }}
+        info_count: >
+          {{ states.alert | selectattr('state', 'eq', 'on')
+                            | selectattr('attributes.alert_level', 'eq', 'info') | list | count }}
+
+    ####################################
+    #                LIGHTS            #
+    ####################################
+
+    - name: "Adaptive Light Level"
+      unique_id: adaptive_light_level
+      state: >
+        {% set illuminance = states('sensor.average_living_area_illuminance') | float(0) %}
+        {% set time_hour = now().hour %}
+        {% set is_evening = time_hour >= 17 or time_hour <= 6 %}
+
+        {# Adjust thresholds based on time of day #}
+        {% if is_evening %}
+          {% set thresholds = [0, 30, 60, 90, 120, 150] %}
+        {% else %}
+          {% set thresholds = [0, 60, 120, 180, 240, 300] %}
+        {% endif %}
+
+        {% for i in range(5, 0, -1) %}
+          {% if illuminance >= thresholds[i] %}
+            {{ i }}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+        {% if illuminance < thresholds[1] %}0{% endif %}
+
+# ####################################
+# #    PERSON & DEVICE STATUS        #
+# ####################################
+
+- sensor:
+    # User's Device Status
+    - name: "User Device Status"
+      unique_id: User_device_status
+      icon: mdi:account-circle
+      state: >
+        {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+          {% set battery = states('sensor.mjk_iphone_battery_level') | int(0) %}
+          {% if battery > 20 %}Connected{% else %}Low Battery{% endif %}
+        {% else %}
+          Disconnected
+        {% endif %}
+      attributes:
+        battery_level: "{{ states('sensor.mjk_iphone_battery_level') if states('sensor.mjk_iphone_battery_level') != 'unknown' else 'Unknown' }}"
+        last_seen: "{{ states.sensor.mjk_iphone_battery_level.last_changed if states.sensor.mjk_iphone_battery_level else 'Never' }}"
+        notification_service: "mobile_app_mjk_iphone"
+
+    # Partner's Device Status
+    - name: "Partner Device Status"
+      unique_id: Partner_device_status
+      icon: mdi:account-circle
+      state: >
+        {% set battery_states = [
+          states('sensor.Partners_iphone_battery'),
+          states('sensor.Partners_phone_battery_level'),
+          states('sensor.Partners_iphone_battery_level')
+        ] %}
+        {% set valid_batteries = battery_states | reject('eq', 'unknown') | list %}
+        {% set valid_battery = valid_batteries[0] if valid_batteries | length > 0 else none %}
+        {% if valid_battery %}
+          {% set battery = valid_battery | int(0) %}
+          {% if battery > 20 %}Connected{% else %}Low Battery{% endif %}
+        {% else %}
+          Disconnected
+        {% endif %}
+      attributes:
+        battery_level: >
+          {% set battery_states = [
+            states('sensor.Partners_iphone_battery'),
+            states('sensor.Partners_phone_battery_level'),
+            states('sensor.Partners_iphone_battery_level')
+          ] %}
+          {% set valid_batteries = battery_states | reject('eq', 'unknown') | list %}
+          {{ valid_batteries[0] if valid_batteries | length > 0 else 'Unknown' }}
+        location: >
+          {% set Partner_location = states('device_tracker.user_phone') %}
+          {% if Partner_location not in ['unknown', 'unavailable', 'none'] %}
+            {{ Partner_location | title }}
+          {% else %}
+            Unknown
+          {% endif %}
+        last_seen: >
+          {% set battery_sensors = [
+            states.sensor.Partners_phone_battery_level,
+            states.sensor.Partners_iphone_battery_level
+          ] %}
+          {% set valid_sensors = battery_sensors | selectattr('state', 'ne', 'unknown') | list %}
+          {% set valid_sensor = valid_sensors[0] if valid_sensors | length > 0 else none %}
+          {{ valid_sensor.last_changed if valid_sensor else 'Never' }}
+        notification_service: "mobile_app_Partners_iphone"
+
+    # Child's Multi-Device Status (iPhone + Watch)
+    - name: "Child Device Status"
+      unique_id: Child_device_status
+      icon: mdi:account-circle
+      state: >
+        {% set phone_battery = states('sensor.Childs_iphone13_battery') | int(0) %}
+        {% set watch_battery = states('sensor.Childs_watch_ic3_battery') | int(0) %}
+        {% set phone_connected = states('sensor.Childs_iphone13_battery') != 'unknown' %}
+        {% set watch_connected = states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
+
+        {% if phone_connected and watch_connected %}
+          Both Devices
+        {% elif phone_connected %}
+          Phone Only
+        {% elif watch_connected %}
+          Watch Only  
+        {% else %}
+          Disconnected
+        {% endif %}
+      attributes:
+        # Device Connectivity
+        phone_connected: "{{ states('sensor.Childs_iphone13_battery') != 'unknown' }}"
+        watch_connected: "{{ states('sensor.Childs_watch_ic3_battery') != 'unknown' }}"
+        devices_available: >
+          {% set devices = [] %}
+          {% if states('sensor.Childs_iphone13_battery') != 'unknown' %}
+            {% set devices = devices + ['iPhone'] %}
+          {% endif %}
+          {% if states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
+            {% set devices = devices + ['Watch'] %}
+          {% endif %}
+          {{ devices | join(', ') if devices else 'None' }}
+
+        # Battery Information
+        phone_battery: "{{ states('sensor.Childs_iphone13_battery') if states('sensor.Childs_iphone13_battery') != 'unknown' else 'Unknown' }}%"
+        watch_battery: "{{ states('sensor.Childs_watch_ic3_battery') if states('sensor.Childs_watch_ic3_battery') != 'unknown' else 'Unknown' }}%"
+        lowest_battery: >
+          {% set phone_bat = states('sensor.Childs_iphone13_battery') | int(999) if states('sensor.Childs_iphone13_battery') != 'unknown' else 999 %}
+          {% set watch_bat = states('sensor.Childs_watch_ic3_battery') | int(999) if states('sensor.Childs_watch_ic3_battery') != 'unknown' else 999 %}
+          {% if phone_bat < 999 and watch_bat < 999 %}
+            {{ [phone_bat, watch_bat] | min }}% ({{ 'Phone' if phone_bat < watch_bat else 'Watch' }})
+          {% elif phone_bat < 999 %}
+            {{ phone_bat }}% (Phone)
+          {% elif watch_bat < 999 %}
+            {{ watch_bat }}% (Watch)
+          {% else %}
+            Unknown
+          {% endif %}
+
+        # Location Intelligence
+        primary_location: >
+          {% set phone_location = states('device_tracker.user_phone13') %}
+          {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+          {% set phone_available = phone_location not in ['unknown', 'unavailable', 'none'] %}
+          {% set watch_available = watch_zone not in ['unknown', 'unavailable', 'none'] %}
+
+          {% if phone_available and watch_available %}
+            {% if phone_location == watch_zone or phone_location|lower == watch_zone|lower %}
+              {{ phone_location | title }} (Both Agree)
+            {% else %}
+              {{ phone_location | title }} (Phone) / {{ watch_zone | title }} (Watch) - CONFLICT
+            {% endif %}
+          {% elif phone_available %}
+            {{ phone_location | title }} (Phone Only)
+          {% elif watch_available %}
+            {{ watch_zone | title }} (Watch Only)
+          {% else %}
+            Unknown
+          {% endif %}
+
+        location_conflict: >
+          {% set phone_location = states('device_tracker.user_phone13') %}
+          {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+          {% set phone_available = phone_location not in ['unknown', 'unavailable', 'none'] %}
+          {% set watch_available = watch_zone not in ['unknown', 'unavailable', 'none'] %}
+
+          {% if phone_available and watch_available %}
+            {{ not (phone_location == watch_zone or phone_location|lower == watch_zone|lower) }}
+          {% else %}
+            false
+          {% endif %}
+
+        # Individual Device Details
+        phone_zone: "{{ states('sensor.Childs_iphone13_zone_name') if states('sensor.Childs_iphone13_zone_name') not in ['unknown', 'unavailable'] else 'Unknown' }}"
+        phone_distance: "{{ states('sensor.Childs_iphone13_home_distance') if states('sensor.Childs_iphone13_home_distance') not in ['unknown', 'unavailable'] else 'Unknown' }}"
+        watch_zone: "{{ states('sensor.Childs_watch_ic3_zone_name') if states('sensor.Childs_watch_ic3_zone_name') not in ['unknown', 'unavailable'] else 'Unknown' }}"
+
+        # Last Update Information
+        phone_last_seen: "{{ states.sensor.Childs_iphone13_battery.last_changed if states.sensor.Childs_iphone13_battery else 'Never' }}"
+        watch_last_seen: "{{ states.sensor.Childs_watch_ic3_battery.last_changed if states.sensor.Childs_watch_ic3_battery else 'Never' }}"
+
+        most_recent_update: >
+          {% set phone_time = states.sensor.Childs_iphone13_battery.last_changed if states.sensor.Childs_iphone13_battery else none %}
+          {% set watch_time = states.sensor.Childs_watch_ic3_battery.last_changed if states.sensor.Childs_watch_ic3_battery else none %}
+
+          {% if phone_time and watch_time %}
+            {% if phone_time > watch_time %}
+              {{ phone_time }} (Phone)
+            {% else %}
+              {{ watch_time }} (Watch)
+            {% endif %}
+          {% elif phone_time %}
+            {{ phone_time }} (Phone)
+          {% elif watch_time %}
+            {{ watch_time }} (Watch)
+          {% else %}
+            Never
+          {% endif %}
+
+        notification_service: "mobile_app_Childs_iphone"
+
+    # Child's Location Intelligence & Conflict Detection
+    - name: "Child Location Intelligence"
+      unique_id: Child_location_intelligence
+      icon: mdi:map-marker-multiple
+      state: >
+        {% set phone_location = states('device_tracker.user_phone13') %}
+        {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+        {% set phone_available = phone_location not in ['unknown', 'unavailable', 'none'] %}
+        {% set watch_available = watch_zone not in ['unknown', 'unavailable', 'none'] %}
+
+        {% if phone_available and watch_available %}
+          {% if phone_location == watch_zone or phone_location|lower == watch_zone|lower %}
+            Consistent
+          {% else %}
+            Conflicting
+          {% endif %}
+        {% elif phone_available %}
+          Phone Only
+        {% elif watch_available %}
+          Watch Only
+        {% else %}
+          No Data
+        {% endif %}
+      attributes:
+        confidence_level: >
+          {% set phone_location = states('device_tracker.user_phone13') %}
+          {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+          {% set phone_available = phone_location not in ['unknown', 'unavailable', 'none'] %}
+          {% set watch_available = watch_zone not in ['unknown', 'unavailable', 'none'] %}
+          {% set phone_time = states.sensor.Childs_iphone13_battery.last_changed if states.sensor.Childs_iphone13_battery else none %}
+          {% set watch_time = states.sensor.Childs_watch_ic3_battery.last_changed if states.sensor.Childs_watch_ic3_battery else none %}
+
+          {% if phone_available and watch_available %}
+            {% if phone_location == watch_zone or phone_location|lower == watch_zone|lower %}
+              High - Both devices agree
+            {% else %}
+              {% if phone_time and watch_time %}
+                {% if phone_time > watch_time %}
+                  Medium - Phone data more recent
+                {% else %}
+                  Medium - Watch data more recent  
+                {% endif %}
+              {% else %}
+                Low - Conflicting data, unclear which is newer
+              {% endif %}
+            {% endif %}
+          {% elif phone_available %}
+            {% if phone_time and (now() - phone_time).total_seconds() < 1800 %}
+              Medium - Phone only, recent data
+            {% else %}
+              Low - Phone only, stale data
+            {% endif %}
+          {% elif watch_available %}
+            {% if watch_time and (now() - watch_time).total_seconds() < 1800 %}
+              Medium - Watch only, recent data
+            {% else %}
+              Low - Watch only, stale data
+            {% endif %}
+          {% else %}
+            None - No location data available
+          {% endif %}
+
+        recommended_location: >
+          {% set phone_location = states('device_tracker.user_phone13') %}
+          {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+          {% set phone_available = phone_location not in ['unknown', 'unavailable', 'none'] %}
+          {% set watch_available = watch_zone not in ['unknown', 'unavailable', 'none'] %}
+          {% set phone_time = states.sensor.Childs_iphone13_battery.last_changed if states.sensor.Childs_iphone13_battery else none %}
+          {% set watch_time = states.sensor.Childs_watch_ic3_battery.last_changed if states.sensor.Childs_watch_ic3_battery else none %}
+
+          {% if phone_available and watch_available %}
+            {% if phone_location == watch_zone or phone_location|lower == watch_zone|lower %}
+              {{ phone_location | title }}
+            {% else %}
+              {% if phone_time and watch_time %}
+                {% if phone_time > watch_time %}
+                  {{ phone_location | title }} (Phone more recent)
+                {% else %}
+                  {{ watch_zone | title }} (Watch more recent)
+                {% endif %}
+              {% else %}
+                {{ phone_location | title }} (Phone default)
+              {% endif %}
+            {% endif %}
+          {% elif phone_available %}
+            {{ phone_location | title }}
+          {% elif watch_available %}
+            {{ watch_zone | title }}
+          {% else %}
+            Unknown
+          {% endif %}
+
+        conflict_details: >
+          {% set phone_location = states('device_tracker.user_phone13') %}
+          {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+          {% set phone_available = phone_location not in ['unknown', 'unavailable', 'none'] %}
+          {% set watch_available = watch_zone not in ['unknown', 'unavailable', 'none'] %}
+
+          {% if phone_available and watch_available %}
+            {% if not (phone_location == watch_zone or phone_location|lower == watch_zone|lower) %}
+              Phone reports: {{ phone_location | title }} | Watch reports: {{ watch_zone | title }}
+            {% else %}
+              No conflict - both devices agree on {{ phone_location | title }}
+            {% endif %}
+          {% elif phone_available %}
+            Only phone available: {{ phone_location | title }}
+          {% elif watch_available %}
+            Only watch available: {{ watch_zone | title }}
+          {% else %}
+            No location data from either device
+          {% endif %}
+
+        presence_scenarios: >
+          {% set phone_available = states('sensor.Childs_iphone13_battery') != 'unknown' %}
+          {% set watch_available = states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
+          {% set phone_location = states('device_tracker.user_phone13') %}
+          {% set watch_zone = states('sensor.Childs_watch_ic3_zone_name') %}
+
+          {% if phone_available and watch_available %}
+            Scenario: Wearing both devices
+          {% elif phone_available and not watch_available %}
+            Scenario: Has phone, watch likely charging/home
+          {% elif watch_available and not phone_available %}
+            Scenario: Wearing watch, phone likely left behind
+          {% else %}
+            Scenario: No devices detected - possibly in airplane mode or powered off
+          {% endif %}
+
+        # Raw device data for troubleshooting
+        raw_phone_location: "{{ states('device_tracker.user_phone13') }}"
+        raw_watch_zone: "{{ states('sensor.Childs_watch_ic3_zone_name') }}"
+        raw_phone_zone: "{{ states('sensor.Childs_iphone13_zone_name') }}"
+        phone_home_distance: "{{ states('sensor.Childs_iphone13_home_distance') }}"
+
+    # Family Connectivity Summary
+    - name: "Family Connectivity Status"
+      unique_id: family_connectivity_status
+      icon: mdi:account-group
+      state: >
+        {% set User_connected = states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+        {% set Partner_connected = states('sensor.Partners_iphone_battery') != 'unknown' or states('sensor.Partners_phone_battery_level') != 'unknown' or states('sensor.Partners_iphone_battery_level') != 'unknown' %}
+        {% set Child_connected = states('sensor.Childs_iphone13_battery') != 'unknown' or states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
+        {% set connected_count = (User_connected|int + Partner_connected|int + Child_connected|int) %}
+        {% if connected_count == 3 %}
+          All Connected
+        {% elif connected_count >= 2 %}
+          Mostly Connected
+        {% elif connected_count == 1 %}
+          Partially Connected
+        {% else %}
+          All Disconnected
+        {% endif %}
+      attributes:
+        User_status: "{{ states('sensor.User_device_status') }}"
+        Partner_status: "{{ states('sensor.Partner_device_status') }}"
+        Child_status: "{{ states('sensor.Child_device_status') }}"
+        people_home: "{{ expand('group.family') | selectattr('state', 'eq', 'home') | list | count if 'group.family' in states.group else 0 }}"
+        total_people: "{{ expand('group.family') | list | count if 'group.family' in states.group else 0 }}"
+        connected_devices: >
+          {% set User_connected = states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+          {% set Partner_connected = states('sensor.Partners_iphone_battery') != 'unknown' or states('sensor.Partners_phone_battery_level') != 'unknown' or states('sensor.Partners_iphone_battery_level') != 'unknown' %}
+          {% set Child_connected = states('sensor.Childs_iphone13_battery') != 'unknown' or states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
+          {% set connected_count = (User_connected|int + Partner_connected|int + Child_connected|int) %}
+          {{ connected_count }}/3
+
+- binary_sensor:
+    # User Device Connectivity
+    - name: "User Device Connected"
+      unique_id: User_device_connected
+      icon: mdi:cellphone
+      state: "{{ states('sensor.mjk_iphone_battery_level') != 'unknown' }}"
+      attributes:
+        last_connected: >
+          {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
+            {{ states.sensor.mjk_iphone_battery_level.last_changed }}
+          {% else %}
+            Never
+          {% endif %}
+
+    # Partner Device Connectivity
+    - name: "Partner Device Connected"
+      unique_id: Partner_device_connected
+      icon: mdi:cellphone
+      state: >
+        {{ states('sensor.Partners_iphone_battery') != 'unknown' or 
+           states('sensor.Partners_phone_battery_level') != 'unknown' or 
+           states('sensor.Partners_iphone_battery_level') != 'unknown' }}
+      attributes:
+        last_connected: >
+          {% set battery_sensors = [
+            states.sensor.Partners_iphone_battery,
+            states.sensor.Partners_phone_battery_level,
+            states.sensor.Partners_iphone_battery_level
+          ] %}
+          {% set valid_sensors = battery_sensors | selectattr('state', 'ne', 'unknown') | list %}
+          {% set valid_sensor = valid_sensors[0] if valid_sensors | length > 0 else none %}
+          {{ valid_sensor.last_changed if valid_sensor else 'Never' }}
+
+    # Child Multi-Device Connectivity
+    - name: "Child Device Connected"
+      unique_id: Child_device_connected
+      icon: mdi:devices
+      state: >
+        {{ states('sensor.Childs_iphone13_battery') != 'unknown' or states('sensor.Childs_watch_ic3_battery') != 'unknown' }}
+      attributes:
+        connection_status: >
+          {% set phone_connected = states('sensor.Childs_iphone13_battery') != 'unknown' %}
+          {% set watch_connected = states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
+
+          {% if phone_connected and watch_connected %}
+            Both devices connected
+          {% elif phone_connected %}
+            Phone only
+          {% elif watch_connected %}
+            Watch only
+          {% else %}
+            No devices connected
+          {% endif %}
+
+        phone_connected: "{{ states('sensor.Childs_iphone13_battery') != 'unknown' }}"
+        watch_connected: "{{ states('sensor.Childs_watch_ic3_battery') != 'unknown' }}"
+
+        last_connected: >
+          {% set phone_time = states.sensor.Childs_iphone13_battery.last_changed if states.sensor.Childs_iphone13_battery else none %}
+          {% set watch_time = states.sensor.Childs_watch_ic3_battery.last_changed if states.sensor.Childs_watch_ic3_battery else none %}
+
+          {% if phone_time and watch_time %}
+            {% if phone_time > watch_time %}
+              {{ phone_time }} (Phone)
+            {% else %}
+              {{ watch_time }} (Watch)
+            {% endif %}
+          {% elif phone_time %}
+            {{ phone_time }} (Phone)
+          {% elif watch_time %}
+            {{ watch_time }} (Watch)
+          {% else %}
+            Never
+          {% endif %}
+
+    # Low Battery Alert for All Devices
+    - name: "Family Low Battery Alert"
+      unique_id: family_low_battery_alert
+      icon: mdi:battery-alert
+      state: >
+        {% set User_battery = states('sensor.mjk_iphone_battery_level') | int(100) %}
+        {% set Partner_battery_1 = states('sensor.Partners_phone_battery_level') | int(100) %}
+        {% set Partner_battery_2 = states('sensor.Partners_iphone_battery_level') | int(100) %}
+        {% set Partner_battery_3 = states('sensor.Partners_iphone_battery') | int(100) %}
+        {% set Partner_battery_filtered = [Partner_battery_1, Partner_battery_2, Partner_battery_3] | reject('eq', 100) | list %}
+        {% set Partner_battery = Partner_battery_filtered[0] if Partner_battery_filtered | length > 0 else 100 %}
+        {% set Child_phone_battery = states('sensor.Childs_iphone13_battery') | int(100) %}
+        {% set Child_watch_battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
+        {% set Child_battery = [Child_phone_battery, Child_watch_battery] | reject('eq', 100) | list | first | default(100) %}
+        {{ User_battery < 20 or Partner_battery < 20 or Child_battery < 20 }}
+      attributes:
+        User_battery: "{{ states('sensor.mjk_iphone_battery_level') }}%"
+        Partner_battery: >
+          {% set battery_states = [
+            states('sensor.Partners_iphone_battery'),
+            states('sensor.Partners_phone_battery_level'),
+            states('sensor.Partners_iphone_battery_level')
+          ] %}
+          {% set valid_batteries = battery_states | reject('eq', 'unknown') | list %}
+          {{ (valid_batteries[0] if valid_batteries | length > 0 else 'Unknown') }}%
+        Child_battery: >
+          {% set phone_bat = states('sensor.Childs_iphone13_battery') %}
+          {% set watch_bat = states('sensor.Childs_watch_ic3_battery') %}
+          {% if phone_bat != 'unknown' and watch_bat != 'unknown' %}
+            Phone: {{ phone_bat }}%, Watch: {{ watch_bat }}%
+          {% elif phone_bat != 'unknown' %}
+            {{ phone_bat }}% (Phone)
+          {% elif watch_bat != 'unknown' %}
+            {{ watch_bat }}% (Watch)
+          {% else %}
+            Unknown
+          {% endif %}
+        devices_low: >
+          {% set low_devices = [] %}
+          {% if states('sensor.mjk_iphone_battery_level') | int(100) < 20 %}
+            {% set low_devices = low_devices + ['User iPhone'] %}
+          {% endif %}
+          {% set Partner_batteries = [
+            states('sensor.Partners_phone_battery_level') | int(100),
+            states('sensor.Partners_iphone_battery_level') | int(100)
+          ] %}
+          {% set Partner_battery_filtered = Partner_batteries | reject('eq', 100) | list %}
+          {% if (Partner_battery_filtered[0] if Partner_battery_filtered | length > 0 else 100) < 20 %}
+            {% set low_devices = low_devices + ['Partner Phone'] %}
+          {% endif %}
+          {% if states('sensor.Childs_iphone13_battery') | int(100) < 20 %}
+            {% set low_devices = low_devices + ['Child iPhone'] %}
+          {% endif %}
+          {% if states('sensor.Childs_watch_ic3_battery') | int(100) < 20 %}
+            {% set low_devices = low_devices + ['Child Watch'] %}
+          {% endif %}
+          {{ low_devices | join(', ') if low_devices else 'None' }}
+
+

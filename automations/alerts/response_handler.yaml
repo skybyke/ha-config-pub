@@ -1,0 +1,313 @@
+# =============================================================================
+# UNIFIED ALERT RESPONSE HANDLER
+# Processes user responses from notification actions
+# =============================================================================
+
+- id: unified_alert_response_handler
+  alias: "📱 Alert Response Handler"
+  description: "Handles all notification action responses from mobile devices"
+  mode: parallel
+  max: 20
+  
+  trigger:
+    - platform: event
+      event_type: mobile_app_notification_action
+
+  condition:
+    # Only process our alert actions (they start with specific prefixes or are in our action list)
+    - condition: template
+      value_template: >
+        {{ trigger.event.data.action in [
+          'GARBAGE_OUT', 'GARBAGE_SNOOZE_1H', 'GARBAGE_ROLLING_NOW', 'GARBAGE_DISMISS',
+          'RECYCLING_OUT', 'RECYCLING_SNOOZE_1H',
+          'WATCH_CHARGING', 'WATCH_SNOOZE_5M', 'WATCH_WILL_CHARGE', 'WATCH_SNOOZE_30M',
+          'BB_WILL_CHARGE', 'BB_ACKNOWLEDGE',
+          'EVA_WILL_CHARGE', 'EVA_DISMISS',
+          'MEDICINE_TAKEN', 'MEDICINE_SNOOZE_5M', 'MEDICINE_SKIP',
+          'EVENING_MEDICINE_TAKEN', 'EVENING_MEDICINE_SNOOZE_5M',
+          'TEMP_CHECKING', 'TEMP_ACKNOWLEDGE',
+          'FREEZER_CHECKING', 'FREEZER_POWER_OUT',
+          'WINDOWS_CLOSING', 'WINDOWS_INTENTIONAL',
+          'TEST_SUCCESS', 'TEST_TTS'
+        ] }}
+
+  action:
+    - variables:
+        action_id: "{{ trigger.event.data.action }}"
+        user_device: "{{ trigger.event.data.sourceDeviceID | default('unknown') }}"
+        
+        # Try to determine which alert this response is for based on the action
+        alert_id: >
+          {% if action_id.startswith('GARBAGE') %}
+            {% if 'ROLLING_NOW' in action_id %}
+              garbage_today
+            {% else %}
+              garbage_tomorrow
+            {% endif %}
+          {% elif action_id.startswith('RECYCLING') %}
+            recycling_tomorrow
+          {% elif action_id.startswith('WATCH') %}
+            {% if action_id == 'WATCH_SNOOZE_30M' or action_id == 'WATCH_WILL_CHARGE' %}
+              Child_watch_warning
+            {% else %}
+              Child_watch_critical
+            {% endif %}
+          {% elif action_id.startswith('BB_') %}
+            bird_buddy_dead
+          {% elif action_id.startswith('EVA_') %}
+            eva_battery_low
+          {% elif action_id.startswith('MEDICINE') and 'EVENING' not in action_id %}
+            morning_medicine
+          {% elif action_id.startswith('EVENING_MEDICINE') %}
+            evening_medicine
+          {% elif action_id.startswith('TEMP') %}
+            fridge_temperature_warning
+          {% elif action_id.startswith('FREEZER') %}
+            freezer_temperature_critical
+          {% elif action_id.startswith('WINDOWS') %}
+            windows_open_bedtime
+          {% elif action_id.startswith('TEST') %}
+            alert_system_test
+          {% else %}
+            unknown
+          {% endif %}
+
+    # Log the response
+    - service: logbook.log
+      data:
+        name: "Alert Response"
+        message: "User responded '{{ action_id }}' to {{ alert_id }} alert from device {{ user_device }}"
+        entity_id: input_boolean.alert_system_master_enabled
+
+    # Process the specific action
+    - choose:
+        # =====================================================================
+        # GARBAGE RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'GARBAGE_OUT' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.garbage_rolled_out
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+            - service: notify.mobile_app_device
+              data:
+                message: "✅ Garbage marked as rolled out"
+                tag: "response_confirmation"
+
+        - conditions: "{{ action_id == 'GARBAGE_SNOOZE_1H' }}"
+          sequence:
+            - service: script.snooze_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+                duration: 60
+
+        - conditions: "{{ action_id == 'GARBAGE_ROLLING_NOW' }}"
+          sequence:
+            - service: timer.start
+              entity_id: timer.garbage_rollout_promise
+              data:
+                duration: "00:10:00"
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'GARBAGE_DISMISS' }}"
+          sequence:
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        # =====================================================================
+        # RECYCLING RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'RECYCLING_OUT' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.recycling_rolled_out
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'RECYCLING_SNOOZE_1H' }}"
+          sequence:
+            - service: script.snooze_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+                duration: 60
+
+        # =====================================================================
+        # WATCH BATTERY RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'WATCH_CHARGING' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.Child_watch_charging
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+            - service: tts.speak
+              target:
+                entity_id: tts.elevenlabs
+              data:
+                media_player_entity_id: media_player.kitchen_display
+                message: "Great! Child's watch is now marked as charging."
+
+        - conditions: "{{ action_id == 'WATCH_SNOOZE_5M' }}"
+          sequence:
+            - service: script.snooze_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+                duration: 5
+
+        - conditions: "{{ action_id == 'WATCH_WILL_CHARGE' }}"
+          sequence:
+            - service: timer.start
+              entity_id: timer.watch_charging_promise
+              data:
+                duration: "01:00:00"
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'WATCH_SNOOZE_30M' }}"
+          sequence:
+            - service: script.snooze_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+                duration: 30
+
+        # =====================================================================
+        # MEDICINE RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'MEDICINE_TAKEN' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.Child_medicine_morning_taken
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+            - service: tts.speak
+              target:
+                entity_id: tts.elevenlabs
+              data:
+                media_player_entity_id: media_player.kitchen_display
+                message: "Perfect! Morning medicine has been marked as taken."
+
+        - conditions: "{{ action_id == 'EVENING_MEDICINE_TAKEN' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.Child_medicine_evening_taken
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id in ['MEDICINE_SNOOZE_5M', 'EVENING_MEDICINE_SNOOZE_5M'] }}"
+          sequence:
+            - service: script.snooze_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+                duration: 5
+
+        - conditions: "{{ action_id == 'MEDICINE_SKIP' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.Child_medicine_morning_skipped
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+
+        # =====================================================================
+        # TEMPERATURE RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'TEMP_CHECKING' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.fridge_temp_being_checked
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'TEMP_ACKNOWLEDGE' }}"
+          sequence:
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'FREEZER_CHECKING' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.freezer_temp_being_checked
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'FREEZER_POWER_OUT' }}"
+          sequence:
+            - service: input_boolean.turn_on
+              entity_id: input_boolean.power_outage_confirmed
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        # =====================================================================
+        # OTHER RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'BB_WILL_CHARGE' }}"
+          sequence:
+            - service: timer.start
+              entity_id: timer.bird_buddy_charging_promise
+              data:
+                duration: "02:00:00"
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id in ['BB_ACKNOWLEDGE', 'EVA_DISMISS', 'WINDOWS_INTENTIONAL', 'EVA_WILL_CHARGE'] }}"
+          sequence:
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+
+        - conditions: "{{ action_id == 'WINDOWS_CLOSING' }}"
+          sequence:
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "{{ alert_id }}"
+            - service: tts.speak
+              target:
+                entity_id: tts.elevenlabs
+              data:
+                media_player_entity_id: media_player.bedroom_speaker
+                message: "Thank you! Please remember to close the windows."
+
+        # =====================================================================
+        # TEST RESPONSES
+        # =====================================================================
+        - conditions: "{{ action_id == 'TEST_SUCCESS' }}"
+          sequence:
+            - service: script.acknowledge_alert_v2
+              data:
+                alert_id: "alert_system_test"
+            - service: persistent_notification.create
+              data:
+                title: "Alert System Test"
+                message: "✅ Test completed successfully! All systems operational."
+
+        - conditions: "{{ action_id == 'TEST_TTS' }}"
+          sequence:
+            - service: tts.speak
+              target:
+                entity_id: tts.elevenlabs
+              data:
+                media_player_entity_id: media_player.jarvis_Users_office
+                message: "TTS test successful! The alert system is working perfectly."
+
+    # Clear the notification after processing
+    - service: "notify.{{ trigger.event.data.sourceDeviceID | default('mobile_app_Users_iphone') }}"
+      data:
+        message: "clear_notification"
+        data:
+          tag: "alert_{{ alert_id }}"

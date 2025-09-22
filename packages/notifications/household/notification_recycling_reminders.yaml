@@ -1,0 +1,399 @@
+# =============================================================================
+# RECYCLING REMINDERS PACKAGE
+# =============================================================================
+# Recycling day reminders with specific date schedule
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  recycling_rolled_out:
+    name: "Recycling Rolled Out"
+    icon: mdi:recycle
+
+# =============================================================================
+# TEMPLATE SENSORS
+# =============================================================================
+template:
+  - binary_sensor:
+      # Recycling pickup tomorrow sensor
+      - name: "Recycling Pickup Tomorrow"
+        unique_id: recycling_pickup_tomorrow
+        state: >
+          {% set recycling_days = [
+            '2025-01-02', '2025-01-29',
+            '2025-02-26', '2025-03-26',
+            '2025-04-23', '2025-05-21',
+            '2025-06-18', '2025-07-16',
+            '2025-08-13', '2025-09-10',
+            '2025-10-08', '2025-11-05',
+            '2025-12-03', '2025-12-31'
+          ] %}
+          {% set tomorrow = (now() + timedelta(days=1)).strftime('%Y-%m-%d') %}
+          {{ tomorrow in recycling_days }}
+        icon: mdi:recycle
+
+      # Recycling pickup today sensor
+      - name: "Recycling Pickup Today"
+        unique_id: recycling_pickup_today
+        state: >
+          {% set recycling_days = [
+            '2025-01-02', '2025-01-29',
+            '2025-02-26', '2025-03-26',
+            '2025-04-23', '2025-05-21',
+            '2025-06-18', '2025-07-16',
+            '2025-08-13', '2025-09-10',
+            '2025-10-08', '2025-11-05',
+            '2025-12-03', '2025-12-31'
+          ] %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {{ today in recycling_days }}
+        icon: mdi:recycle
+
+      # Smart recycling detection based on distance sensor
+      - name: "Recycling Can Out"
+        unique_id: recycling_can_out
+        state: >
+          {% set distance = states('sensor.recycling_can_2_estimated_distance') | float(0) %}
+          {{ distance > 65 }}
+        attributes:
+          distance: "{{ states('sensor.recycling_can_2_estimated_distance') }}"
+          threshold: "65 feet"
+        icon: >
+          {% set distance = states('sensor.recycling_can_2_estimated_distance') | float(0) %}
+          {% if distance > 65 %}
+            mdi:recycle
+          {% else %}
+            mdi:recycle-variant
+          {% endif %}
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  recycling_tomorrow_reminder:
+    alias: "Recycling Tomorrow Reminder"
+    description: "Remind that recycling day is tomorrow"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "♻️ Recycling Day Tomorrow"
+          message: "Don't forget to roll out the recycling bin tonight!"
+          data:
+            tag: "recycling_tomorrow"
+            priority: "default"
+            actions:
+              - action: "RECYCLING_OUT"
+                title: "✅ Already out"
+              - action: "RECYCLING_SNOOZE_1H"
+                title: "⏰ Remind in 1 hour"
+              - action: "RECYCLING_DISMISS"
+                title: "🚫 Dismiss"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "♻️ Recycling Day Tomorrow"
+          message: "Don't forget to roll out the recycling bin tonight!"
+          data:
+            tag: "recycling_tomorrow"
+            priority: "default"
+            actions:
+              - action: "RECYCLING_OUT"
+                title: "✅ Already out"
+              - action: "RECYCLING_SNOOZE_1H"
+                title: "⏰ Remind in 1 hour"
+              - action: "RECYCLING_DISMISS"
+                title: "🚫 Dismiss"
+
+      - service: logbook.log
+        data:
+          name: "Recycling Reminders"
+          message: "Recycling tomorrow reminder sent"
+
+  recycling_today_reminder:
+    alias: "Recycling Today Reminder"
+    description: "Urgent reminder that recycling day is today"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "♻️ Recycling Day TODAY!"
+          message: "URGENT: Make sure the recycling bin is out - pickup is today!"
+          data:
+            tag: "recycling_today"
+            priority: "high"
+            actions:
+              - action: "RECYCLING_OUT"
+                title: "✅ It's out"
+              - action: "RECYCLING_ROLLING_NOW"
+                title: "🏃 Rolling out now"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "♻️ Recycling Day TODAY!"
+          message: "URGENT: Make sure the recycling bin is out - pickup is today!"
+          data:
+            tag: "recycling_today"
+            priority: "high"
+            actions:
+              - action: "RECYCLING_OUT"
+                title: "✅ It's out"
+              - action: "RECYCLING_ROLLING_NOW"
+                title: "🏃 Rolling out now"
+
+      - service: logbook.log
+        data:
+          name: "Recycling Reminders"
+          message: "Recycling today urgent reminder sent"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Recycling day tomorrow reminder (evening before)
+  - id: recycling_tomorrow_reminder
+    alias: "Recycling - Tomorrow Reminder"
+    description: "Remind evening before that recycling day is tomorrow"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.recycling_pickup_tomorrow
+        to: "on"
+      - platform: time
+        at: "19:00:00"  # Also check at 7 PM daily
+    condition:
+      - condition: state
+        entity_id: binary_sensor.recycling_pickup_tomorrow
+        state: "on"
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: input_boolean.recycling_rolled_out
+            state: 'off'
+          - condition: state
+            entity_id: binary_sensor.recycling_can_out
+            state: 'off'
+    action:
+      - service: script.recycling_tomorrow_reminder
+
+  # Recycling day today reminder (morning of)
+  - id: recycling_today_reminder
+    alias: "Recycling - Today Urgent Reminder"
+    description: "Urgent reminder morning of recycling day"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.recycling_pickup_today
+        to: "on"
+      - platform: time
+        at: "06:00:00"  # Also check at 6 AM daily
+    condition:
+      - condition: state
+        entity_id: binary_sensor.recycling_pickup_today
+        state: "on"
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: input_boolean.recycling_rolled_out
+            state: 'off'
+          - condition: state
+            entity_id: binary_sensor.recycling_can_out
+            state: 'off'
+    action:
+      - service: script.recycling_today_reminder
+
+  # Handle notification responses
+  - id: recycling_responses
+    alias: "Recycling - Handle Responses"
+    description: "Process responses from recycling notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "RECYCLING_OUT"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "RECYCLING_SNOOZE_1H"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "RECYCLING_DISMISS"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "RECYCLING_ROLLING_NOW"
+    action:
+      - choose:
+          # Recycling already out or rolling now
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action in ['RECYCLING_OUT', 'RECYCLING_ROLLING_NOW'] }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.recycling_rolled_out
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Recycling marked as handled"
+                  data:
+                    tag: "recycling_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Recycling marked as handled"
+                  data:
+                    tag: "recycling_confirmation"
+
+          # Snooze 1 hour
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'RECYCLING_SNOOZE_1H' }}"
+            sequence:
+              - delay:
+                  hours: 1
+              - condition: state
+                entity_id: input_boolean.recycling_rolled_out
+                state: 'off'
+              - service: script.recycling_tomorrow_reminder
+
+          # Dismiss - just acknowledge
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'RECYCLING_DISMISS' }}"
+            sequence:
+              - service: logbook.log
+                data:
+                  name: "Recycling Reminders"
+                  message: "Recycling reminder dismissed"
+
+  # Smart detection when recycling is rolled out
+  - id: recycling_auto_detect_out
+    alias: "Recycling - Auto Detect Rolled Out"
+    description: "Automatically detect when recycling can is rolled out based on distance"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.recycling_can_out
+        to: "on"
+        for:
+          minutes: 2  # Avoid false positives
+    action:
+      - service: input_boolean.turn_on
+        entity_id: input_boolean.recycling_rolled_out
+      - service: notify.mobile_app_device
+        data:
+          message: "♻️ Recycling can detected as rolled out ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+          data:
+            tag: "recycling_auto_detection"
+      - service: notify.mobile_app_device
+        data:
+          message: "♻️ Recycling can detected as rolled out ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+          data:
+            tag: "recycling_auto_detection"
+      - service: logbook.log
+        data:
+          name: "Recycling Reminders"
+          message: "Recycling can automatically detected as rolled out - distance: {{ states('sensor.recycling_can_2_estimated_distance') }} feet"
+
+  # Smart detection when recycling is rolled back in
+  - id: recycling_auto_detect_in
+    alias: "Recycling - Auto Detect Rolled In"
+    description: "Automatically detect when recycling can is rolled back in based on distance"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.recycling_can_out
+        to: "off"
+        for:
+          minutes: 5  # Wait longer to avoid false positives when bringing in
+    condition:
+      - condition: state
+        entity_id: input_boolean.recycling_rolled_out
+        state: "on"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.recycling_rolled_out
+      - service: notify.mobile_app_device
+        data:
+          message: "🏠 Recycling can detected as rolled back in ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+          data:
+            tag: "recycling_auto_detection"
+      - service: notify.mobile_app_device
+        data:
+          message: "🏠 Recycling can detected as rolled back in ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+          data:
+            tag: "recycling_auto_detection"
+      - service: logbook.log
+        data:
+          name: "Recycling Reminders"
+          message: "Recycling can automatically detected as rolled back in - distance: {{ states('sensor.recycling_can_2_estimated_distance') }} feet"
+
+  # Reset day after pickup (backup to auto-detection)
+  - id: recycling_reset
+    alias: "Recycling - Reset After Pickup"
+    description: "Reset recycling status day after pickup (backup to auto-detection)"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.recycling_pickup_today
+        to: "off"
+        for:
+          hours: 2  # Wait 2 hours after pickup day ends
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.recycling_rolled_out
+      - service: logbook.log
+        data:
+          name: "Recycling Reminders"
+          message: "Recycling status reset after pickup day"
+
+# =============================================================================
+# SENSORS (Optional - for tracking)
+# =============================================================================
+sensor:
+  - platform: template
+    sensors:
+      recycling_status:
+        friendly_name: "Recycling Status"
+        value_template: >
+          {% if is_state('binary_sensor.recycling_pickup_today', 'on') %}
+            {% if is_state('input_boolean.recycling_rolled_out', 'on') %}
+              Out - Pickup Today
+            {% else %}
+              URGENT: Pickup Today!
+            {% endif %}
+          {% elif is_state('binary_sensor.recycling_pickup_tomorrow', 'on') %}
+            {% if is_state('input_boolean.recycling_rolled_out', 'on') %}
+              Ready - Pickup Tomorrow
+            {% else %}
+              Reminder: Pickup Tomorrow
+            {% endif %}
+          {% else %}
+            No pickup scheduled
+          {% endif %}
+        icon_template: >
+          {% if is_state('binary_sensor.recycling_pickup_today', 'on') %}
+            {% if is_state('input_boolean.recycling_rolled_out', 'on') %}
+              mdi:recycle
+            {% else %}
+              mdi:alert-circle
+            {% endif %}
+          {% elif is_state('binary_sensor.recycling_pickup_tomorrow', 'on') %}
+            mdi:recycle
+          {% else %}
+            mdi:recycle-variant
+          {% endif %}
+
+      next_recycling_date:
+        friendly_name: "Next Recycling Date"
+        value_template: >
+          {% set recycling_days = [
+            '2025-01-02', '2025-01-29',
+            '2025-02-26', '2025-03-26',
+            '2025-04-23', '2025-05-21',
+            '2025-06-18', '2025-07-16',
+            '2025-08-13', '2025-09-10',
+            '2025-10-08', '2025-11-05',
+            '2025-12-03', '2025-12-31'
+          ] %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% for day in recycling_days %}
+            {% if day > today %}
+              {{ as_timestamp(day + ' 00:00:00') | timestamp_custom('%B %d, %Y') }}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        icon_template: mdi:calendar-clock

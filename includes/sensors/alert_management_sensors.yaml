@@ -1,0 +1,195 @@
+# Alert Management Sensors
+# Sensors to support the alert management dashboard
+
+template:
+  - sensor:
+      - name: "Alert System Status"
+        unique_id: alert_system_status
+        state: >
+          {% if states('input_boolean.alert_system_master_enabled') == 'on' %}
+            {% if states.alert | selectattr('state', 'eq', 'on') | list | length > 0 %}
+              active_alerts
+            {% else %}
+              operational
+            {% endif %}
+          {% else %}
+            disabled
+          {% endif %}
+        attributes:
+          total_configured: "{{ states.alert | list | length }}"
+          active_count: "{{ states.alert | selectattr('state', 'eq', 'on') | list | length }}"
+          last_updated: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+        icon: >
+          {% if states('input_boolean.alert_system_master_enabled') == 'on' %}
+            {% if states.alert | selectattr('state', 'eq', 'on') | list | length > 0 %}
+              mdi:alert-circle
+            {% else %}
+              mdi:check-circle
+            {% endif %}
+          {% else %}
+            mdi:alert-circle-outline
+          {% endif %}
+
+      - name: "Alert Recipients Status"
+        unique_id: alert_recipients_status
+        state: >
+          {% set enabled_count = 0 %}
+          {% if states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {% if states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {% if states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {{ enabled_count }} of 3 enabled
+        attributes:
+          User_enabled: "{{ states('input_boolean.alert_recipient_mjk_primary_enabled') }}"
+          Partner_enabled: "{{ states('input_boolean.alert_recipient_Partner_primary_enabled') }}"
+          Child_enabled: "{{ states('input_boolean.alert_recipient_Child_primary_enabled') }}"
+          enabled_list: >
+            {% set recipients = [] %}
+            {% if states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' %}
+              {% set recipients = recipients + ['User'] %}
+            {% endif %}
+            {% if states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' %}
+              {% set recipients = recipients + ['Partner'] %}
+            {% endif %}
+            {% if states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' %}
+              {% set recipients = recipients + ['Child'] %}
+            {% endif %}
+            {{ recipients | join(', ') if recipients else 'None' }}
+        icon: mdi:account-multiple
+
+      - name: "Alert Categories Status" 
+        unique_id: alert_categories_status
+        state: >
+          {% set enabled_count = 0 %}
+          {% if states('input_boolean.alert_category_battery_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {% if states('input_boolean.alert_category_family_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {% if states('input_boolean.alert_category_security_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {% if states('input_boolean.alert_category_system_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {% if states('input_boolean.alert_category_temperature_enabled') == 'on' %}
+            {% set enabled_count = enabled_count + 1 %}
+          {% endif %}
+          {{ enabled_count }} categories active
+        attributes:
+          battery_enabled: "{{ states('input_boolean.alert_category_battery_enabled') }}"
+          family_enabled: "{{ states('input_boolean.alert_category_family_enabled') }}"
+          security_enabled: "{{ states('input_boolean.alert_category_security_enabled') }}"
+          system_enabled: "{{ states('input_boolean.alert_category_system_enabled') }}"
+          temperature_enabled: "{{ states('input_boolean.alert_category_temperature_enabled') }}"
+        icon: mdi:view-grid
+
+      - name: "Active Alerts Summary"
+        unique_id: active_alerts_summary
+        state: "{{ states.alert | selectattr('state', 'eq', 'on') | list | length }}"
+        attributes:
+          active_alerts: >
+            {% set active = [] %}
+            {% for alert in states.alert %}
+              {% if alert.state == 'on' %}
+                {% set active = active + [{
+                  'entity_id': alert.entity_id,
+                  'name': alert.attributes.friendly_name or alert.entity_id,
+                  'since': alert.last_changed | as_timestamp | timestamp_custom('%H:%M')
+                }] %}
+              {% endif %}
+            {% endfor %}
+            {{ active }}
+          total_configured: "{{ states.alert | list | length }}"
+          last_updated: "{{ now().strftime('%H:%M:%S') }}"
+        icon: >
+          {% if states.alert | selectattr('state', 'eq', 'on') | list | length > 0 %}
+            mdi:alert-multiple
+          {% else %}
+            mdi:check-all
+          {% endif %}
+
+      - name: "Alert System Health"
+        unique_id: alert_system_health
+        state: >
+          {% set active_count = states.alert | selectattr('state', 'eq', 'on') | list | length %}
+          {% set total_count = states.alert | list | length %}
+          {% if not states('input_boolean.alert_system_master_enabled') == 'on' %}
+            system_disabled
+          {% elif total_count == 0 %}
+            no_alerts_configured
+          {% elif active_count > 10 %}
+            too_many_active
+          {% elif active_count > 5 %}
+            high_activity
+          {% elif active_count > 0 %}
+            normal_activity
+          {% else %}
+            all_clear
+          {% endif %}
+        attributes:
+          health_score: >
+            {% set active_count = states.alert | selectattr('state', 'eq', 'on') | list | length %}
+            {% set total_count = states.alert | list | length %}
+            {% if total_count == 0 %}
+              0
+            {% else %}
+              {{ ((total_count - active_count) / total_count * 100) | round(0) }}
+            {% endif %}
+          recommendations: >
+            {% set active_count = states.alert | selectattr('state', 'eq', 'on') | list | length %}
+            {% if active_count > 10 %}
+              ["Check for persistent alerts", "Review alert configurations", "Consider adjusting thresholds"]
+            {% elif active_count > 5 %}
+              ["Monitor active alerts closely", "Check for patterns"]
+            {% elif active_count == 0 %}
+              ["System running smoothly", "Consider testing alerts periodically"]
+            {% else %}
+              ["Normal operations", "Monitor as usual"]
+            {% endif %}
+        icon: >
+          {% set active_count = states.alert | selectattr('state', 'eq', 'on') | list | length %}
+          {% if active_count > 10 %}
+            mdi:heart-pulse
+          {% elif active_count > 5 %}
+            mdi:heart-half-full
+          {% elif active_count > 0 %}
+            mdi:heart
+          {% else %}
+            mdi:heart-multiple
+          {% endif %}
+
+# Binary sensors for dashboard logic
+  - binary_sensor:
+      - name: "Alert System Master Switch"
+        unique_id: alert_system_master_switch
+        state: "{{ states('input_boolean.alert_system_master_enabled') }}"
+        icon: mdi:power
+
+      - name: "Any Recipients Enabled"
+        unique_id: any_recipients_enabled
+        state: >
+          {{ states('input_boolean.alert_recipient_mjk_primary_enabled') == 'on' or
+             states('input_boolean.alert_recipient_Partner_primary_enabled') == 'on' or
+             states('input_boolean.alert_recipient_Child_primary_enabled') == 'on' }}
+        icon: mdi:account-check
+
+      - name: "All Categories Enabled"
+        unique_id: all_categories_enabled
+        state: >
+          {{ states('input_boolean.alert_category_battery_enabled') == 'on' and
+             states('input_boolean.alert_category_family_enabled') == 'on' and
+             states('input_boolean.alert_category_security_enabled') == 'on' and
+             states('input_boolean.alert_category_system_enabled') == 'on' }}
+        icon: mdi:check-all
+
+      - name: "Quiet Hours Active"
+        unique_id: quiet_hours_active
+        state: "{{ states('input_boolean.alert_system_quiet_hours_enabled') }}"
+        icon: mdi:sleep

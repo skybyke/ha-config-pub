@@ -1,0 +1,67 @@
+# Alerts
+alert_display_time:
+  name: Alert Display Time
+  initial: 30
+  min: 0
+  max: 1440
+  unit_of_measurement: minutes
+
+garage_planter_low:
+  name: Garage Planter Low
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+garage_planter_high:
+  name: Garage Planter High
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+porch_planter_low:
+  name: Porch Planter Low
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+porch_planter_high:
+  name: Porch Planter High
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+front_fern_low:
+  name: Front Fern Low
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+front_fern_high:
+  name: Front Fern High
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+back_fern_low:
+  name: Back Fern Low
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+back_fern_high:
+  name: Back Fern High
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+porch_palm_low:
+  name: Porch Palm Low
+  max: 100
+  min: 0
+  unit_of_measurement: percent
+
+porch_palm_high:
+  name: Porch Palm High
+  max: 100
+  min: 0
+  unit_of_measurement: percent

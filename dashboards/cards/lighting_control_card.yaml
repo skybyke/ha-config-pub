@@ -1,0 +1,324 @@
+type: custom:tailwindcss-template-card
+content: >
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-yellow-600/10 via-transparent to-amber-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-yellow-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:lightbulb" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Lighting Control</h2>
+          <p class="text-gray-400 text-sm">Manage lights throughout the home</p>
+        </div>
+      </div>
+
+      <!-- Status Badge -->
+      {% set lights_on = [
+        states('light.kitchen_lights'),
+        states('light.living_room_lamp'),
+        states('light.dining_room_bulb_1'),
+        states('light.dining_room_bulb_2'),
+        states('light.dining_room_bulb_3'),
+        states('light.hallway_bulb_1'),
+        states('light.bedroom_lights'),
+        states('light.bathroom_overhead_lights_2'),
+        states('light.Childs_bedroom_bed_light'),
+        states('light.front_porch_overhead_light_2')
+      ] %}
+      {% set on_count = lights_on | select('eq', 'on') | list | length %}
+      <div class="bg-yellow-600/20 text-yellow-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+        <ha-icon icon="mdi:lightbulb-on" class="text-sm"></ha-icon>
+        <span class="text-sm font-medium">{{ on_count }} of {{ lights_on | length }} on</span>
+      </div>
+    </div>
+
+    <!-- All Lights Control -->
+    <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 mb-6 relative z-10">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <ha-icon icon="mdi:lightbulb-group" class="text-yellow-400 text-xl"></ha-icon>
+          <div>
+            <span class="text-white font-medium">All Lights</span>
+            <div class="text-sm text-gray-400">Master control</div>
+          </div>
+        </div>
+
+        <div class="flex space-x-2">
+          <button
+            class="py-2 px-4 bg-green-600/20 hover:bg-green-600/30 text-green-300 rounded-lg transition-all duration-200 flex items-center justify-center space-x-1 text-sm font-medium"
+            onclick="
+              const lights = [
+                'light.kitchen_lights',
+                'light.living_room_lamp',
+                'light.dining_room_bulb_1',
+                'light.dining_room_bulb_2',
+                'light.dining_room_bulb_3',
+                'light.hallway_bulb_1',
+                'light.bedroom_lights',
+                'light.bathroom_overhead_lights_2',
+                'light.Childs_bedroom_bed_light',
+                'light.front_porch_overhead_light_2'
+              ];
+              lights.forEach(light => {
+                hass.callService('light', 'turn_on', {entity_id: light});
+              });
+            "
+          >
+            <ha-icon icon="mdi:lightbulb-on" class="text-sm"></ha-icon>
+            <span>All On</span>
+          </button>
+
+          <button
+            class="py-2 px-4 bg-red-600/20 hover:bg-red-600/30 text-red-300 rounded-lg transition-all duration-200 flex items-center justify-center space-x-1 text-sm font-medium"
+            onclick="
+              const lights = [
+                'light.kitchen_lights',
+                'light.living_room_lamp',
+                'light.dining_room_bulb_1',
+                'light.dining_room_bulb_2',
+                'light.dining_room_bulb_3',
+                'light.hallway_bulb_1',
+                'light.bedroom_lights',
+                'light.bathroom_overhead_lights_2',
+                'light.Childs_bedroom_bed_light',
+                'light.front_porch_overhead_light_2'
+              ];
+              lights.forEach(light => {
+                hass.callService('light', 'turn_off', {entity_id: light});
+              });
+            "
+          >
+            <ha-icon icon="mdi:lightbulb-off" class="text-sm"></ha-icon>
+            <span>All Off</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Individual Light Controls -->
+    <div class="space-y-3 relative z-10">
+
+      <!-- Kitchen -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:chef-hat" class="text-orange-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Kitchen</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.kitchen_lights') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.kitchen_lights') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.kitchen_lights') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.kitchen_lights'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.kitchen_lights') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Living Room -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:sofa" class="text-blue-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Living Room</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.living_room_lamp') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.living_room_lamp') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.living_room_lamp') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.living_room_lamp'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.living_room_lamp') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dining Room -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:table-furniture" class="text-emerald-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Dining Room</span>
+              <div class="text-sm {{ 'text-green-400' if (states('light.dining_room_bulb_1') == 'on' or states('light.dining_room_bulb_2') == 'on' or states('light.dining_room_bulb_3') == 'on') else 'text-gray-400' }}">
+                {{ 'On' if (states('light.dining_room_bulb_1') == 'on' or states('light.dining_room_bulb_2') == 'on' or states('light.dining_room_bulb_3') == 'on') else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if (states('light.dining_room_bulb_1') == 'on' or states('light.dining_room_bulb_2') == 'on' or states('light.dining_room_bulb_3') == 'on') else 'bg-gray-600' }}"
+            onclick="
+              const bulbs = ['light.dining_room_bulb_1', 'light.dining_room_bulb_2', 'light.dining_room_bulb_3'];
+              const anyOn = bulbs.some(bulb => hass.states[bulb] && hass.states[bulb].state === 'on');
+              const action = anyOn ? 'turn_off' : 'turn_on';
+              bulbs.forEach(bulb => {
+                hass.callService('light', action, {entity_id: bulb});
+              });
+            "
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if (states('light.dining_room_bulb_1') == 'on' or states('light.dining_room_bulb_2') == 'on' or states('light.dining_room_bulb_3') == 'on') else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hallway -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:home-outline" class="text-indigo-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Hallway</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.hallway_bulb_1') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.hallway_bulb_1') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.hallway_bulb_1') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.hallway_bulb_1'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.hallway_bulb_1') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Master Bedroom -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:bed" class="text-purple-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Master Bedroom</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.bedroom_lights') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.bedroom_lights') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.bedroom_lights') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.bedroom_lights'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.bedroom_lights') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bathroom -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:shower" class="text-cyan-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Bathroom</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.bathroom_overhead_lights_2') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.bathroom_overhead_lights_2') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.bathroom_overhead_lights_2') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.bathroom_overhead_lights_2'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.bathroom_overhead_lights_2') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Child's Bedroom -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:account-child" class="text-pink-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Child's Room</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.Childs_bedroom_bed_light') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.Childs_bedroom_bed_light') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.Childs_bedroom_bed_light') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.Childs_bedroom_bed_light'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.Childs_bedroom_bed_light') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Front Porch -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:home-variant" class="text-amber-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Front Porch</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.front_porch_overhead_light_2') == 'on' else 'text-gray-400' }}">
+                {{ 'On' if states('light.front_porch_overhead_light_2') == 'on' else 'Off' }}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.front_porch_overhead_light_2') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.front_porch_overhead_light_2'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.front_porch_overhead_light_2') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+entities:
+  - light.kitchen_lights
+  - light.living_room_lamp
+  - light.dining_room_bulb_1
+  - light.dining_room_bulb_2
+  - light.dining_room_bulb_3
+  - light.hallway_bulb_1
+  - light.bedroom_lights
+  - light.bathroom_overhead_lights_2
+  - light.Childs_bedroom_bed_light
+  - light.front_porch_overhead_light_2
+ignore_line_breaks: true

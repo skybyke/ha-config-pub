@@ -1,0 +1,135 @@
+# Step by Step Debug
+
+test_just_counter_increment:
+  alias: "Test Just Counter Increment"
+  description: "Test if counter increment works at all"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "Before Simple Increment"
+        message: "Counter: {{ states('counter.tv_total_minutes') }}"
+    
+    - action: counter.increment
+      target:
+        entity_id: counter.tv_total_minutes
+    
+    - delay:
+        seconds: 1
+    
+    - service: persistent_notification.create
+      data:
+        title: "After Simple Increment"
+        message: "Counter: {{ states('counter.tv_total_minutes') }}"
+        notification_id: "simple_increment"
+
+test_conditions_only:
+  alias: "Test Conditions Only"
+  description: "Test just the automation conditions without incrementing"
+  sequence:
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: media_player.tv_downstairs
+        state: 'on'
+      - condition: state
+        entity_id: binary_sensor.tv_upstairs_active_basic
+        state: 'on'
+        for:
+          hours: 0
+          minutes: 2
+          seconds: 0
+    
+    - service: persistent_notification.create
+      data:
+        title: "✅ Conditions Passed"
+        message: |
+          The automation conditions passed successfully!
+          
+          TV Downstairs: {{ states('media_player.tv_downstairs') }}
+          TV Upstairs: {{ states('binary_sensor.tv_upstairs_active_basic') }}
+          
+          This means the issue is NOT with the conditions.
+        notification_id: "conditions_only"
+
+test_variables_only:
+  alias: "Test Variables Only"
+  description: "Test if the variables are working"
+  sequence:
+    - variables:
+        is_screentime_granted: '{{ is_state(''input_select.screentime_mode'', ''Granted'') }}'
+        is_screentime_active: '{{ is_state(''binary_sensor.screentime_active'', ''on'') }}'
+    
+    - service: persistent_notification.create
+      data:
+        title: "📊 Variables Test"
+        message: |
+          Variables created successfully:
+          
+          is_screentime_granted: {{ is_screentime_granted }}
+          is_screentime_active: {{ is_screentime_active }}
+          
+          Screentime Mode: {{ states('input_select.screentime_mode') }}
+          Screentime Active: {{ states('binary_sensor.screentime_active') }}
+        notification_id: "variables_test"
+
+test_exact_automation_logic:
+  alias: "Test Exact Automation Logic"
+  description: "Test the exact same logic as the automation step by step"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🧪 Starting Exact Logic Test"
+        message: "Counter before: {{ states('counter.tv_total_minutes') }}"
+    
+    # Step 1: Test conditions
+    - condition: or
+      conditions:
+      - condition: state
+        entity_id: media_player.tv_downstairs
+        state: 'on'
+      - condition: state
+        entity_id: binary_sensor.tv_upstairs_active_basic
+        state: 'on'
+        for:
+          hours: 0
+          minutes: 2
+          seconds: 0
+    
+    - service: persistent_notification.create
+      data:
+        title: "Step 1: Conditions OK"
+        message: "Automation conditions passed"
+        notification_id: "step1"
+    
+    # Step 2: Test variables  
+    - variables:
+        is_screentime_granted: '{{ is_state(''input_select.screentime_mode'', ''Granted'') }}'
+        is_screentime_active: '{{ is_state(''binary_sensor.screentime_active'', ''on'') }}'
+    
+    - service: persistent_notification.create
+      data:
+        title: "Step 2: Variables OK"
+        message: |
+          Variables set:
+          granted: {{ is_screentime_granted }}
+          active: {{ is_screentime_active }}
+        notification_id: "step2"
+    
+    # Step 3: Test counter increment
+    - action: counter.increment
+      target:
+        entity_id: counter.tv_total_minutes
+      data: {}
+    
+    - delay:
+        seconds: 2
+    
+    - service: persistent_notification.create
+      data:
+        title: "Step 3: Final Result"
+        message: |
+          Counter after: {{ states('counter.tv_total_minutes') }}
+          
+          If this worked, automation logic is fine.
+          If it failed, there's an issue with counter.increment.
+        notification_id: "step3_final"

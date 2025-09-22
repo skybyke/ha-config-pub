@@ -1,0 +1,27 @@
+# ==============================================================================
+# Test Basic File Creation
+# ==============================================================================
+# Test basic file creation without templates first
+# ==============================================================================
+
+test_basic_file_creation:
+  alias: "📁 Test Basic File Creation"
+  description: "Test basic file creation to debug template issues"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "📁 Testing File Creation"
+        message: "Testing basic file creation without complex templates"
+        notification_id: basic_file_start
+    
+    # Create a simple file first to test basic functionality
+    - service: shell_command.test_simple_command
+      response_variable: basic_result
+    
+    - service: persistent_notification.create
+      data:
+        title: "📁 Basic Command Result"
+        message: |
+          Basic command executed
+          Testing directory access...
+        notification_id: basic_result_msg

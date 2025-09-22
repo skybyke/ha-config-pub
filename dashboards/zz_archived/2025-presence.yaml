@@ -1,0 +1,266 @@
+title: Presence
+views:
+  - title: Presence
+    type: sections
+    max_columns: 3
+    path: presence
+    icon: mdi:motion-sensor
+    sections:
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - binary_sensor.kitchen_motion
+              - binary_sensor.living_room_motion
+              - binary_sensor.bedroom_motion
+              - binary_sensor.bathroom_motion
+              - binary_sensor.hallway_motion
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-cyan-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:motion-sensor" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Motion Sensors</h2>
+                      <p class="text-gray-400 text-sm">Real-time motion detection</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    {% set motion_sensors = ['binary_sensor.kitchen_motion', 'binary_sensor.living_room_motion', 'binary_sensor.bedroom_motion', 'binary_sensor.bathroom_motion', 'binary_sensor.hallway_motion'] %}
+                    {% set active_count = motion_sensors|map('states')|select('equalto', 'on')|list|length %}
+                    {% set total_count = motion_sensors|length %}
+                    <div class="text-2xl font-bold {{ 'text-red-400' if active_count > 0 else 'text-green-400' }}">
+                      {{ active_count }}
+                    </div>
+                    <div class="text-sm text-gray-400">Active</div>
+                  </div>
+                </div>
+                
+                <!-- Motion Sensor Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 relative z-10">
+                  {% set sensors = [
+                    {'entity': 'binary_sensor.kitchen_motion', 'name': 'Kitchen', 'icon': 'mdi:silverware-fork-knife'},
+                    {'entity': 'binary_sensor.living_room_motion', 'name': 'Living Room', 'icon': 'mdi:sofa'},
+                    {'entity': 'binary_sensor.bedroom_motion', 'name': 'Bedroom', 'icon': 'mdi:bed'},
+                    {'entity': 'binary_sensor.bathroom_motion', 'name': 'Bathroom', 'icon': 'mdi:shower'},
+                    {'entity': 'binary_sensor.hallway_motion', 'name': 'Hallway', 'icon': 'mdi:home-floor-1'}
+                  ] %}
+                  
+                  {% for sensor in sensors %}
+                  {% set sensor_state = states(sensor.entity) %}
+                  {% set is_active = sensor_state == 'on' %}
+                  {% set last_changed = state_attr(sensor.entity, 'last_changed') %}
+                  
+                  <div class="bg-white/5 rounded-lg p-3 border border-gray-600/30 {{ 'bg-red-500/10 border-red-500/30' if is_active else '' }}">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <ha-icon icon="{{ sensor.icon }}" class="{{ 'text-red-400' if is_active else 'text-gray-400' }} text-lg"></ha-icon>
+                        <div>
+                          <div class="text-sm font-medium text-white">{{ sensor.name }}</div>
+                          <div class="text-xs {{ 'text-red-300' if is_active else 'text-gray-400' }}">
+                            {{ 'Motion Detected' if is_active else 'Clear' }}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="w-3 h-3 rounded-full {{ 'bg-red-400 animate-pulse' if is_active else 'bg-gray-600' }}"></div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+                
+                <!-- Summary Stats -->
+                <div class="mt-4 pt-4 border-t border-gray-600/30 grid grid-cols-3 gap-4 relative z-10">
+                  <div class="text-center">
+                    <div class="text-lg font-bold text-white">{{ total_count }}</div>
+                    <div class="text-xs text-gray-400">Total Sensors</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-lg font-bold {{ 'text-red-400' if active_count > 0 else 'text-green-400' }}">{{ active_count }}</div>
+                    <div class="text-xs text-gray-400">Active</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-lg font-bold text-blue-400">{{ total_count - active_count }}</div>
+                    <div class="text-xs text-gray-400">Clear</div>
+                  </div>
+                </div>
+              </div>
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            entities:
+              - sensor.kitchen_motion_battery
+              - sensor.living_room_motion_battery
+              - sensor.bedroom_motion_battery
+              - sensor.bathroom_motion_battery
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-green-600/10 via-transparent to-teal-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:heart-pulse" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Sensor Health</h2>
+                      <p class="text-gray-400 text-sm">Battery & connectivity status</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Battery Status Grid -->
+                <div class="space-y-3 relative z-10">
+                  {% set sensors = [
+                    {'entity': 'sensor.kitchen_motion_battery', 'name': 'Kitchen Motion', 'icon': 'mdi:silverware-fork-knife'},
+                    {'entity': 'sensor.living_room_motion_battery', 'name': 'Living Room Motion', 'icon': 'mdi:sofa'},
+                    {'entity': 'sensor.bedroom_motion_battery', 'name': 'Bedroom Motion', 'icon': 'mdi:bed'},
+                    {'entity': 'sensor.bathroom_motion_battery', 'name': 'Bathroom Motion', 'icon': 'mdi:shower'}
+                  ] %}
+                  
+                  {% for sensor in sensors %}
+                  {% set battery_level = states(sensor.entity)|int(0) %}
+                  {% set battery_color = 'text-green-400' if battery_level > 50 else 'text-yellow-400' if battery_level > 20 else 'text-red-400' %}
+                  {% set bg_color = 'bg-green-500/10 border-green-500/30' if battery_level > 50 else 'bg-yellow-500/10 border-yellow-500/30' if battery_level > 20 else 'bg-red-500/10 border-red-500/30' %}
+                  
+                  <div class="bg-white/5 rounded-lg p-3 border border-gray-600/30 {{ bg_color if battery_level < 51 else '' }}">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <ha-icon icon="{{ sensor.icon }}" class="text-gray-400 text-lg"></ha-icon>
+                        <div class="flex-1">
+                          <div class="text-sm font-medium text-white">{{ sensor.name }}</div>
+                          <div class="text-xs text-gray-400">Battery Level</div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-sm font-bold {{ battery_color }}">{{ battery_level }}%</div>
+                        <div class="w-16 bg-gray-700 rounded-full h-2 mt-1">
+                          <div class="h-2 rounded-full {{ 'bg-green-400' if battery_level > 50 else 'bg-yellow-400' if battery_level > 20 else 'bg-red-400' }}" style="width: {{ battery_level }}%"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+                
+                <!-- Health Summary -->
+                <div class="mt-6 pt-4 border-t border-gray-600/30 grid grid-cols-3 gap-4 relative z-10">
+                  {% set battery_sensors = ['sensor.kitchen_motion_battery', 'sensor.living_room_motion_battery', 'sensor.bedroom_motion_battery', 'sensor.bathroom_motion_battery'] %}
+                  {% set total_sensors = battery_sensors|length %}
+                  {% set low_battery = battery_sensors|map('states')|map('int', 0)|select('lt', 21)|list|length %}
+                  {% set good_battery = battery_sensors|map('states')|map('int', 0)|select('gt', 50)|list|length %}
+                  
+                  <div class="text-center">
+                    <div class="text-lg font-bold text-white">{{ total_sensors }}</div>
+                    <div class="text-xs text-gray-400">Total Sensors</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-lg font-bold {{ 'text-red-400' if low_battery > 0 else 'text-green-400' }}">{{ low_battery }}</div>
+                    <div class="text-xs text-gray-400">Low Battery</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-lg font-bold text-green-400">{{ good_battery }}</div>
+                    <div class="text-xs text-gray-400">Good Health</div>
+                  </div>
+                </div>
+              </div>
+      - type: grid
+        cards:
+          - type: custom:tailwindcss-template-card
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+              border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-orange-600/10 via-transparent to-red-600/10"></div>
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                      <ha-icon icon="mdi:timeline" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-xl font-bold text-white">Recent Activity</h2>
+                      <p class="text-gray-400 text-sm">Latest sensor events</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Activity Timeline -->
+                <div class="space-y-3 relative z-10">
+                  <!-- Demo Activity Items -->
+                  <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <ha-icon icon="mdi:motion-sensor" class="text-blue-400 text-lg"></ha-icon>
+                        <div>
+                          <div class="text-sm font-medium text-white">Kitchen Motion Detected</div>
+                          <div class="text-xs text-blue-300">Motion sensor triggered</div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-xs text-blue-300">{{ now().strftime('%H:%M') }}</div>
+                        <div class="text-xs text-gray-400">Just now</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <ha-icon icon="mdi:account" class="text-purple-400 text-lg"></ha-icon>
+                        <div>
+                          <div class="text-sm font-medium text-white">Living Room Occupied</div>
+                          <div class="text-xs text-purple-300">Occupancy detected</div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-xs text-purple-300">{{ (now() - timedelta(minutes=5)).strftime('%H:%M') }}</div>
+                        <div class="text-xs text-gray-400">5 min ago</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <ha-icon icon="mdi:battery" class="text-green-400 text-lg"></ha-icon>
+                        <div>
+                          <div class="text-sm font-medium text-white">Battery Check Complete</div>
+                          <div class="text-xs text-green-300">All sensors healthy</div>
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-xs text-green-300">{{ (now() - timedelta(minutes=15)).strftime('%H:%M') }}</div>
+                        <div class="text-xs text-gray-400">15 min ago</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="mt-6 pt-4 border-t border-gray-600/30 relative z-10">
+                  <h3 class="text-sm font-semibold text-white mb-3">Quick Actions</h3>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-2 text-center hover:bg-blue-500/20 transition-colors">
+                      <ha-icon icon="mdi:refresh" class="text-blue-400 text-lg mb-1"></ha-icon>
+                      <div class="text-xs text-white">Refresh Status</div>
+                    </button>
+                    <button class="bg-green-500/10 border border-green-500/30 rounded-lg p-2 text-center hover:bg-green-500/20 transition-colors">
+                      <ha-icon icon="mdi:cog" class="text-green-400 text-lg mb-1"></ha-icon>
+                      <div class="text-xs text-white">Settings</div>
+                    </button>
+                  </div>
+                </div>
+          </div>

@@ -1,0 +1,168 @@
+# =============================================================================
+# UNIFIED ALERT SYSTEM - DATETIME HELPERS
+# =============================================================================
+
+# Quiet hours configuration
+alert_quiet_hours_start:
+  name: "Alert Quiet Hours Start"
+  has_date: false
+  has_time: true
+  initial: "22:00"
+
+alert_quiet_hours_end:
+  name: "Alert Quiet Hours End"
+  has_date: false
+  has_time: true
+  initial: "08:00"
+
+# Last sent timestamps for each alert
+alert_garbage_tomorrow_last_sent:
+  name: "Garbage Tomorrow Last Sent"
+  has_date: true
+  has_time: true
+
+alert_garbage_today_last_sent:
+  name: "Garbage Today Last Sent"
+  has_date: true
+  has_time: true
+
+alert_recycling_tomorrow_last_sent:
+  name: "Recycling Tomorrow Last Sent"
+  has_date: true
+  has_time: true
+
+alert_Child_watch_critical_last_sent:
+  name: "Child Watch Critical Last Sent"
+  has_date: true
+  has_time: true
+
+alert_Child_watch_warning_last_sent:
+  name: "Child Watch Warning Last Sent"
+  has_date: true
+  has_time: true
+
+alert_bird_buddy_dead_last_sent:
+  name: "Bird Buddy Dead Last Sent"
+  has_date: true
+  has_time: true
+
+alert_eva_battery_low_last_sent:
+  name: "Eva Battery Low Last Sent"
+  has_date: true
+  has_time: true
+
+alert_morning_medicine_last_sent:
+  name: "Morning Medicine Last Sent"
+  has_date: true
+  has_time: true
+
+alert_evening_medicine_last_sent:
+  name: "Evening Medicine Last Sent"
+  has_date: true
+  has_time: true
+
+alert_dog_feeding_morning_last_sent:
+  name: "Morning Dog Feeding Last Sent"
+  has_date: true
+  has_time: true
+
+alert_dog_feeding_evening_last_sent:
+  name: "Evening Dog Feeding Last Sent"
+  has_date: true
+  has_time: true
+
+alert_fridge_temperature_warning_last_sent:
+  name: "Fridge Temperature Warning Last Sent"
+  has_date: true
+  has_time: true
+
+alert_freezer_temperature_critical_last_sent:
+  name: "Freezer Temperature Critical Last Sent"
+  has_date: true
+  has_time: true
+
+alert_windows_open_bedtime_last_sent:
+  name: "Windows Open Bedtime Last Sent"
+  has_date: true
+  has_time: true
+
+alert_alert_system_test_last_sent:
+  name: "Alert System Test Last Sent"
+  has_date: true
+  has_time: true
+
+# Snooze until timestamps
+alert_garbage_tomorrow_snooze_until:
+  name: "Garbage Tomorrow Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_garbage_today_snooze_until:
+  name: "Garbage Today Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_recycling_tomorrow_snooze_until:
+  name: "Recycling Tomorrow Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_Child_watch_critical_snooze_until:
+  name: "Child Watch Critical Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_Child_watch_warning_snooze_until:
+  name: "Child Watch Warning Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_bird_buddy_dead_snooze_until:
+  name: "Bird Buddy Dead Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_eva_battery_low_snooze_until:
+  name: "Eva Battery Low Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_morning_medicine_snooze_until:
+  name: "Morning Medicine Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_evening_medicine_snooze_until:
+  name: "Evening Medicine Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_dog_feeding_morning_snooze_until:
+  name: "Morning Dog Feeding Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_dog_feeding_evening_snooze_until:
+  name: "Evening Dog Feeding Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_fridge_temperature_warning_snooze_until:
+  name: "Fridge Temperature Warning Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_freezer_temperature_critical_snooze_until:
+  name: "Freezer Temperature Critical Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_windows_open_bedtime_snooze_until:
+  name: "Windows Open Bedtime Snooze Until"
+  has_date: true
+  has_time: true
+
+alert_alert_system_test_snooze_until:
+  name: "Alert System Test Snooze Until"
+  has_date: true
+  has_time: true

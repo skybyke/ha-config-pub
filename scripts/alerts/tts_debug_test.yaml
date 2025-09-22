@@ -1,0 +1,79 @@
+# TTS Debug Tests - Check which TTS services work
+
+test_google_tts:
+  alias: "Test Google TTS"
+  description: "Test Google TTS to office speaker"
+  sequence:
+    - service: media_player.volume_set
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        volume_level: 0.5
+    
+    - service: tts.google_say
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        message: "Testing Google TTS. This is a test from the alert system."
+        cache: false
+    
+    - service: logbook.log
+      data:
+        name: "TTS Test"
+        message: "Google TTS test sent to office speaker"
+
+test_elevenlabs_tts:
+  alias: "Test ElevenLabs TTS"
+  description: "Test ElevenLabs TTS to office speaker"
+  sequence:
+    - service: media_player.volume_set
+      target:
+        entity_id: media_player.jarvis_Users_office
+      data:
+        volume_level: 0.5
+    
+    - service: tts.speak
+      target:
+        entity_id: tts.elevenlabs
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Testing ElevenLabs TTS. This is a test from the alert system."
+        cache: false
+    
+    - service: logbook.log
+      data:
+        name: "TTS Test"
+        message: "ElevenLabs TTS test sent to office speaker"
+
+test_media_player_state:
+  alias: "Test Media Player State"
+  description: "Check office speaker status"
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "Media Player Debug"
+        message: |
+          Office Speaker Status:
+          State: {{ states('media_player.jarvis_Users_office') }}
+          Volume: {{ state_attr('media_player.jarvis_Users_office', 'volume_level') }}
+          Friendly Name: {{ state_attr('media_player.jarvis_Users_office', 'friendly_name') }}
+          Attributes: {{ state_attr('media_player.jarvis_Users_office', 'supported_features') }}
+    
+    - service: logbook.log
+      data:
+        name: "TTS Debug"
+        message: "Media player state check completed"
+
+test_simple_tts_speak:
+  alias: "Test Simple TTS Speak"
+  description: "Test basic TTS speak service"
+  sequence:
+    - service: tts.speak
+      data:
+        media_player_entity_id: media_player.jarvis_Users_office
+        message: "Simple TTS test. Can you hear this announcement?"
+    
+    - service: logbook.log
+      data:
+        name: "TTS Test"
+        message: "Simple TTS speak test completed"

@@ -1,0 +1,134 @@
+title: "🌿 PERSONAL ADMIN (Clean)"
+path: personal-admin-clean
+icon: mdi:home-outline
+
+views:
+  - type: sections
+    max_columns: 3
+    path: admin-hub
+    title: "🌿 Admin Hub"
+    sections:
+
+      # 📅 TODAY'S OVERVIEW
+      - type: grid
+        title: "📅 Today's Overview"
+        cards:
+          - type: entities
+            title: "🌡️ Climate"
+            show_header_toggle: false
+            entities:
+              - entity: sensor.upstairs_temperature
+                name: "Indoor Temperature"
+                icon: mdi:thermometer
+              - entity: sensor.upstairs_humidity
+                name: "Indoor Humidity"  
+                icon: mdi:water-percent
+              - entity: weather.home
+                name: "Weather"
+                icon: mdi:weather-partly-cloudy
+
+      # ⚡ SYSTEM HEALTH
+      - type: grid
+        title: "⚡ System Health"
+        cards:
+          - type: glance
+            title: "🔧 System Status"
+            entities:
+              - entity: sensor.home_assistant_core_update
+                name: "Core"
+                icon: mdi:home-assistant
+              - entity: binary_sensor.temperatures_in_safe_range
+                name: "Climate Safety"
+                icon: mdi:shield-check
+              - entity: sensor.ha_database_size_raw
+                name: "Database"
+                icon: mdi:database
+
+      # 🏠 HOME STATUS
+      - type: grid
+        title: "🏠 Home Status"
+        cards:
+          - type: entities
+            title: "👥 Family"
+            show_header_toggle: false
+            entities:
+              - entity: person.Partner
+                name: "Partner"
+                icon: mdi:account
+              - entity: person.mjkmjkmjk
+                name: "MJK"
+                icon: mdi:account
+              - entity: person.Child
+                name: "Child"
+                icon: mdi:account
+
+      # 📈 FAMILY INSIGHTS
+      - type: grid
+        title: "📈 Family Insights"
+        cards:
+          - type: glance
+            title: "📊 Family Data"
+            entities:
+              - entity: sensor.screentime_remaining
+                name: "Screen Time"
+                icon: mdi:monitor-eye
+              - entity: sensor.missing_assignments
+                name: "Assignments"
+                icon: mdi:school
+              - entity: input_datetime.dogs_last_fed
+                name: "Pet Care"
+                icon: mdi:dog
+
+      # 🔧 QUICK ACTIONS
+      - type: grid
+        title: "🔧 Quick Actions"
+        cards:
+          - type: entities
+            title: "🎛️ Controls"
+            show_header_toggle: false
+            entities:
+              - entity: switch.coffee_switch
+                name: "Coffee Maker"
+                icon: mdi:coffee
+              - entity: binary_sensor.doors_open
+                name: "Door Status"
+                icon: mdi:door
+              - entity: input_button.all_lights_out_button
+                name: "All Lights Out"
+                icon: mdi:lightbulb-off
+
+      # ✅ FAMILY TASKS
+      - type: grid
+        title: "✅ Family Tasks"
+        cards:
+          - type: entities
+            title: "📝 Todo Items"
+            show_header_toggle: false
+            entities:
+              - entity: input_text.todo_item_1
+                name: "Task 1"
+                icon: mdi:checkbox-marked-circle-outline
+              - entity: input_text.todo_item_2
+                name: "Task 2"
+                icon: mdi:checkbox-marked-circle-outline
+              - entity: input_text.todo_item_3
+                name: "Task 3"
+                icon: mdi:checkbox-marked-circle-outline
+
+      # 🌡️ ENVIRONMENT
+      - type: grid
+        title: "🌡️ Environment"
+        cards:
+          - type: entities
+            title: "🐕 Pet Status"
+            show_header_toggle: false
+            entities:
+              - entity: input_datetime.m1_last_pee
+                name: "M1 Last Walk"
+                icon: mdi:dog-side
+              - entity: input_datetime.m2_last_pee
+                name: "M2 Last Walk"
+                icon: mdi:dog-side
+              - entity: sensor.grade_data
+                name: "Academic Data"
+                icon: mdi:chart-line

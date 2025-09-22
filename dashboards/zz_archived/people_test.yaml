@@ -1,0 +1,7 @@
+title: People Test
+views:
+  - title: "People"
+    path: people
+    icon: mdi:account-group
+    type: sections
+    sections: !include people_sections.yaml

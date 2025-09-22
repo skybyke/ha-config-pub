@@ -1,0 +1,48 @@
+# themes.yaml
+dark_neon:
+  # Main interface
+  primary-color: "#00d4ff"
+  accent-color: "#ff0080"
+  dark-primary-color: "#0099cc"
+  light-primary-color: "#66e0ff"
+  
+  # Text colors
+  primary-text-color: "#ffffff"
+  text-primary-color: "#ffffff"
+  secondary-text-color: "#b3b3b3"
+  disabled-text-color: "#666666"
+  
+  # Background colors
+  primary-background-color: "#0a0a0f"
+  secondary-background-color: "#1a1a2e"
+  divider-color: "rgba(255, 255, 255, 0.12)"
+  
+  # Card colors
+  card-background-color: "rgba(26, 26, 46, 0.8)"
+  paper-card-background-color: "rgba(26, 26, 46, 0.8)"
+  
+  # Sidebar
+  sidebar-background-color: "#0f0f1a"
+  sidebar-icon-color: "#ffffff"
+  sidebar-text-color: "#ffffff"
+  sidebar-selected-background-color: "#00d4ff22"
+  sidebar-selected-icon-color: "#00d4ff"
+  sidebar-selected-text-color: "#00d4ff"
+  
+  # States and switches
+  switch-checked-color: "#00d4ff"
+  switch-unchecked-color: "#666666"
+  slider-color: "#00d4ff"
+  slider-track-color: "#333333"
+  
+  # Labels and badges
+  label-badge-background-color: "#1a1a2e"
+  label-badge-text-color: "#ffffff"
+  
+  # Custom variables for gradients
+  neon-blue: "#00d4ff"
+  neon-pink: "#ff0080"
+  neon-green: "#00ff88"
+  neon-purple: "#8800ff"
+  neon-orange: "#ff4400"
+  neon-yellow: "#ffee00"

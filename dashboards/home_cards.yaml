@@ -1,0 +1,929 @@
+# Navigation Bar - Modern Minimalist Style  
+- type: custom:tailwindcss-template-card
+  content: >
+    <div class="bg-gray-800 rounded-2xl p-4 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+      <!-- Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+      
+      <!-- Navigation Content -->
+      <div class="relative z-10 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <ha-icon icon="mdi:home" class="text-white text-lg"></ha-icon>
+          </div>
+          <h1 class="text-lg font-bold text-white">Home Dashboard</h1>
+        </div>
+        
+        <div class="text-sm text-gray-300">
+          {{ now().strftime('%A, %B %d') }}
+        </div>
+      </div>
+    </div>
+  entities: []
+  ignore_line_breaks: true
+
+# Quick Status Bar - Spans all 3 columns  
+- type: horizontal-stack
+  cards:
+    # Weather
+    - type: custom:button-card
+      entity: weather.tomorrow_io_home_daily
+      show_name: false
+      show_state: false
+      styles:
+        card:
+          - height: 60px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+        grid:
+          - grid-template-areas: '"icon temp" "icon condition"'
+          - grid-template-columns: 30px 1fr
+          - grid-template-rows: 1fr 1fr
+      custom_fields:
+        icon: |
+          [[[
+            const condition = entity.state;
+            let emoji = '🌤️';
+            if (condition === 'sunny' || condition === 'clear') emoji = '🌞';
+            else if (condition === 'cloudy') emoji = '☁️';
+            else if (condition.includes('rain')) emoji = '🌧️';
+            else if (condition.includes('snow')) emoji = '❄️';
+            else if (condition.includes('thunder')) emoji = '⛈️';
+            return `<span style="font-size: 18px;">${emoji}</span>`;
+          ]]]
+        temp: |
+          [[[
+            const temp = entity.attributes.temperature;
+            return `<span style="color: white; font-size: 14px; font-weight: 500;">${Math.round(temp)}°F</span>`;
+          ]]]
+        condition: |
+          [[[
+            const condition = entity.state.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+            return `<span style="color: #9CA3AF; font-size: 10px;">${condition}</span>`;
+          ]]]
+    
+    # EVA Status  
+    - type: custom:button-card
+      entity: sensor.eva_battery_level
+      show_name: false
+      show_state: false
+      styles:
+        card:
+          - height: 60px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+        grid:
+          - grid-template-areas: '"icon battery" "icon status"'
+          - grid-template-columns: 30px 1fr
+          - grid-template-rows: 1fr 1fr
+      custom_fields:
+        icon: '<span style="font-size: 18px; color: #10B981;">🚗</span>'
+        battery: |
+          [[[
+            const battery = parseInt(entity.state) || 0;
+            return `<span style="color: white; font-size: 14px; font-weight: 500;">${battery}%</span>`;
+          ]]]
+        status: |
+          [[[
+            const charging = states['binary_sensor.eva_charging'].state === 'on';
+            const status = charging ? 'Charging' : 'Parked';
+            return `<span style="color: #9CA3AF; font-size: 10px;">${status}</span>`;
+          ]]]
+    
+    # Pet Care
+    - type: custom:button-card
+      show_name: false
+      show_state: false
+      styles:
+        card:
+          - height: 60px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+        grid:
+          - grid-template-areas: '"icon m1" "icon m2"'
+          - grid-template-columns: 30px 1fr
+          - grid-template-rows: 1fr 1fr
+      custom_fields:
+        icon: '<span style="font-size: 18px; color: #F59E0B;">🐕</span>'
+        m1: |
+          [[[
+            const m1_pee = states['input_datetime.m1_last_pee'].state;
+            const m1_poo = states['input_datetime.m1_last_poo'].state;
+            const now = new Date();
+            const pee_hours = m1_pee !== 'unknown' ? Math.round((now - new Date(m1_pee)) / 3600000 * 10) / 10 : 999;
+            const poo_hours = m1_poo !== 'unknown' ? Math.round((now - new Date(m1_poo)) / 3600000 * 10) / 10 : 999;
+            return `<span style="color: white; font-size: 10px;">M1: ${pee_hours}h/${poo_hours}h</span>`;
+          ]]]
+        m2: |
+          [[[
+            const m2_pee = states['input_datetime.m2_last_pee'].state;
+            const m2_poo = states['input_datetime.m2_last_poo'].state;
+            const now = new Date();
+            const pee_hours = m2_pee !== 'unknown' ? Math.round((now - new Date(m2_pee)) / 3600000 * 10) / 10 : 999;
+            const poo_hours = m2_poo !== 'unknown' ? Math.round((now - new Date(m2_poo)) / 3600000 * 10) / 10 : 999;
+            return `<span style="color: #9CA3AF; font-size: 10px;">M2: ${pee_hours}h/${poo_hours}h</span>`;
+          ]]]
+    
+    # Family Batteries
+    - type: custom:button-card
+      show_name: false
+      show_state: false
+      styles:
+        card:
+          - height: 60px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+        grid:
+          - grid-template-areas: '"icon phones" "icon Child"'
+          - grid-template-columns: 30px 1fr
+          - grid-template-rows: 1fr 1fr
+      custom_fields:
+        icon: '<span style="font-size: 18px; color: #06B6D4;">🔋</span>'
+        phones: |
+          [[[
+            const mjk = parseInt(states['sensor.mjk_iphone_battery_level'].state) || 0;
+            return `<span style="color: white; font-size: 10px;">MJK: ${mjk}%</span>`;
+          ]]]
+        Child: |
+          [[[
+            const Child = parseInt(states['sensor.Childs_iphone_battery_level'].state) || 0;
+            return `<span style="color: #9CA3AF; font-size: 10px;">A: ${Child}%</span>`;
+          ]]]
+    
+    # Screentime
+    - type: custom:button-card
+      entity: sensor.screentime_remaining
+      show_name: false
+      show_state: false
+      styles:
+        card:
+          - height: 60px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+        grid:
+          - grid-template-areas: '"icon minutes" "icon label"'
+          - grid-template-columns: 30px 1fr
+          - grid-template-rows: 1fr 1fr
+      custom_fields:
+        icon: '<span style="font-size: 18px; color: #8B5CF6;">⏱️</span>'
+        minutes: |
+          [[[
+            const minutes = parseInt(entity.state) || 0;
+            return `<span style="color: white; font-size: 14px; font-weight: 500;">${minutes}m</span>`;
+          ]]]
+        label: '<span style="color: #9CA3AF; font-size: 10px;">Screen Time</span>'
+    
+    # Todo Status
+    - type: custom:button-card
+      show_name: false
+      show_state: false
+      styles:
+        card:
+          - height: 60px
+          - background: 'rgba(30, 41, 59, 0.8)'
+          - border-radius: 12px
+          - border: '1px solid rgba(100, 116, 139, 0.3)'
+        grid:
+          - grid-template-areas: '"icon status" "icon required"'
+          - grid-template-columns: 30px 1fr
+          - grid-template-rows: 1fr 1fr
+      custom_fields:
+        icon: '<span style="font-size: 18px; color: #F97316;">📋</span>'
+        status: |
+          [[[
+            const statuses = Object.keys(states).filter(k => k.includes('todo_status_'));
+            const incomplete = statuses.filter(k => states[k].state === 'in progress').length;
+            const complete = statuses.filter(k => states[k].state === 'completed').length;
+            const approved = statuses.filter(k => states[k].state === 'approved').length;
+            return `<span style="color: white; font-size: 10px;">${incomplete}⏳ ${complete}✅ ${approved}👍</span>`;
+          ]]]
+        required: |
+          [[[
+            const statuses = Object.keys(states).filter(k => k.includes('todo_status_'));
+            const required = statuses.filter(k => states[k].state === 'not started').length;
+            return `<span style="color: #9CA3AF; font-size: 10px;">${required} Required</span>`;
+          ]]]
+
+- content: |
+    {% set weather_entity = states['weather.tomorrow_io_home_daily'] %}
+    {% set current_temp = weather_entity.attributes.temperature | round(0) if weather_entity else 72 %}
+    {% set condition = weather_entity.state if weather_entity else 'clear' %}
+    {% set humidity = weather_entity.attributes.humidity | round(0) if weather_entity and weather_entity.attributes.humidity else 45 %}
+    {% set wind_speed = weather_entity.attributes.wind_speed | round(1) if weather_entity and weather_entity.attributes.wind_speed else 5.2 %}
+    {% set wind_bearing = weather_entity.attributes.wind_bearing if weather_entity and weather_entity.attributes.wind_bearing else 'N' %}
+    {% set precipitation = 0 %}
+    
+    {# Map weather condition to cloud percentage and display text #}
+    {% set cloud_info = {
+      'clear': {'percent': 0, 'text': 'Clear'},
+      'mostlyclear': {'percent': 25, 'text': 'Mostly Clear'}, 
+      'partlycloudy': {'percent': 50, 'text': 'Partly Cloudy'},
+      'mostlycloudy': {'percent': 75, 'text': 'Mostly Cloudy'},
+      'cloudy': {'percent': 100, 'text': 'Cloudy'}
+    } %}
+    {% set cloud_data = cloud_info[condition] if condition in cloud_info else cloud_info['clear'] %}
+
+    <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+      <!-- Dynamic Video Background Based on Weather Condition -->
+      {% set video_file = '' %}
+      {% set video_opacity = '30' %}
+      
+      {% if condition == 'cloudy' or condition == 'mostlycloudy' %}
+        {% set video_file = 'cloudy.mp4' %}
+        {% set video_opacity = '30' %}
+      {% elif condition == 'partlycloudy' %}
+        {% set video_file = 'partlycloudy.mp4' %}
+        {% set video_opacity = '25' %}
+      {% elif condition == 'mostlyclear' %}
+        {% set video_file = 'mostlyclear.mp4' %}
+        {% set video_opacity = '20' %}
+      {% elif condition == 'clear' %}
+        {% set video_file = 'clear.mp4' %}
+        {% set video_opacity = '20' %}
+      {% elif 'rain' in condition or 'shower' in condition %}
+        {% set video_file = 'rain.mp4' %}
+        {% set video_opacity = '30' %}
+      {% elif 'snow' in condition %}
+        {% set video_file = 'snow.mp4' %}
+        {% set video_opacity = '25' %}
+      {% elif 'thunderstorm' in condition %}
+        {% set video_file = 'thunderstorm.mp4' %}
+        {% set video_opacity = '40' %}
+      {% endif %}
+      
+      {% if video_file %}
+      <video autoplay muted loop playsinline preload="auto" class="absolute inset-0 w-full h-full object-cover rounded-2xl opacity-{{ video_opacity }} z-0">
+        <source src="/local/video/{{ video_file }}" type="video/mp4">
+      </video>
+      {% endif %}
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6 relative z-1">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+            {% if 'rain' in condition %}
+            <ha-icon icon="mdi:weather-rainy" class="text-white text-3xl"></ha-icon>
+            {% elif 'snow' in condition %}
+            <ha-icon icon="mdi:weather-snowy" class="text-white text-3xl"></ha-icon>
+            {% elif 'cloud' in condition %}
+            <ha-icon icon="mdi:weather-cloudy" class="text-white text-3xl"></ha-icon>
+            {% else %}
+            <ha-icon icon="mdi:weather-sunny" class="text-white text-3xl"></ha-icon>
+            {% endif %}
+          </div>
+          <h2 class="text-3xl font-semibold text-white">Current Conditions</h2>
+        </div>
+        <!-- Temperature & Condition in upper right -->
+        <div class="text-right">
+          <div class="text-4xl font-light text-white mb-1">{{ current_temp }}°</div>
+          <div class="text-blue-200 text-base">{{ cloud_data.text }}</div>
+        </div>
+      </div>
+      
+      <!-- Weather Metrics Grid -->
+      <div class="grid grid-cols-2 gap-4 relative z-1">
+        <!-- Wind -->
+        <div class="bg-gray-800/60 backdrop-blur-md rounded-xl p-4 border border-gray-500/50 shadow-lg">
+          <div class="flex items-center space-x-2 mb-2">
+            <ha-icon icon="mdi:weather-windy" class="text-cyan-400 text-base"></ha-icon>
+            <span class="text-gray-300 text-base font-medium">Wind</span>
+          </div>
+          <div class="text-white text-3xl font-semibold drop-shadow-sm">{{ wind_speed }} mph</div>
+          <div class="text-gray-400 text-base">{{ wind_bearing }}</div>
+        </div>
+        
+        <!-- Humidity -->
+        <div class="bg-gray-800/60 backdrop-blur-md rounded-xl p-4 border border-gray-500/50 shadow-lg">
+          <div class="flex items-center space-x-2 mb-2">
+            <ha-icon icon="mdi:water-percent" class="text-blue-400 text-base"></ha-icon>
+            <span class="text-gray-300 text-base font-medium">Humidity</span>
+          </div>
+          <div class="text-white text-3xl font-semibold drop-shadow-sm">{{ humidity }}%</div>
+          <div class="w-full h-1 bg-gray-600/60 rounded-full mt-2">
+            <div class="h-1 bg-blue-400 rounded-full transition-all duration-500 drop-shadow-sm" style="width: {{ humidity }}%;"></div>
+          </div>
+        </div>
+        
+        <!-- Precipitation -->
+        <div class="bg-gray-800/60 backdrop-blur-md rounded-xl p-4 border border-gray-500/50 shadow-lg">
+          <div class="flex items-center space-x-2 mb-2">
+            <ha-icon icon="mdi:weather-rainy" class="text-indigo-400 text-base"></ha-icon>
+            <span class="text-gray-300 text-base font-medium">Precipitation</span>
+          </div>
+          <div class="text-white text-3xl font-semibold drop-shadow-sm">{{ precipitation }} in</div>
+          <div class="text-gray-400 text-base">Last hour</div>
+        </div>
+        
+        <!-- Cloud Cover -->
+        <div class="bg-gray-800/60 backdrop-blur-md rounded-xl p-4 border border-gray-500/50 shadow-lg">
+          <div class="flex items-center space-x-2 mb-2">
+            <ha-icon icon="mdi:weather-partly-cloudy" class="text-gray-400 text-base"></ha-icon>
+            <span class="text-gray-300 text-base font-medium">Cloud Cover</span>
+          </div>
+          <div class="text-white text-3xl font-semibold drop-shadow-sm">{{ cloud_data.percent }}%</div>
+          <div class="w-full h-1 bg-gray-600/60 rounded-full mt-2">
+            <div class="h-1 bg-gray-400 rounded-full transition-all duration-500 drop-shadow-sm" style="width: {{ cloud_data.percent }}%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  entities:
+  - weather.tomorrow_io_home_daily
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-cyan-600/10\"></div>\n  \n  <!-- Horizontal 5-Day Forecast Grid -->\n  <div class=\"grid grid-cols-5 gap-4\">\n    {% set forecast_days = [\n      {'day': 1, 'label': 'Today'},\n      {'day': 2, 'label': 'Tom'},\n      {'day': 3, 'label': (now() + timedelta(days=2)).strftime('%a')},\n      {'day': 4, 'label': (now() + timedelta(days=3)).strftime('%a')},\n      {'day': 5, 'label': (now() + timedelta(days=4)).strftime('%a')}\n    ] %}\n    \n    {% for forecast_day in forecast_days %}\n      {% set temp = states('sensor.forecast_day_' ~ forecast_day.day ~ '_temp') | int(72) %}\n      {% set condition = states('sensor.forecast_day_' ~ forecast_day.day ~ '_condition') %}\n      {% set precip_prob = states('sensor.forecast_day_' ~ forecast_day.day ~ '_precip_probability') | int(0) %}\n      {% set humidity = states('sensor.forecast_day_' ~ forecast_day.day ~ '_humidity') | int(50) %}\n      {% set wind_speed = states('sensor.forecast_day_' ~ forecast_day.day ~ '_wind_speed') | float(10) %}\n      \n      <!-- Individual Day Column -->\n      <div class=\"text-center p-3 rounded-xl bg-gray-700/20 border border-gray-600/20 hover:bg-gray-700/30 transition-all\">\n        \n        <!-- Top Group: Day, Icon, Temperature -->\n        <div class=\"space-y-2 mb-4\">\n          <!-- Day Label -->\n          <div class=\"text-white text-base font-medium\">{{ forecast_day.label }}</div>\n          \n          <!-- Weather Icon -->\n          <div class=\"flex justify-center\">\n            {% if condition == 'sunny' or condition == 'clear-night' %}\n            <ha-icon icon=\"mdi:weather-sunny\" class=\"text-yellow-400 text-3xl\"></ha-icon>\n            {% elif condition == 'partlycloudy' %}\n            <ha-icon icon=\"mdi:weather-partly-cloudy\" class=\"text-gray-300 text-3xl\"></ha-icon>\n            {% elif condition == 'cloudy' %}\n            <ha-icon icon=\"mdi:weather-cloudy\" class=\"text-gray-400 text-3xl\"></ha-icon>\n            {% elif condition == 'rainy' %}\n            <ha-icon icon=\"mdi:weather-rainy\" class=\"text-blue-400 text-3xl\"></ha-icon>\n            {% elif condition == 'snowy' %}\n            <ha-icon icon=\"mdi:weather-snowy\" class=\"text-blue-200 text-3xl\"></ha-icon>\n            {% else %}\n            <ha-icon icon=\"mdi:weather-sunny\" class=\"text-yellow-400 text-3xl\"></ha-icon>\n            {% endif %}\n          </div>\n          \n          <!-- Temperature -->\n          <div class=\"text-white text-2xl font-bold\">{{ temp }}°</div>\n        </div>\n        \n        <!-- Bottom Group: Precipitation, Humidity, Wind -->\n        <div class=\"space-y-1 text-sm\">\n          <!-- Precipitation Probability -->\n          <div class=\"flex items-center justify-center space-x-1 text-blue-400\">\n            <ha-icon icon=\"mdi:water\" class=\"text-sm\"></ha-icon>\n            <span>{{ precip_prob }}%</span>\n          </div>\n          \n          <!-- Humidity -->\n          <div class=\"flex items-center justify-center space-x-1 text-cyan-400\">\n            <ha-icon icon=\"mdi:water-percent\" class=\"text-sm\"></ha-icon>\n            <span>{{ humidity }}%</span>\n          </div>\n          \n          <!-- Wind Speed -->\n          <div class=\"flex items-center justify-center space-x-1 text-gray-400\">\n            <ha-icon icon=\"mdi:weather-windy\" class=\"text-sm\"></ha-icon>\n            <span>{{ wind_speed }}</span>\n          </div>\n        </div>\n        \n      </div>\n    {% endfor %}\n  </div>\n</div>\n"
+  entities:
+  - sensor.forecast_day_1_temp
+  - sensor.forecast_day_1_condition
+  - sensor.forecast_day_1_precip_probability
+  - sensor.forecast_day_1_humidity
+  - sensor.forecast_day_1_wind_speed
+  - sensor.forecast_day_2_temp
+  - sensor.forecast_day_2_condition
+  - sensor.forecast_day_2_precip_probability
+  - sensor.forecast_day_2_humidity
+  - sensor.forecast_day_2_wind_speed
+  - sensor.forecast_day_3_temp
+  - sensor.forecast_day_3_condition
+  - sensor.forecast_day_3_precip_probability
+  - sensor.forecast_day_3_humidity
+  - sensor.forecast_day_3_wind_speed
+  - sensor.forecast_day_4_temp
+  - sensor.forecast_day_4_condition
+  - sensor.forecast_day_4_precip_probability
+  - sensor.forecast_day_4_humidity
+  - sensor.forecast_day_4_wind_speed
+  - sensor.forecast_day_5_temp
+  - sensor.forecast_day_5_condition
+  - sensor.forecast_day_5_precip_probability
+  - sensor.forecast_day_5_humidity
+  - sensor.forecast_day_5_wind_speed
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "{% set remaining = states('sensor.screentime_remaining') | int(0) %}\n{% set starting = states('input_number.screentime_starting_minutes') | int(120) %}\n{% set total_used = states('sensor.total_actual_screentime') | int(0) %}\n{% set tv_time = states('counter.tv_total_minutes') | int(0) %}\n{% set switch_time = states('number.nintendo_switch_play_time_limit') | int(0) %}\n{% set iphone_time = states('counter.iphone_minutes') | int(0) %}\n{% set mode = states('input_select.screentime_mode') %}\n{% set is_blocked = mode == 'Blocked' %}\n{% set is_active = is_state('binary_sensor.screentime_active', 'on') %}\n\n<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-green-600/10 via-transparent to-teal-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:clipboard-text-clock\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Screentime</h2>\n    </div>\n    <!-- Mode Badge -->\n    {% set mode_classes = {'Default': 'bg-blue-500/20 text-blue-400', 'Blocked': 'bg-red-500/20 text-red-500', 'Granted': 'bg-purple-500/20 text-purple-400'} %}\n    {% set mode_text = {'Default': 'Standard Mode', 'Blocked': 'Blocked Mode', 'Granted': 'Unlimited Mode'} %}\n    <span class=\"text-base font-medium px-3 py-1 rounded-full {{ mode_classes[mode] if mode in mode_classes else 'bg-gray-600 text-gray-400' }}\">\n      {{ mode_text[mode] if mode in mode_text else mode }}\n    </span>\n  </div>\n  \n  <!-- Enhanced Screentime Status Block -->\n  <div class=\"bg-gray-900 rounded-lg p-4 mb-4\">\n    <div class=\"grid grid-cols-3 gap-4 mb-4\">\n      <!-- Status Column -->\n      <div class=\"text-center flex flex-col items-center justify-center\">\n        <span class=\"text-base text-gray-400 mb-1\">Status</span>\n        <span class=\"block text-2xl font-bold {{ 'text-red-400' if is_blocked else ('text-green-400' if is_active else 'text-gray-400') }}\">\n          {{ 'BLOCKED' if is_blocked else ('ACTIVE' if is_active else 'INACTIVE') }}\n        </span>\n        {% if is_blocked or not is_active %}\n          <div class=\"text-base text-gray-500 mt-1 text-center\">{{ states('sensor.screentime_block_reason_text') }}</div>\n        {% endif %}\n      </div>\n\n      <!-- Starting Column -->\n      <div class=\"text-center\">\n        <span class=\"text-base text-gray-400 mb-1\">Starting</span>\n        <span class=\"block text-2xl font-bold text-blue-400\">\n          {{ starting }} min\n        </span>\n      </div>\n\n      <!-- Remaining Column -->\n      <div class=\"text-center\">\n        <span class=\"text-base text-gray-400 mb-1\">Remaining</span>\n        <span class=\"block text-2xl font-bold \n          {{ 'text-blue-400' if remaining > 15 else ('text-yellow-400' if remaining > 0 else 'text-red-400') }}\">\n          {{ remaining }} min\n        </span>\n      </div>\n    </div>\n\n    <!-- Progress Bar -->\n    {% set remaining_percentage = (remaining / starting * 100) | round if starting > 0 else 0 %}\n    <div>\n      <div class=\"w-full bg-gray-700 rounded-full h-3.5\">\n        <div class=\"bg-gradient-to-r from-blue-500 to-indigo-600 h-3.5 rounded-full\" style=\"width: {{ remaining_percentage }}%\"></div>\n      </div>\n      <div class=\"text-right text-base text-gray-400 mt-1\">\n        {{ remaining_percentage }}% Remaining ({{ total_used }} min used)\n      </div>\n    </div>\n  </div>\n  \n  <!-- Action Buttons & Device Breakdown -->\n  <div class=\"flex items-center justify-center mt-6 gap-6\">\n    <!-- Left Column: Action Buttons -->\n    <div class=\"flex flex-col gap-3\">\n      <!-- Button 1: +15 Min -->\n      {% if remaining > 14 and is_active %}\n        <button\n          class=\"bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-300 text-base py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow\"\n          onclick=\"hass.callService('automation', 'trigger', {entity_id: 'automation.allocate_15_min_to_switch', skip_condition: true})\"\n          title=\"Add 15 minutes to Nintendo Switch time\"\n        >\n          <ha-icon icon=\"mdi:nintendo-switch\" class=\"text-3xl\"></ha-icon>\n          <span>+15 Min</span>\n        </button>\n      {% else %}\n        <div></div>\n      {% endif %}\n\n      <!-- Button 2: TV Code -->\n      {% if remaining > 0 and is_active %}\n        <button\n          class=\"bg-green-600/20 hover:bg-green-600/40 text-green-300 text-base py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 shadow\"\n          onclick=\"hass.callService('automation', 'trigger', {entity_id: 'automation.enter_tv_upstairs_code'})\"\n          title=\"Enter code on Upstairs TV\"\n        >\n          <ha-icon icon=\"mdi:remote-tv\" class=\"text-3xl\"></ha-icon>\n          <span>TV Code</span>\n        </button>\n      {% else %}\n        <div></div>\n      {% endif %}\n    </div>\n\n    <!-- Right Column: Donut Chart & Legend -->\n    <div class=\"flex items-center gap-6\">\n      <!-- Donut Chart Container -->\n      {% set total_device_time = tv_time + switch_time + iphone_time %}\n      {% set tv_percent = (tv_time / total_device_time * 100) if total_device_time > 0 else 0 %}\n      {% set sw_percent = (switch_time / total_device_time * 100) if total_device_time > 0 else 0 %}\n      {% set iphone_percent = (iphone_time / total_device_time * 100) if total_device_time > 0 else 0 %}\n\n      <div class=\"relative\">\n        <svg viewBox=\"0 0 40 40\" class=\"w-32 h-32\">\n          <!-- Background circle -->\n          <circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"transparent\" stroke=\"#374151\" stroke-width=\"5\"/>\n          \n          <!-- TV Segment (Blue) -->\n          <circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"transparent\" stroke=\"#60a5fa\" stroke-width=\"5\"\n            stroke-dasharray=\"{{ tv_percent }}, 100\"\n            stroke-dashoffset=\"0\"\n            transform=\"rotate(-90 20 20)\">\n          </circle>\n          \n          <!-- Switch Segment (Yellow) -->\n          <circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"transparent\" stroke=\"#facc15\" stroke-width=\"5\"\n            stroke-dasharray=\"{{ sw_percent }}, 100\"\n            stroke-dashoffset=\"-{{ tv_percent }}\"\n            transform=\"rotate(-90 20 20)\">\n          </circle>\n          \n          <!-- iPhone Segment (Purple) -->\n          <circle cx=\"20\" cy=\"20\" r=\"16\" fill=\"transparent\" stroke=\"#a78bfa\" stroke-width=\"5\"\n            stroke-dasharray=\"{{ iphone_percent }}, 100\"\n            stroke-dashoffset=\"-{{ tv_percent + sw_percent }}\"\n            transform=\"rotate(-90 20 20)\">\n          </circle>\n        </svg>\n        <!-- Center label displaying total minutes -->\n        <div class=\"absolute inset-0 flex items-center justify-center\">\n          <span class=\"text-2xl font-bold text-white\">{{ total_device_time }} min</span>\n        </div>\n      </div>\n\n      <!-- Legend -->\n      <div class=\"flex flex-col gap-3\">\n        <div class=\"flex items-center gap-2\">\n          <span class=\"block w-4 h-4 rounded-full bg-blue-400\"></span>\n          <span class=\"text-gray-400 text-base\">TV</span>\n          <span class=\"text-white text-base ml-2\">{{ tv_time }}m</span>\n        </div>\n        <div class=\"flex items-center gap-2\">\n          <span class=\"block w-4 h-4 rounded-full bg-yellow-400\"></span>\n          <span class=\"text-gray-400 text-base\">Switch</span>\n          <span class=\"text-white text-base ml-2\">{{ switch_time }}m</span>\n        </div>\n        <div class=\"flex items-center gap-2\">\n          <span class=\"block w-4 h-4 rounded-full bg-purple-400\"></span>\n          <span class=\"text-gray-400 text-base\">iPhone</span>\n          <span class=\"text-white text-base ml-2\">{{ iphone_time }}m</span>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>\n"
+  entities:
+  - input_select.screentime_mode
+  - binary_sensor.screentime_active
+  - input_number.screentime_starting_minutes
+  - sensor.screentime_remaining
+  - sensor.total_actual_screentime
+  - sensor.screentime_block_reason_text
+  - counter.tv_total_minutes
+  - number.nintendo_switch_play_time_limit
+  - counter.iphone_minutes
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+
+# Family Status Card for Modern Minimalist Dashboard
+- type: custom:tailwindcss-template-card
+  content: |
+    {# iCloud3 Integration Data #}
+    {% set User_battery = states('sensor.Users_phone_battery') | regex_replace('%', '') | int(0) %}
+    {% set User_battery_status = states('sensor.Users_phone_batterystatus') %}
+    {% set User_info = states('sensor.Users_phone_info') %}
+    {% set User_zone = states('sensor.Users_phone_zonename') %}
+    {% set User_distance = states('sensor.Users_phone_homedistance') %}
+    {% set User_last_update = states('sensor.Users_phone_lastupdate') %}
+    
+    {% set Partner_battery = states('sensor.Partners_phone_battery') | regex_replace('%', '') | int(0) %}
+    {% set Partner_battery_status = states('sensor.Partners_phone_batterystatus') %}
+    {% set Partner_info = states('sensor.Partners_phone_info') %}
+    {% set Partner_zone = states('sensor.Partners_phone_zonename') %}
+    {% set Partner_distance = states('sensor.Partners_phone_homedistance') %}
+    {% set Partner_last_update = states('sensor.Partners_phone_lastupdate') %}
+    
+    {% set Child_battery = states('sensor.Childs_phone_battery') | regex_replace('%', '') | int(0) %}
+    {% set Child_battery_status = states('sensor.Childs_phone_batterystatus') %}
+    {% set Child_info = states('sensor.Childs_phone_info') %}
+    {% set Child_zone = states('sensor.Childs_phone_zonename') %}
+    {% set Child_distance = states('sensor.Childs_phone_homedistance') %}
+    {% set Child_last_update = states('sensor.Childs_phone_lastupdate') %}
+    
+    <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+      <!-- Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6 relative z-1">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+            <ha-icon icon="mdi:account-group" class="text-white text-3xl"></ha-icon>
+          </div>
+          <h2 class="text-3xl font-semibold text-white">Family Status</h2>
+        </div>
+        <div class="text-right">
+          {# Count people at home #}
+          {% set home_count = 0 %}
+          {% if User_zone == 'Home' %}{% set home_count = home_count + 1 %}{% endif %}
+          {% if Partner_zone == 'Home' %}{% set home_count = home_count + 1 %}{% endif %}
+          {% if Child_zone == 'Home' %}{% set home_count = home_count + 1 %}{% endif %}
+          <div class="text-base text-blue-400">{{ home_count }}/3 Home</div>
+          <div class="text-xs text-gray-400">iCloud3 Tracking</div>
+        </div>
+      </div>
+      
+      <!-- Compact People Grid -->
+      <div class="grid grid-cols-3 gap-4 relative z-1">
+        
+        <!-- User -->
+        <div class="text-center">
+          <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-2">
+            <ha-icon icon="mdi:account" class="text-white text-xl"></ha-icon>
+          </div>
+          <div class="text-white text-sm font-medium">User</div>
+          
+          <!-- Zone/Location -->
+          <div class="text-xs text-gray-300 mt-1">
+            {% if User_zone == 'Home' %}
+              <ha-icon icon="mdi:home" class="text-green-400"></ha-icon> {{ User_zone }}
+            {% elif User_zone and User_zone != 'unknown' %}
+              <ha-icon icon="mdi:map-marker" class="text-orange-400"></ha-icon> {{ User_zone }}
+            {% else %}
+              <ha-icon icon="mdi:help-circle" class="text-gray-400"></ha-icon> Unknown
+            {% endif %}
+          </div>
+          
+          <!-- Battery & Status -->
+          <div class="flex items-center justify-center space-x-1 mt-1">
+            {% if User_battery > 0 %}
+              {% if User_battery_status == 'Charging' %}
+                <ha-icon icon="mdi:battery-charging" class="text-green-400 text-xs"></ha-icon>
+              {% else %}
+                <ha-icon icon="mdi:battery" class="text-blue-400 text-xs"></ha-icon>
+              {% endif %}
+              <span class="text-xs text-white">{{ User_battery }}%</span>
+            {% else %}
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <span class="text-xs text-red-400">Offline</span>
+            {% endif %}
+          </div>
+          
+          <!-- Distance if away from home -->
+          {% if User_zone != 'Home' and User_distance and User_distance != '0.0 mi' %}
+            <div class="text-xs text-gray-400 mt-1">{{ User_distance }}</div>
+          {% endif %}
+        </div>
+        
+        <!-- Partner -->
+        <div class="text-center">
+          <div class="w-12 h-12 bg-pink-500 rounded-full flex items-center justify-center mx-auto mb-2">
+            <ha-icon icon="mdi:account" class="text-white text-xl"></ha-icon>
+          </div>
+          <div class="text-white text-sm font-medium">Partner</div>
+          
+          <!-- Zone/Location -->
+          <div class="text-xs text-gray-300 mt-1">
+            {% if Partner_zone == 'Home' %}
+              <ha-icon icon="mdi:home" class="text-green-400"></ha-icon> {{ Partner_zone }}
+            {% elif Partner_zone and Partner_zone != 'unknown' %}
+              <ha-icon icon="mdi:map-marker" class="text-orange-400"></ha-icon> {{ Partner_zone }}
+            {% else %}
+              <ha-icon icon="mdi:help-circle" class="text-gray-400"></ha-icon> Unknown
+            {% endif %}
+          </div>
+          
+          <!-- Battery & Status -->
+          <div class="flex items-center justify-center space-x-1 mt-1">
+            {% if Partner_battery > 0 %}
+              {% if Partner_battery_status == 'Charging' %}
+                <ha-icon icon="mdi:battery-charging" class="text-green-400 text-xs"></ha-icon>
+              {% else %}
+                <ha-icon icon="mdi:battery" class="text-pink-400 text-xs"></ha-icon>
+              {% endif %}
+              <span class="text-xs text-white">{{ Partner_battery }}%</span>
+            {% else %}
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <span class="text-xs text-red-400">Offline</span>
+            {% endif %}
+          </div>
+          
+          <!-- Distance if away from home -->
+          {% if Partner_zone != 'Home' and Partner_distance and Partner_distance != '0.0 mi' %}
+            <div class="text-xs text-gray-400 mt-1">{{ Partner_distance }}</div>
+          {% endif %}
+        </div>
+        
+        <!-- Child -->
+        <div class="text-center">
+          <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-2">
+            <ha-icon icon="mdi:account" class="text-white text-xl"></ha-icon>
+          </div>
+          <div class="text-white text-sm font-medium">Child</div>
+          
+          <!-- Zone/Location -->
+          <div class="text-xs text-gray-300 mt-1">
+            {% if Child_zone == 'Home' %}
+              <ha-icon icon="mdi:home" class="text-green-400"></ha-icon> {{ Child_zone }}
+            {% elif Child_zone and Child_zone != 'unknown' %}
+              <ha-icon icon="mdi:map-marker" class="text-orange-400"></ha-icon> {{ Child_zone }}
+            {% else %}
+              <ha-icon icon="mdi:help-circle" class="text-gray-400"></ha-icon> Unknown
+            {% endif %}
+          </div>
+          
+          <!-- Battery & Status -->
+          <div class="flex items-center justify-center space-x-1 mt-1">
+            {% if Child_battery > 0 %}
+              {% if Child_battery_status == 'Charging' %}
+                <ha-icon icon="mdi:battery-charging" class="text-green-400 text-xs"></ha-icon>
+              {% else %}
+                <ha-icon icon="mdi:battery" class="text-green-400 text-xs"></ha-icon>
+              {% endif %}
+              <span class="text-xs text-white">{{ Child_battery }}%</span>
+            {% else %}
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <span class="text-xs text-red-400">Offline</span>
+            {% endif %}
+          </div>
+          
+          <!-- Distance if away from home -->
+          {% if Child_zone != 'Home' and Child_distance and Child_distance != '0.0 mi' %}
+            <div class="text-xs text-gray-400 mt-1">{{ Child_distance }}</div>
+          {% endif %}
+        </div>
+        
+      </div>
+      
+    </div>
+  entities:
+    # User's iCloud3 sensors
+    - sensor.Users_phone_battery
+    - sensor.Users_phone_batterystatus
+    - sensor.Users_phone_info
+    - sensor.Users_phone_zonename
+    - sensor.Users_phone_homedistance
+    - sensor.Users_phone_lastupdate
+    # Partner's iCloud3 sensors  
+    - sensor.Partners_phone_battery
+    - sensor.Partners_phone_batterystatus
+    - sensor.Partners_phone_info
+    - sensor.Partners_phone_zonename
+    - sensor.Partners_phone_homedistance
+    - sensor.Partners_phone_lastupdate
+    # Child's iCloud3 sensors
+    - sensor.Childs_phone_battery
+    - sensor.Childs_phone_batterystatus
+    - sensor.Childs_phone_info
+    - sensor.Childs_phone_zonename
+    - sensor.Childs_phone_homedistance
+    - sensor.Childs_phone_lastupdate
+
+- type: markdown
+  content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-purple-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:cog\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Screentime Admin</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-indigo-500/20 text-indigo-400 rounded-lg\">\n      Controls\n    </div>\n  </div>\n  \n  <!-- Screentime Mode Buttons -->\n  <div class=\"mb-6\">\n    <label class=\"block text-base font-medium text-gray-300 mb-2\">Screentime Mode</label>\n    <div class=\"flex space-x-2\">\n      {% set current_mode = states('input_select.screentime_mode') %}\n      \n      <!-- Blocked Button -->\n      <button \n        class=\"flex-1 px-4 py-3 rounded-lg font-medium transition-all duration-200 {{ 'bg-red-600 text-white shadow-xl border-2 border-red-400' if current_mode == 'Blocked' else 'bg-red-900/20 text-red-400/60 border border-red-800/30 hover:bg-red-800/30 hover:text-red-300' }}\"\n        onclick=\"hass.callService('input_select', 'select_option', {entity_id: 'input_select.screentime_mode', option: 'Blocked'})\"\n      >\n        <div class=\"flex items-center justify-center space-x-2\">\n          <ha-icon icon=\"mdi:block-helper\" class=\"text-base\"></ha-icon>\n          <span>Blocked</span>\n        </div>\n      </button>\n      \n      <!-- Default Button -->\n      <button \n        class=\"flex-1 px-4 py-3 rounded-lg font-medium transition-all duration-200 {{ 'bg-blue-600 text-white shadow-xl border-2 border-blue-400' if current_mode == 'Default' else 'bg-blue-900/20 text-blue-400/60 border border-blue-800/30 hover:bg-blue-800/30 hover:text-blue-300' }}\"\n        onclick=\"hass.callService('input_select', 'select_option', {entity_id: 'input_select.screentime_mode', option: 'Default'})\"\n      >\n        <div class=\"flex items-center justify-center space-x-2\">\n          <ha-icon icon=\"mdi:clock-outline\" class=\"text-base\"></ha-icon>\n          <span>Default</span>\n        </div>\n      </button>\n      \n      <!-- Granted Button -->\n      <button \n        class=\"flex-1 px-4 py-3 rounded-lg font-medium transition-all duration-200 {{ 'bg-green-600 text-white shadow-xl border-2 border-green-400' if current_mode == 'Granted' else 'bg-green-900/20 text-green-400/60 border border-green-800/30 hover:bg-green-800/30 hover:text-green-300' }}\"\n        onclick=\"hass.callService('input_select', 'select_option', {entity_id: 'input_select.screentime_mode', option: 'Granted'})\"\n      >\n        <div class=\"flex items-center justify-center space-x-2\">\n          <ha-icon icon=\"mdi:check-circle-outline\" class=\"text-base\"></ha-icon>\n          <span>Granted</span>\n        </div>\n      </button>\n    </div>\n  </div>\n  \n  <!-- Starting Minutes with Remaining Display -->\n  <div class=\"mb-6\">\n    <label class=\"block text-base font-medium text-gray-300 mb-2\">Starting Minutes</label>\n    <div class=\"flex items-center space-x-4\">\n      <div class=\"flex-1\">\n        <input \n          type=\"number\" \n          value=\"{{ states('input_number.screentime_starting_minutes') | int(120) }}\"\n          min=\"0\" \n          max=\"480\"\n          class=\"w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent\"\n          onchange=\"hass.callService('input_number', 'set_value', {entity_id: 'input_number.screentime_starting_minutes', value: this.value})\"\n        />\n      </div>\n      <div class=\"text-center\">\n        <div class=\"text-base text-gray-400\">Remaining</div>\n        <div class=\"text-3xl font-bold text-blue-400\">{{ states('sensor.screentime_remaining') | int(0) }}m</div>\n      </div>\n    </div>\n  </div>\n  \n  <!-- TV Total Controls -->\n  <div class=\"mb-6 bg-gray-700/30 rounded-lg p-4\">\n    <div class=\"flex items-center justify-between mb-3\">\n      <h3 class=\"text-3xl font-medium text-white\">TV Total</h3>\n      <div class=\"text-3xl font-bold text-blue-400\">{{ states('counter.tv_total_minutes') | int(0) }}m</div>\n    </div>\n    <div class=\"flex items-center space-x-2\">\n      <!-- Remove 5min -->\n      <button \n        class=\"bg-red-600/20 hover:bg-red-600/40 text-red-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1\"\n        onclick=\"\n          for(let i = 0; i < 5; i++) {\n            hass.callService('counter', 'decrement', {entity_id: 'counter.tv_total_minutes'});\n          }\n        \"\n      >\n        <ha-icon icon=\"mdi:minus\" class=\"text-base\"></ha-icon>\n        <span>5m</span>\n      </button>\n      \n      <!-- Add 5min -->\n      <button \n        class=\"bg-green-600/20 hover:bg-green-600/40 text-green-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1\"\n        onclick=\"\n          for(let i = 0; i < 5; i++) {\n            hass.callService('counter', 'increment', {entity_id: 'counter.tv_total_minutes'});\n          }\n        \"\n      >\n        <ha-icon icon=\"mdi:plus\" class=\"text-base\"></ha-icon>\n        <span>5m</span>\n      </button>\n      \n      <!-- Reset -->\n      <button \n        class=\"bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 ml-auto\"\n        onclick=\"hass.callService('counter', 'reset', {entity_id: 'counter.tv_total_minutes'})\"\n      >\n        <ha-icon icon=\"mdi:refresh\" class=\"text-base\"></ha-icon>\n        <span>Reset</span>\n      </button>\n    </div>\n  </div>\n  \n  <!-- Switch Total Controls -->\n  <div class=\"mb-6 bg-gray-700/30 rounded-lg p-4\">\n    <div class=\"flex items-center justify-between mb-3\">\n      <h3 class=\"text-3xl font-medium text-white\">Switch Total</h3>\n      <div class=\"text-3xl font-bold text-yellow-400\">{{ states('number.nintendo_switch_play_time_limit') | int(0) }}m</div>\n    </div>\n    <div class=\"flex items-center space-x-2\">\n      <!-- Remove 5min -->\n      <button \n        class=\"bg-red-600/20 hover:bg-red-600/40 text-red-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1\"\n        onclick=\"\n          const currentValue = {{ states('number.nintendo_switch_play_time_limit') | int(0) }};\n          const newValue = Math.max(0, currentValue - 5);\n          hass.callService('number', 'set_value', {entity_id: 'number.nintendo_switch_play_time_limit', value: newValue});\n        \"\n      >\n        <ha-icon icon=\"mdi:minus\" class=\"text-base\"></ha-icon>\n        <span>5m</span>\n      </button>\n      \n      <!-- Add 5min -->\n      <button \n        class=\"bg-green-600/20 hover:bg-green-600/40 text-green-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1\"\n        onclick=\"\n          const currentValue = {{ states('number.nintendo_switch_play_time_limit') | int(0) }};\n          const newValue = currentValue + 5;\n          hass.callService('number', 'set_value', {entity_id: 'number.nintendo_switch_play_time_limit', value: newValue});\n        \"\n      >\n        <ha-icon icon=\"mdi:plus\" class=\"text-base\"></ha-icon>\n        <span>5m</span>\n      </button>\n      \n      <!-- Reset -->\n      <button \n        class=\"bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 ml-auto\"\n        onclick=\"hass.callService('number', 'set_value', {entity_id: 'number.nintendo_switch_play_time_limit', value: 0})\"\n      >\n        <ha-icon icon=\"mdi:refresh\" class=\"text-base\"></ha-icon>\n        <span>Reset</span>\n      </button>\n    </div>\n  </div>\n  \n  <!-- iPhone Total Controls -->\n  <div class=\"mb-6 bg-gray-700/30 rounded-lg p-4\">\n    <div class=\"flex items-center justify-between mb-3\">\n      <h3 class=\"text-3xl font-medium text-white\">iPhone Total</h3>\n      <div class=\"text-3xl font-bold text-purple-400\">{{ states('counter.iphone_minutes') | int(0) }}m</div>\n    </div>\n    <div class=\"flex items-center space-x-2\">\n      <!-- Remove 5min -->\n      <button \n        class=\"bg-red-600/20 hover:bg-red-600/40 text-red-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1\"\n        onclick=\"\n          for(let i = 0; i < 5; i++) {\n            hass.callService('counter', 'decrement', {entity_id: 'counter.iphone_minutes'});\n          }\n        \"\n      >\n        <ha-icon icon=\"mdi:minus\" class=\"text-base\"></ha-icon>\n        <span>5m</span>\n      </button>\n      \n      <!-- Add 5min -->\n      <button \n        class=\"bg-green-600/20 hover:bg-green-600/40 text-green-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1\"\n        onclick=\"\n          for(let i = 0; i < 5; i++) {\n            hass.callService('counter', 'increment', {entity_id: 'counter.iphone_minutes'});\n          }\n        \"\n      >\n        <ha-icon icon=\"mdi:plus\" class=\"text-base\"></ha-icon>\n        <span>5m</span>\n      </button>\n      \n      <!-- Reset -->\n      <button \n        class=\"bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 px-3 py-2 rounded-lg transition-colors flex items-center space-x-1 ml-auto\"\n        onclick=\"hass.callService('counter', 'reset', {entity_id: 'counter.iphone_minutes'})\"\n      >\n        <ha-icon icon=\"mdi:refresh\" class=\"text-base\"></ha-icon>\n        <span>Reset</span>\n      </button>\n    </div>\n  </div>\n</div>\n"
+  entities:
+  - input_select.screentime_mode
+  - input_number.screentime_starting_minutes
+  - sensor.screentime_remaining
+  - counter.tv_total_minutes
+  - counter.iphone_minutes
+  - number.nintendo_switch_play_time_limit
+  ignore_line_breaks: true
+- type: markdown
+  content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-cyan-600/10 via-transparent to-teal-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:bed\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Childs Bedroom</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-lg\">\n      Scenes\n    </div>\n  </div>\n  \n  <!-- Scene Buttons Grid -->\n  <div class=\"grid grid-cols-2 gap-4\">\n    \n    <!-- Sleep Time Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Child_sleep_time'})\"\n\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:sleep\" class=\"text-purple-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Sleep Time</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Dim lights for bedtime</p>\n    </button>\n    \n    <!-- Bright Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Childs_bedroom_bright'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-7\" class=\"text-yellow-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Bright</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Full brightness for activities</p>\n    </button>\n    \n    <!-- Reading Brighter Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.reading_brighter'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:book-open-variant\" class=\"text-orange-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Reading Brighter</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Bright reading light</p>\n    </button>\n    \n    <!-- Reading Dimmer Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Childs_bedroom_reading_dimmer'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:book-open-page-variant\" class=\"text-green-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Reading Dimmer</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Soft reading light</p>\n    </button>\n    \n  </div>\n</div>\n"
+  entities:
+  - scene.Child_sleep_time
+  - scene.Childs_bedroom_bright
+  - scene.reading_brighter
+  - scene.Childs_bedroom_reading_dimmer
+  ignore_line_breaks: true
+  
+- type: custom:tailwindcss-template-card
+  content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-lime-600/10 via-transparent to-green-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:desk\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Users Office</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-indigo-500/20 text-indigo-400 rounded-lg\">\n      Scenes\n    </div>\n  </div>\n  \n  <!-- Scene Buttons Grid -->\n  <div class=\"grid grid-cols-2 gap-4\">\n    \n    <!-- High Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_high'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-7\" class=\"text-yellow-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">High</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Bright work lighting</p>\n    </button>\n    \n    <!-- Medium Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_medium'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-5\" class=\"text-orange-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Medium</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Comfortable office lighting</p>\n    </button>\n    \n    <!-- Low Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_low'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-3\" class=\"text-purple-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Low</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Soft ambient lighting</p>\n    </button>\n    \n    <!-- Groovy Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_groovy'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:palette\" class=\"text-pink-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Groovy</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Fun colorful lighting</p>\n    </button>\n    \n  </div>\n</div>\n"
+  entities:
+  - scene.Users_office_high
+  - scene.Users_office_medium
+  - scene.Users_office_low
+  - scene.Users_office_groovy
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<!-- Set fallback values for all Tesla entities -->\n{% set battery_level = states('sensor.eva_battery_level') if states('sensor.eva_battery_level') not in ['unavailable', 'unknown', 'none'] else 85 %}\n{% set battery_range = states('sensor.eva_battery_range') if states('sensor.eva_battery_range') not in ['unavailable', 'unknown', 'none'] else 245 %}\n{% set charging_status = states('sensor.eva_charging') if states('sensor.eva_charging') not in ['unavailable', 'unknown', 'none'] else 'not_charging' %}\n{% set inside_temp = states('sensor.eva_inside_temperature') if states('sensor.eva_inside_temperature') not in ['unavailable', 'unknown', 'none'] else 72 %}\n{% set outside_temp = states('sensor.eva_outside_temperature') if states('sensor.eva_outside_temperature') not in ['unavailable', 'unknown', 'none'] else 68 %}\n{% set location = states('device_tracker.eva_location') if states('device_tracker.eva_location') not in ['unavailable', 'unknown', 'none'] else 'home' %}\n{% set lock_status = states('lock.eva_lock') if states('lock.eva_lock') not in ['unavailable', 'unknown', 'none'] else 'locked' %}
+{% set tire_pressure_fl = states('sensor.eva_tire_pressure_front_left') if states('sensor.eva_tire_pressure_front_left') not in ['unavailable', 'unknown', 'none'] else '' %}
+{% set tire_pressure_fr = states('sensor.eva_tire_pressure_front_right') if states('sensor.eva_tire_pressure_front_right') not in ['unavailable', 'unknown', 'none'] else '' %}
+{% set tire_pressure_rl = states('sensor.eva_tire_pressure_rear_left') if states('sensor.eva_tire_pressure_rear_left') not in ['unavailable', 'unknown', 'none'] else '' %}
+{% set tire_pressure_rr = states('sensor.eva_tire_pressure_rear_right') if states('sensor.eva_tire_pressure_rear_right') not in ['unavailable', 'unknown', 'none'] else '' %}\n\n<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-red-600/10 via-transparent to-orange-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-red-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:car-electric\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Tesla Eva</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 \n      {% if charging_status == 'charging' %}bg-green-500/20 text-green-300\n      {% elif battery_level|int < 20 %}bg-red-500/20 text-red-300\n      {% else %}bg-blue-500/20 text-blue-300{% endif %} rounded-lg\">\n      {% if charging_status == 'charging' %}\n        Charging\n      {% elif location == 'home' %}\n        At Home\n      {% else %}\n        Away\n      {% endif %}\n    </div>\n  </div>\n  \n  <!-- Tesla Image with Data Overlays -->\n  <div class=\"relative mb-6\">\n    <!-- Car Image Container -->\n    <div class=\"relative mx-auto\" style=\"width: 280px; height: 350px; max-height: 350px; overflow: hidden;\">\n      \n      <!-- Battery Level Color-Coded Glow -->\n      {% if battery_level|int < 30 %}\n        {% set glow_color = 'red' %}\n        {% set animation_class = '' %}\n      {% elif battery_level|int < 50 %}\n        {% set glow_color = 'orange' %}\n        {% set animation_class = '' %}\n      {% elif charging_status == 'charging' %}\n        {% set glow_color = 'green' %}\n        {% set animation_class = 'animate-pulse' %}\n      {% else %}\n        {% set glow_color = 'blue' %}\n        {% set animation_class = '' %}\n      {% endif %}\n      \n      {% if glow_color is defined %}\n      <div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-48\">\n        <!-- Outer massive glow -->\n        <div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-28 bg-gray-400 rounded-full blur-xl \n          {% if glow_color == 'green' %}opacity-0 {{ animation_class }}{% elif glow_color == 'blue' %}opacity-12{% else %}opacity-10{% endif %}\" \n          style=\"{% if glow_color == 'green' %}animation-duration: 1.5s; animation-delay: 0.6s;{% endif %}\"></div>\n        <!-- Core bright spot -->\n        <div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-20 bg-gray-300 rounded-full blur-lg \n          {% if glow_color == 'green' %}opacity-0 {{ animation_class }}{% elif glow_color == 'blue' %}opacity-15{% else %}opacity-12{% endif %}\"></div>\n      </div>\n      {% endif %}\n      \n      \n      <!-- Car Image -->\n      <div class=\"relative z-1\" style=\"width: 280px; height: 350px; max-height: 350px; overflow: hidden; background-image: url('/local/tesla_eva.png'); background-size: contain; background-repeat: no-repeat; background-position: center;\">\n        \n        <!-- Battery Level - Center Console Area -->\n        <div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-1\">\n          <div class=\"bg-gray-900/90 backdrop-blur-sm rounded-xl p-3 border border-gray-600/50 text-center\">\n            <div class=\"flex items-center justify-center space-x-1 mb-1\">\n              <ha-icon icon=\"mdi:battery-{% if battery_level|int > 80 %}high{% elif battery_level|int > 50 %}medium{% elif battery_level|int > 20 %}low{% else %}alert{% endif %}\" \n                       class=\"text-white text-3xl\"></ha-icon>\n              <div class=\"text-3xl font-bold text-white\">{{ battery_level }}%</div>\n            </div>\n            <div class=\"text-base text-gray-300\">{{ battery_range }} mi</div>\n            <div class=\"w-16 h-1 bg-gray-600 rounded-full mt-2 mx-auto\">\n              <div class=\"h-1 rounded-full transition-all duration-500\n                {% if battery_level|int > 50 %}bg-green-400\n                {% elif battery_level|int > 20 %}bg-yellow-400\n                {% else %}bg-red-400{% endif %}\" \n                style=\"width: {{ battery_level }}%;\"></div>\n            </div>\n          </div>\n        </div>\n        \n        <!-- Frunk Status - Moved Up (Cyan Box) -->\n        <div class=\"absolute top-16 left-1/2 transform -translate-x-1/2\">\n          <div class=\"bg-gray-900/80 backdrop-blur-sm rounded-lg px-2 py-1 border border-gray-600/50 text-center\">\n            <div class=\"text-base text-gray-400\">Closed</div>\n          </div>\n        </div>\n        \n        <!-- Trunk Status - Rear Center -->\n        <div class=\"absolute bottom-16 left-1/2 transform -translate-x-1/2\">\n          <div class=\"bg-gray-900/80 backdrop-blur-sm rounded-lg px-2 py-1 border border-gray-600/50 text-center\">\n            <div class=\"text-base text-gray-400\">Closed</div>\n          </div>\n        </div>\n        \n        <!-- Tire Pressures - Nudged further from car to avoid overlap -->\n        <!-- Front Left Tire - PSI positioned further left and up -->\n        <div class=\"absolute left-2 top-8 text-center\">\n          <span class=\"text-base text-white font-medium\">{% if tire_pressure_fl %}{{ tire_pressure_fl|round(0)|int }} psi{% endif %}</span>\n        </div>\n        \n        <!-- Front Right Tire - PSI positioned further right and up -->\n        <div class=\"absolute right-2 top-8 text-center\">\n          <span class=\"text-base text-white font-medium\">{% if tire_pressure_fr %}{{ tire_pressure_fr|round(0)|int }} psi{% endif %}</span>\n        </div>\n        \n        <!-- Rear Left Tire - PSI positioned further left and down -->\n        <div class=\"absolute left-2 bottom-8 text-center\">\n          <span class=\"text-base text-white font-medium\">{% if tire_pressure_rl %}{{ tire_pressure_rl|round(0)|int }} psi{% endif %}</span>\n        </div>\n        \n        <!-- Rear Right Tire - PSI positioned further right and down -->\n        <div class=\"absolute right-2 bottom-8 text-center\">\n          <span class=\"text-base text-white font-medium\">{% if tire_pressure_rr %}{{ tire_pressure_rr|round(0)|int }} psi{% endif %}</span>\n        </div>\n        \n      </div>\n    </div>\n    \n    <!-- Door/Window Status removed to prevent overflow -->
+    
+    <!-- Status Summary - Now with 4 columns -->\n  <div class=\"grid grid-cols-4 gap-3 relative z-1\">\n    <!-- Charging Status -->\n    <div class=\"bg-gray-700/30 rounded-xl p-3 border border-gray-600/30\">\n      <div class=\"flex justify-center mb-1\">\n        <ha-icon icon=\"mdi:lightning-bolt\" class=\"{% if charging_status == 'charging' %}text-green-400{% else %}text-gray-500{% endif %} text-3xl\"></ha-icon>\n      </div>\n      <div class=\"text-white text-base font-medium text-center\">\n        {% if charging_status == 'charging' %}\n          Charging\n        {% else %}\n          Not charging\n        {% endif %}\n      </div>\n      <div class=\"text-gray-500 text-base text-center\">\n        Limit: 90%\n      </div>\n    </div>\n    \n    <!-- Location -->\n    <div class=\"bg-gray-700/30 rounded-xl p-3 border border-gray-600/30\">\n      <div class=\"flex justify-center mb-1\">\n        <ha-icon icon=\"mdi:map-marker\" class=\"text-blue-400 text-3xl\"></ha-icon>\n      </div>\n      <div class=\"text-white text-base font-medium capitalize text-center\">\n        {{ location }}\n      </div>\n      <div class=\"text-gray-500 text-base text-center\">\n        Parked\n      </div>\n    </div>\n    \n    <!-- Temperature -->\n    <div class=\"bg-gray-700/30 rounded-xl p-3 border border-gray-600/30\">\n      <div class=\"flex justify-center mb-1\">\n        <ha-icon icon=\"mdi:thermometer\" class=\"text-purple-400 text-3xl\"></ha-icon>\n      </div>\n      <div class=\"text-white text-base font-medium text-center\">\n        {{ inside_temp|round(0) }}°F\n      </div>\n      <div class=\"text-gray-500 text-base text-center\">\n        Outside: {{ outside_temp|round(0) }}°\n      </div>\n    </div>\n    \n    <!-- Security -->\n    <div class=\"bg-gray-700/30 rounded-xl p-3 border border-gray-600/30\">\n      <div class=\"flex justify-center mb-1\">\n        <ha-icon icon=\"mdi:lock\" class=\"{% if lock_status == 'locked' %}text-green-400{% else %}text-red-400{% endif %} text-3xl\"></ha-icon>\n      </div>\n      <div class=\"text-white text-base font-medium {% if lock_status == 'locked' %}text-green-300{% else %}text-red-300{% endif %} text-center\">\n        {% if lock_status == 'locked' %}Locked{% else %}Unlocked{% endif %}\n      </div>\n      <div class=\"text-gray-500 text-base text-center\">\n        All secure\n      </div>\n    </div>\n  </div>\n</div>\n"
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-green-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:leaf\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Plants</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg\">\n      5 Active\n    </div>\n  </div>\n  \n  <!-- Plant Moisture Indicators -->\n  <div class=\"space-y-6\">\n    {% set plants_data = [\n      {\n        'name': 'Porch Planter',\n        'moisture_sensor': 'sensor.porch_planter_moisture',\n        'low_input': 'input_number.porch_planter_low',\n        'high_input': 'input_number.porch_planter_high',\n        'last_watered': 'input_datetime.porch_planter_last_watered'\n      },\n      {\n        'name': 'Garage Planter',\n        'moisture_sensor': 'sensor.garage_planter_moisture',\n        'low_input': 'input_number.garage_planter_low',\n        'high_input': 'input_number.garage_planter_high',\n        'last_watered': 'input_datetime.garage_planter_last_watered'\n      },\n      {\n        'name': 'Front Fern',\n        'moisture_sensor': 'sensor.front_fern_moisture',\n        'low_input': 'input_number.front_fern_low',\n        'high_input': 'input_number.front_fern_high',\n        'last_watered': 'input_datetime.front_fern_last_watered'\n      },\n      {\n        'name': 'Porch Palm',\n        'moisture_sensor': 'sensor.porch_palm_moisture',\n        'low_input': 'input_number.porch_palm_low',\n        'high_input': 'input_number.porch_palm_high',\n        'last_watered': 'input_datetime.porch_palm_last_watered'\n      },\n      {\n        'name': 'Back Fern',\n        'moisture_sensor': 'sensor.back_fern_moisture',\n        'low_input': 'input_number.back_fern_low',\n        'high_input': 'input_number.back_fern_high',\n        'last_watered': 'input_datetime.back_fern_last_watered'\n      }\n    ] %}\n    \n    {% for plant in plants_data %}\n      {% set moisture = states(plant.moisture_sensor) | int(0) %}\n      {% set low = states(plant.low_input) | int(30) %}\n      {% set high = states(plant.high_input) | int(70) %}\n      {% set last_watered = states(plant.last_watered) %}\n      {% set sensor_updated = states[plant.moisture_sensor].last_updated if states[plant.moisture_sensor] else none %}\n      \n      <!-- Determine status color based on moisture levels -->\n      {% if moisture < low %}\n        {% set status_color = 'bg-red-500' %}\n        {% set status_text = 'Needs Water' %}\n      {% elif moisture > high %}\n        {% set status_color = 'bg-blue-500' %}\n        {% set status_text = 'Too Wet' %}\n      {% else %}\n        {% set status_color = 'bg-green-500' %}\n        {% set status_text = 'Good' %}\n      {% endif %}\n      \n      <!-- Ensure moisture percentage stays within 0-100 range for positioning -->\n      {% set moisture_pos = [moisture, 100] | min %}\n      {% set moisture_pos = [moisture_pos, 0] | max %}\n      \n      <div class=\"bg-gray-700/30 rounded-lg p-4\">\n        <!-- Plant Name and Status -->\n        <div class=\"flex items-center justify-between mb-3\">\n          <div class=\"flex items-center space-x-3\">\n            <div class=\"w-3 h-3 rounded-full {{ status_color }}\"></div>\n            <h3 class=\"text-white text-base font-medium\">{{ plant.name }}</h3>\n          </div>\n          <span class=\"text-base px-2 py-1 rounded-full {{ status_color }}/20 {{ status_color.replace('bg-', 'text-') }}\">\n            {{ status_text }}\n          </span>\n        </div>\n        \n        <!-- Horizontal Moisture Indicator -->\n        <div>\n          <div class=\"relative w-full h-2.5\">\n            <!-- Background bar -->\n            <div class=\"bg-gray-600 rounded-full h-2.5 w-full\"></div>\n            <!-- Optimal range indicator -->\n            <div class=\"absolute top-0 bg-green-500/50 rounded-full h-2.5\" style=\"left: {{ low }}%; width: {{ high - low }}%;\"></div>\n            <!-- Current moisture position indicator -->\n            <div class=\"absolute -top-1 w-4 h-4 rounded-full border-2 border-white {{ status_color }}\" style=\"left: {{ moisture_pos }}%; transform: translateX(-50%);\"></div>\n          </div>\n          \n          <!-- Range Labels -->\n          <div class=\"flex justify-between items-center mt-2\">\n            <span class=\"text-base text-gray-500\">{{ low }}%</span>\n            <span class=\"text-base font-semibold text-white\">{{ moisture }}%</span>\n            <span class=\"text-base text-gray-500\">{{ high }}%</span>\n          </div>\n          \n          <!-- Sensor Update Info -->\n          <div class=\"text-right mt-1\">\n            <span class=\"text-base text-gray-600 italic\">sensor: {% if sensor_updated %}{{ relative_time(sensor_updated) }}{% else %}unknown{% endif %}</span>\n          </div>\n        </div>\n      </div>\n    {% endfor %}\n  </div>\n</div>\n"
+  entities:
+  - sensor.porch_planter_moisture
+  - input_number.porch_planter_low
+  - input_number.porch_planter_high
+  - input_datetime.porch_planter_last_watered
+  - sensor.garage_planter_moisture
+  - input_number.garage_planter_low
+  - input_number.garage_planter_high
+  - input_datetime.garage_planter_last_watered
+  - sensor.front_fern_moisture
+  - input_number.front_fern_low
+  - input_number.front_fern_high
+  - input_datetime.front_fern_last_watered
+  - sensor.porch_palm_moisture
+  - input_number.porch_palm_low
+  - input_number.porch_palm_high
+  - input_datetime.porch_palm_last_watered
+  - sensor.back_fern_moisture
+  - input_number.back_fern_low
+  - input_number.back_fern_high
+  - input_datetime.back_fern_last_watered
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-orange-600/10 via-transparent to-yellow-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:sofa\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Living Area</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-orange-500/20 text-orange-400 rounded-lg\">\n      Scenes\n    </div>\n  </div>\n  \n  <!-- Scene Buttons Grid -->\n  <div class=\"grid grid-cols-2 gap-4\">\n    \n    <!-- Movie Time Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_movie_time'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:movie-roll\" class=\"text-blue-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Movie Time</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Dim lights for watching</p>\n    </button>\n    \n    <!-- High Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_high'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-7\" class=\"text-yellow-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">High</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Bright lighting for activities</p>\n    </button>\n    \n    <!-- Medium Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_medium'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-5\" class=\"text-orange-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Medium</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Comfortable ambient lighting</p>\n    </button>\n    \n    <!-- Low Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_low'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-3\" class=\"text-purple-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Low</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Soft evening lighting</p>\n    </button>\n    \n  </div>\n</div>\n"
+  entities:
+  - scene.living_area_movie_time
+  - scene.living_area_high
+  - scene.living_area_medium
+  - scene.living_area_low
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-pink-600/10 via-transparent to-rose-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:chef-hat\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Kitchen</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-green-500/20 text-green-400 rounded-lg\">\n      Scenes\n    </div>\n  </div>\n  \n  <!-- Scene Buttons Grid -->\n  <div class=\"grid grid-cols-2 gap-4\">\n    \n    <!-- Bright Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.kitchen_bright'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-7\" class=\"text-yellow-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Bright</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Full lighting for cooking</p>\n    </button>\n    \n    <!-- Medium Scene -->\n    <button \n      class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n      onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.kitchen_medium'})\"
+\n    >\n      <div class=\"flex items-center space-x-3 mb-2\">\n        <ha-icon icon=\"mdi:brightness-5\" class=\"text-orange-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n        <span class=\"text-white font-medium\">Medium</span>\n      </div>\n      <p class=\"text-gray-400 text-base\">Comfortable dining light</p>\n    </button>\n    \n    <!-- Low Scene (spans 2 columns for symmetry) -->\n    <div class=\"col-span-2 flex justify-center\">\n      <button \n        class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200 text-left group\"\n\n        onclick=\"hass.callService('scene', 'turn_on', {entity_id: 'scene.kitchen_low'})\"\n      >\n        <div class=\"flex items-center space-x-3 mb-2\">\n          <ha-icon icon=\"mdi:brightness-3\" class=\"text-purple-400 text-3xl group-hover:scale-110 transition-transform\"></ha-icon>\n          <span class=\"text-white font-medium\">Low</span>\n        </div>\n        <p class=\"text-gray-400 text-base\">Soft ambient lighting</p>\n      </button>\n    </div>\n    \n  </div>\n</div>\n"
+  entities:
+  - scene.kitchen_bright
+  - scene.kitchen_medium
+  - scene.kitchen_low
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-amber-600/10 via-transparent to-orange-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:check-circle\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Tasks</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-teal-500/20 text-teal-400 rounded-lg\">\n      {% set todo_items = [1, 2, 3, 4, 5, 6, 7, 8] %}\n      {% set remaining = namespace(count=0) %}\n      {% for item_num in todo_items %}\n        {% set item_entity = 'input_text.todo_item_' ~ item_num %}\n        {% set status_entity = 'input_select.todo_status_' ~ item_num %}\n        {% if states(item_entity) and states(item_entity) != \"\" and states(status_entity) != \"approved\" %}\n          {% set remaining.count = remaining.count + 1 %}\n        {% endif %}\n      {% endfor %}\n      {{ remaining.count }} items\n    </div>\n  </div>\n  \n  <!-- Task Stats -->\n  <div class=\"mb-6\">\n    {% set total_items = namespace(count=0) %}\n    {% for item_num in todo_items %}\n      {% set item_entity = 'input_text.todo_item_' ~ item_num %}\n      {% if states(item_entity) and states(item_entity) != \"\" %}\n        {% set total_items.count = total_items.count + 1 %}\n      {% endif %}\n    {% endfor %}\n    <div class=\"text-4xl font-light text-white mb-2\">{{ total_items.count }}</div>\n    <div class=\"text-gray-400 text-base mb-4\">Active tasks</div>\n  </div>\n  \n  <!-- Task List -->\n  <div class=\"space-y-3\">\n    {% set todo_items = [1, 2, 3, 4, 5, 6, 7, 8] %}\n    {% set any_items = namespace(found=false) %}\n    {% for item_num in todo_items %}\n      {% set item_entity = 'input_text.todo_item_' ~ item_num %}\n      {% set status_entity = 'input_select.todo_status_' ~ item_num %}\n      {% set required_entity = 'input_boolean.todo_required_' ~ item_num %}\n      {% set daily_chore_entity = 'input_boolean.daily_chore_' ~ item_num %}\n\n      {% if states(item_entity) and states(item_entity) != \"\" %}\n        {% set any_items.found = true %}\n        <div class=\"relative p-4 rounded-xl border cursor-pointer transition-all duration-200 hover:brightness-110\n          {% if states(status_entity) == 'approved' %}bg-green-900/20 border-green-500/30\n          {% elif states(status_entity) == 'completed' %}bg-blue-900/20 border-blue-500/30\n          {% else %}bg-gray-700/20 border-gray-600/30{% endif %}\"\n          onclick=\"\n            const currentState = '{{ states(status_entity) }}';\n            let nextState;\n            if (currentState === 'not started') {\n              nextState = 'completed';\n            } else if (currentState === 'completed') {\n              nextState = 'approved';\n            } else {\n              nextState = 'not started';\n            }\n            hass.callService('input_select', 'select_option', {\n              entity_id: '{{ status_entity }}',\n              option: nextState\n            });\n          \">\n          \n          <!-- Required vertical accent bar -->\n          {% if is_state(required_entity, 'on') %}\n          <div class=\"absolute left-0 top-0 bottom-0 w-1 bg-orange-400 rounded-l-xl\"></div>\n          {% endif %}\n          \n          <div class=\"flex items-center justify-between {% if is_state(required_entity, 'on') %}pl-2{% endif %}\">\n            <div class=\"flex-1 min-w-0\">\n              <!-- Task title with wrapping -->\n              <h3 class=\"text-base font-medium leading-relaxed\n                {% if states(status_entity) == 'approved' %}text-green-300 line-through opacity-80\n                {% elif states(status_entity) == 'completed' %}text-blue-300\n                {% else %}text-white{% endif %}\">\n                {{ states(item_entity) }}\n              </h3>\n            </div>\n            \n            <!-- State indicator -->\n            <div class=\"flex-shrink-0 ml-3\">\n              <div class=\"w-8 h-8 rounded-lg flex items-center justify-center\n                {% if states(status_entity) == 'approved' %}bg-green-500/30 border border-green-400/40\n                {% elif states(status_entity) == 'completed' %}bg-blue-500/30 border border-blue-400/40\n                {% else %}bg-gray-600/30 border border-gray-500/40{% endif %}\">\n                {% if states(status_entity) == 'approved' %}\n                <ha-icon icon=\"mdi:heart\" class=\"text-green-300 text-base\"></ha-icon>\n                {% elif states(status_entity) == 'completed' %}\n                <ha-icon icon=\"mdi:check\" class=\"text-blue-300 text-base\"></ha-icon>\n                {% else %}\n                <ha-icon icon=\"mdi:circle-outline\" class=\"text-gray-400 text-base\"></ha-icon>\n                {% endif %}\n              </div>\n            </div>\n          </div>\n        </div>\n      {% endif %}\n    {% endfor %}\n\n    {% if not any_items.found %}\n      <div class=\"text-center py-6 text-gray-500\">\n        <ha-icon icon=\"mdi:clipboard-text-outline\" class=\"text-3xl mb-2\"></ha-icon>\n        <p>No todo items</p>\n      </div>\n    {% endif %}\n  </div>\n</div>\n"
+  entities:
+  - sensor.todo_item_count
+  - input_text.todo_item_1
+  - input_select.todo_status_1
+  - input_boolean.todo_required_1
+  - input_boolean.daily_chore_1
+  - input_text.todo_item_2
+  - input_select.todo_status_2
+  - input_boolean.todo_required_2
+  - input_boolean.daily_chore_2
+  - input_text.todo_item_3
+  - input_select.todo_status_3
+  - input_boolean.todo_required_3
+  - input_boolean.daily_chore_3
+  - input_text.todo_item_4
+  - input_select.todo_status_4
+  - input_boolean.todo_required_4
+  - input_boolean.daily_chore_4
+  - input_text.todo_item_5
+  - input_select.todo_status_5
+  - input_boolean.todo_required_5
+  - input_boolean.daily_chore_5
+  - input_text.todo_item_6
+  - input_select.todo_status_6
+  - input_boolean.todo_required_6
+  - input_boolean.daily_chore_6
+  - input_text.todo_item_7
+  - input_select.todo_status_7
+  - input_boolean.todo_required_7
+  - input_boolean.daily_chore_7
+  - input_text.todo_item_8
+  - input_select.todo_status_8
+  - input_boolean.todo_required_8
+  - input_boolean.daily_chore_8
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-violet-600/10 via-transparent to-purple-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-8 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:dog\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Pet Care</h2>\n    </div>\n    <button class=\"text-gray-400 hover:text-white\">\n      <ha-icon icon=\"mdi:dots-horizontal\" class=\"text-3xl\"></ha-icon>\n    </button>\n  </div>\n  \n  <!-- Circular Activity Widgets -->\n  {% set activities = [\n    {'entity': 'input_datetime.m1_last_pee', 'icon': 'mdi:water', 'color': 'purple', 'dog': 'M1', 'type': 'pee', 'script': 'script.update_m1_pee', 'max_hours': 5},\n    {'entity': 'input_datetime.m1_last_poo', 'icon': 'mdi:emoticon-poop', 'color': 'purple', 'dog': 'M1', 'type': 'poo', 'script': 'script.update_m1_poo', 'max_hours': 5},\n    {'entity': 'input_datetime.dogs_last_fed', 'icon': 'mdi:food-drumstick', 'color': 'green', 'dog': 'Both', 'type': 'fed', 'script': 'script.dogs_last_fed', 'max_hours': 10},\n    {'entity': 'input_datetime.m2_last_pee', 'icon': 'mdi:water', 'color': 'cyan', 'dog': 'M2', 'type': 'pee', 'script': 'script.update_m2_pee', 'max_hours': 5},\n    {'entity': 'input_datetime.m2_last_poo', 'icon': 'mdi:emoticon-poop', 'color': 'cyan', 'dog': 'M2', 'type': 'poo', 'script': 'script.update_m2_poo', 'max_hours': 5}\n  ] %}\n  \n  <div class=\"grid grid-cols-5 gap-4\">\n    {% for item in activities %}\n      {% set entity_state = states(item.entity) %}\n      {% set time_display = '-' %}\n      {% set last_timestamp = None %}\n      {% set progress = 100 %}\n      \n      {% if entity_state not in ['unavailable', 'unknown', ''] %}\n        {% set last_timestamp = as_timestamp(entity_state, None) %}\n      {% endif %}\n      \n      {% if last_timestamp is not none %}\n        {% set current_timestamp = now().timestamp() %}\n        {% set hours_since = (current_timestamp - last_timestamp) / 3600 %}\n        {% set minutes_since = ((current_timestamp - last_timestamp) / 60) | round(0) | int(0) %}\n        {% set progress = (1 - (hours_since / item.max_hours)) * 100 %}\n        {% set progress = [progress, 100] | min %}\n        {% set progress = [progress, 0] | max %}\n        \n        <!-- Time display and badge color -->\n        {% if minutes_since < 60 %}\n          {% set time_display = minutes_since | int(0) ~ 'm' %}\n          {% set badge_status_color = 'bg-emerald-600' %}\n        {% else %}\n          {% set time_display = hours_since | int(0) ~ 'h' %}\n          {% if item.entity == 'input_datetime.dogs_last_fed' %}\n            {% if hours_since < 8 %}\n              {% set badge_status_color = 'bg-green-600' %}\n            {% elif hours_since < 10 %}\n              {% set badge_status_color = 'bg-yellow-600' %}\n            {% else %}\n              {% set badge_status_color = 'bg-red-600' %}\n            {% endif %}\n          {% else %}\n            {% if hours_since < 6 %}\n              {% set badge_status_color = 'bg-green-600' %}\n            {% elif hours_since < 8 %}\n              {% set badge_status_color = 'bg-yellow-600' %}\n            {% else %}\n              {% set badge_status_color = 'bg-red-600' %}\n            {% endif %}\n          {% endif %}\n        {% endif %}\n      {% else %}\n        {% set badge_status_color = 'bg-gray-600' %}\n        {% set time_display = 'N/A' %}\n      {% endif %}\n      \n      <!-- Define colors based on item type -->\n      {% if item.color == 'purple' %}\n        {% set base_bg_color = 'bg-purple-900/30' %}\n        {% set stroke_color = 'text-purple-900/40' %}\n        {% set fill_color = 'text-purple-500' %}\n        {% set icon_color = 'text-purple-300' %}\n      {% elif item.color == 'cyan' %}\n        {% set base_bg_color = 'bg-cyan-900/30' %}\n        {% set stroke_color = 'text-cyan-900/40' %}\n        {% set fill_color = 'text-cyan-500' %}\n        {% set icon_color = 'text-cyan-300' %}\n      {% else %}\n        {% set base_bg_color = 'bg-green-900/30' %}\n        {% set stroke_color = 'text-green-900/40' %}\n        {% set fill_color = 'text-green-500' %}\n        {% set icon_color = 'text-green-300' %}\n      {% endif %}\n      \n      <!-- SVG progress calculation -->\n      {% set circumference = 251.2 %}\n      {% set dashoffset = circumference * (1 - progress/100) %}\n      \n      <!-- Individual Activity Circle -->\n      <div class=\"relative\">\n        <div class=\"w-full aspect-square rounded-full {{ base_bg_color }} flex items-center justify-center cursor-pointer transition-all duration-300 hover:brightness-125\"\n             onclick=\"hass.callService('script', '{{ item.script|replace('script.', '') }}');\"\n             title=\"Tap to update {{ item.dog }} {{ item.type }}\">\n          \n          <!-- Progress Ring -->\n          <svg class=\"absolute inset-0 w-full h-full -rotate-90\" viewBox=\"0 0 100 100\">\n            <!-- Background circle -->\n            <circle class=\"{{ stroke_color }} stroke-current\" stroke-width=\"10\" fill=\"none\" r=\"40\" cx=\"50\" cy=\"50\"/>\n            <!-- Progress circle -->\n            <circle class=\"{{ fill_color }} stroke-current transition-all duration-500 ease-in-out\"\n                    stroke-width=\"10\" stroke-linecap=\"round\" \n                    stroke-dasharray=\"{{ circumference }}\" stroke-dashoffset=\"{{ dashoffset }}\"\n                    fill=\"none\" r=\"40\" cx=\"50\" cy=\"50\"/>\n          </svg>\n          \n          <!-- Center Icon -->\n          <ha-icon icon=\"{{ item.icon }}\" class=\"{{ icon_color }} text-3xl z-1 transition-colors\"></ha-icon>\n          \n          <!-- Time Badge -->\n          <div class=\"absolute -top-2 {{ badge_status_color }} text-white text-base font-medium rounded-full px-2 py-0.5 shadow-md transform transition-all duration-300\">\n            {{ time_display }}\n          </div>\n        </div>\n      </div>\n    {% endfor %}\n  </div>\n</div>\n"
+  entities:
+  - input_datetime.m1_last_pee
+  - input_datetime.m1_last_poo
+  - input_datetime.m2_last_pee
+  - input_datetime.m2_last_poo
+  - input_datetime.dogs_last_fed
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+- content: "{% set events = state_attr('sensor.upcoming_calendar_events', 'events_list') %}\n{% set today = now().date() %}\n{% set tomorrow = today + timedelta(days=1) %}\n{% set current_day_header = namespace(value=None) %}\n\n<div class=\"bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden\">\n  <!-- Background Gradient -->\n  <div class=\"absolute inset-0 bg-gradient-to-br from-sky-600/10 via-transparent to-blue-600/10\"></div>\n  <!-- Header -->\n  <div class=\"flex items-center justify-between mb-6 relative z-1\">\n    <div class=\"flex items-center space-x-3\">\n      <div class=\"w-10 h-10 bg-pink-500 rounded-xl flex items-center justify-center\">\n        <ha-icon icon=\"mdi:calendar\" class=\"text-white text-3xl\"></ha-icon>\n      </div>\n      <h2 class=\"text-3xl font-semibold text-white\">Upcoming Events</h2>\n    </div>\n    <div class=\"text-base px-3 py-1.5 bg-gray-700 text-gray-300 rounded-lg\">\n      {{ now().strftime('%b %d') }}\n    </div>\n  </div>\n  \n  \n  <!-- Events List -->\n  <div class=\"space-y-3\">\n    {% if events %}\n      {% for event in events %}\n        {% set start_str = event.start %}\n        {% set end_str = event.end %}\n        {% set format_time = '%-I:%M %p' %}\n        {% set format_datetime = '%a, %b %-d %-I:%M %p' %}\n        {% set format_date_weekday = '%a, %b %-d' %}\n        {% set format_date_iso = '%Y-%m-%d' %}\n\n        {% set start_dt_obj = None %}\n        {% set end_dt_obj = None %}\n        {% set is_all_day = false %}\n        {% set event_date = None %}\n\n        {% set start_dt_check = strptime(start_str, '%Y-%m-%dT%H:%M:%S%z', default=None) %}\n        {% if start_dt_check %}\n          {% set start_dt_obj = start_dt_check %}\n          {% set event_date = start_dt_obj.date() %}\n          {% set end_dt_check = strptime(end_str, '%Y-%m-%dT%H:%M:%S%z', default=None) %}\n          {% if end_dt_check %}\n            {% set end_dt_obj = end_dt_check %}\n          {% endif %}\n        {% else %}\n          {% set start_dt_check = strptime(start_str, '%Y-%m-%d', default=None) %}\n          {% if start_dt_check %}\n            {% set start_dt_obj = start_dt_check %}\n            {% set event_date = start_dt_obj.date() %}\n            {% set is_all_day = true %}\n            {% set end_dt_check = strptime(end_str, '%Y-%m-%d', default=None) %}\n            {% if end_dt_check %}\n              {% set end_dt_obj = end_dt_check %}\n            {% endif %}\n          {% endif %}\n        {% endif %}\n\n        {% if event_date %}\n          {% set event_date_str = event_date.strftime(format_date_iso) %}\n          {% if event_date != current_day_header.value %}\n            <div class=\"{% if current_day_header.value is not none %}mt-4 pt-3{% endif %} mb-3\">\n              <h4 class=\"text-base font-semibold text-pink-300 flex items-center space-x-2\">\n                <div class=\"w-1 h-4 bg-pink-400 rounded-full\"></div>\n                <span>\n                  {% if event_date == today %}\n                    Today\n                  {% elif event_date == tomorrow %}\n                    Tomorrow\n                  {% else %}\n                    {{ event_date.strftime(format_date_weekday) }}\n                  {% endif %}\n                </span>\n              </h4>\n            </div>\n            {% set current_day_header.value = event_date %}\n          {% endif %}\n\n          <div class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30 hover:bg-gray-700/50 transition-all duration-200\">\n            <div class=\"flex items-start justify-between\">\n              <div class=\"flex-1 min-w-0\">\n                <div class=\"text-white text-base font-medium mb-1\">{{ event.summary }}</div>\n                <div class=\"text-gray-400 text-base\">\n                  {% if is_all_day %}\n                    {{ start_dt_obj.strftime(format_date_weekday) }}\n                    {% if end_dt_obj and end_dt_obj.date() > start_dt_obj.date() %}\n                      - {{ (end_dt_obj - timedelta(days=1)).strftime(format_date_weekday) }}\n                    {% endif %}\n                    <span class=\"text-gray-500 italic ml-1\">(All day)</span>\n                  {% else %}\n                    {{ start_dt_obj.strftime(format_time) }}\n                    {% if end_dt_obj and end_dt_obj.date() == start_dt_obj.date() %}\n                      - {{ end_dt_obj.strftime(format_time) }}\n                    {% elif end_dt_obj %}\n                      - {{ end_dt_obj.strftime(format_datetime) }}\n                    {% endif %}\n                  {% endif %}\n                </div>\n              </div>\n              <button class=\"flex-shrink-0 ml-3 text-gray-500 hover:text-white transition-colors\">\n                <ha-icon icon=\"mdi:chevron-right\" class=\"text-base\"></ha-icon>\n              </button>\n            </div>\n          </div>\n        {% else %}\n          <div class=\"p-4 rounded-xl bg-gray-700/30 border border-gray-600/30\">\n            <div class=\"text-white text-base font-medium mb-1\">{{ event.summary }}</div>\n            <div class=\"text-gray-400 text-base\">\n              {{ start_str }} - {{ end_str }}\n              <span class=\"text-gray-500 italic ml-1\">(Date/time unknown)</span>\n            </div>\n          </div>\n        {% endif %}\n      {% endfor %}\n    {% else %}\n      <div class=\"text-center py-6 text-gray-500\">\n        <ha-icon icon=\"mdi:calendar-outline\" class=\"text-3xl mb-2\"></ha-icon>\n        <p class=\"text-base\">No upcoming events</p>\n      </div>\n    {% endif %}\n  </div>\n</div>"
+  entities:
+  - sensor.upcoming_calendar_events
+  type: custom:tailwindcss-template-card
+- content: |
+    <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+      <!-- Background Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6 relative z-1">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+            <ha-icon icon="mdi:lightbulb-group" class="text-white text-3xl"></ha-icon>
+          </div>
+          <h2 class="text-3xl font-semibold text-white">Room Scenes</h2>
+        </div>
+        <div class="text-base px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-lg">
+          Quick Control
+        </div>
+      </div>
+      
+      <!-- Room Controls Grid -->
+      <div class="space-y-4 relative z-1">
+        
+        <!-- Living Room -->
+        <div class="flex items-center justify-between p-4 bg-gray-700/30 rounded-xl border border-gray-600/30">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+              <ha-icon icon="mdi:sofa" class="text-white text-lg"></ha-icon>
+            </div>
+            <span class="text-white font-medium">Living Room</span>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="hass.callService('light', 'turn_off', {entity_id: 'light.living_room_lamp'})" 
+                    class="w-10 h-10 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/30 transition-colors flex items-center justify-center"
+                    title="Turn Off">
+              <ha-icon icon="mdi:power" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_low'})" 
+                    class="w-10 h-10 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg hover:bg-blue-500/30 transition-colors flex items-center justify-center"
+                    title="Low">
+              <ha-icon icon="mdi:brightness-3" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_medium'})" 
+                    class="w-10 h-10 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg hover:bg-green-500/30 transition-colors flex items-center justify-center"
+                    title="Medium">
+              <ha-icon icon="mdi:brightness-5" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_area_high'})" 
+                    class="w-10 h-10 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 rounded-lg hover:bg-yellow-500/30 transition-colors flex items-center justify-center"
+                    title="High">
+              <ha-icon icon="mdi:brightness-7" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kitchen -->
+        <div class="flex items-center justify-between p-4 bg-gray-700/30 rounded-xl border border-gray-600/30">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+              <ha-icon icon="mdi:chef-hat" class="text-white text-lg"></ha-icon>
+            </div>
+            <span class="text-white font-medium">Kitchen</span>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="hass.callService('light', 'turn_off', {entity_id: 'light.kitchen_lights'})" 
+                    class="w-10 h-10 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/30 transition-colors flex items-center justify-center"
+                    title="Turn Off">
+              <ha-icon icon="mdi:power" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.kitchen_low'})" 
+                    class="w-10 h-10 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg hover:bg-blue-500/30 transition-colors flex items-center justify-center"
+                    title="Low">
+              <ha-icon icon="mdi:brightness-3" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.kitchen_medium'})" 
+                    class="w-10 h-10 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg hover:bg-green-500/30 transition-colors flex items-center justify-center"
+                    title="Medium">
+              <ha-icon icon="mdi:brightness-5" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.kitchen_bright'})" 
+                    class="w-10 h-10 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 rounded-lg hover:bg-yellow-500/30 transition-colors flex items-center justify-center"
+                    title="High">
+              <ha-icon icon="mdi:brightness-7" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Master Bedroom -->
+        <div class="flex items-center justify-between p-4 bg-gray-700/30 rounded-xl border border-gray-600/30">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+              <ha-icon icon="mdi:bed-double" class="text-white text-lg"></ha-icon>
+            </div>
+            <span class="text-white font-medium">Master Bedroom</span>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="hass.callService('light', 'turn_off', {entity_id: 'light.bedroom_lights'})" 
+                    class="w-10 h-10 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/30 transition-colors flex items-center justify-center"
+                    title="Turn Off">
+              <ha-icon icon="mdi:power" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.bedroom_low'})" 
+                    class="w-10 h-10 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg hover:bg-blue-500/30 transition-colors flex items-center justify-center"
+                    title="Low">
+              <ha-icon icon="mdi:brightness-3" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.bedroom_medium'})" 
+                    class="w-10 h-10 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg hover:bg-green-500/30 transition-colors flex items-center justify-center"
+                    title="Medium">
+              <ha-icon icon="mdi:brightness-5" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.bedroom_high'})" 
+                    class="w-10 h-10 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 rounded-lg hover:bg-yellow-500/30 transition-colors flex items-center justify-center"
+                    title="High">
+              <ha-icon icon="mdi:brightness-7" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Child's Bedroom -->
+        <div class="flex items-center justify-between p-4 bg-gray-700/30 rounded-xl border border-gray-600/30">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+              <ha-icon icon="mdi:teddy-bear" class="text-white text-lg"></ha-icon>
+            </div>
+            <span class="text-white font-medium">Child's Room</span>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="hass.callService('light', 'turn_off', {entity_id: 'light.Childs_bedroom_bed_light'})" 
+                    class="w-10 h-10 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/30 transition-colors flex items-center justify-center"
+                    title="Turn Off">
+              <ha-icon icon="mdi:power" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.Child_sleep_time'})" 
+                    class="w-10 h-10 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg hover:bg-blue-500/30 transition-colors flex items-center justify-center"
+                    title="Low">
+              <ha-icon icon="mdi:brightness-3" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.Childs_bedroom_reading_dimmer'})" 
+                    class="w-10 h-10 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg hover:bg-green-500/30 transition-colors flex items-center justify-center"
+                    title="Medium">
+              <ha-icon icon="mdi:brightness-5" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.Childs_bedroom_bright'})" 
+                    class="w-10 h-10 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 rounded-lg hover:bg-yellow-500/30 transition-colors flex items-center justify-center"
+                    title="High">
+              <ha-icon icon="mdi:brightness-7" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Office -->
+        <div class="flex items-center justify-between p-4 bg-gray-700/30 rounded-xl border border-gray-600/30">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center">
+              <ha-icon icon="mdi:desk" class="text-white text-lg"></ha-icon>
+            </div>
+            <span class="text-white font-medium">Office</span>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="hass.callService('light', 'turn_off', {entity_id: 'light.Users_office_desk_lamp'})" 
+                    class="w-10 h-10 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/30 transition-colors flex items-center justify-center"
+                    title="Turn Off">
+              <ha-icon icon="mdi:power" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_low'})" 
+                    class="w-10 h-10 bg-blue-500/20 text-blue-400 border border-blue-500/30 rounded-lg hover:bg-blue-500/30 transition-colors flex items-center justify-center"
+                    title="Low">
+              <ha-icon icon="mdi:brightness-3" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_medium'})" 
+                    class="w-10 h-10 bg-green-500/20 text-green-400 border border-green-500/30 rounded-lg hover:bg-green-500/30 transition-colors flex items-center justify-center"
+                    title="Medium">
+              <ha-icon icon="mdi:brightness-5" class="text-lg"></ha-icon>
+            </button>
+            <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.Users_office_high'})" 
+                    class="w-10 h-10 bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 rounded-lg hover:bg-yellow-500/30 transition-colors flex items-center justify-center"
+                    title="High">
+              <ha-icon icon="mdi:brightness-7" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+
+        
+      </div>
+    </div>
+  entities:
+    # Light entities for room control
+    - light.living_room_lamp
+    - light.kitchen_lights
+    - light.bedroom_lights
+    - light.Childs_bedroom_bed_light
+    - light.Users_office_desk_lamp
+    # Scene entities for each room and brightness level
+    - scene.living_area_low
+    - scene.living_area_medium
+    - scene.living_area_high
+    - scene.kitchen_low
+    - scene.kitchen_medium
+    - scene.kitchen_bright
+    - scene.bedroom_low
+    - scene.bedroom_medium
+    - scene.bedroom_high
+    - scene.Child_sleep_time
+    - scene.Childs_bedroom_reading_dimmer
+    - scene.Childs_bedroom_bright
+    - scene.Users_office_low
+    - scene.Users_office_medium
+    - scene.Users_office_high
+  ignore_line_breaks: true
+  type: custom:tailwindcss-template-card
+
+# Todo Display Card - Shows active tasks
+- !include cards/modern_minimalist_dashboard/modern/todos.yaml
+
+# Todo Manager Card - Full management interface
+- !include cards/modern_minimalist_dashboard/modern/todo_manager.yaml

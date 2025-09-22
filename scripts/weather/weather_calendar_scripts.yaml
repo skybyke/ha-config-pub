@@ -1,0 +1,85 @@
+weather_tts:
+  alias: Weather Report TTS
+  sequence:
+  - service: tts.speak
+    target:
+      entity_id: tts.elevenlabs
+    data:
+      cache: false
+      media_player_entity_id: media_player.jarvis_media_player
+      message: 'Currently, the temperature is {{ states(''sensor.tomorrow_io_temperature'')
+        }} degrees farenheit, though it feels like {{ states(''sensor.tomorrow_io_home_feels_like'')
+        | float(0) | round(0) }} degrees farenheit. with an expected low of {{ states(''sensor.tomorrowio_low_temperature'')
+        }} degrees farenheit. There''s a {{ states(''sensor.tomorrowio_precipitation_probability'')
+        }}% chance of rain. Winds are coming in at {{ states(''sensor.tomorrow_io_wind_speed'')
+        | float(0) | round(0) }} miles per hour from the {{ states(''sensor.tomorrow_io_wind_direction_full'')
+        }}. Overall conditions are {{ states(''weather.tomorrow_io_home_daily'') }}.
+
+        '
+
+llm_helper_script_for_fetching_weather_forecasts:
+  alias: LLM Helper script for fetching weather forecasts
+  use_blueprint:
+    path: TheFes/fetch_weather_forecast_by_llm.yaml
+    input:
+      weather_entity: weather.pirateweather
+  description: Fetches weather forecast using an LLM blueprint (helper).
+
+voice_weather_forecasts_full_llm_script:
+  alias: Voice - Weather Forecasts - Full LLM script (Tomorrow.io)
+  use_blueprint:
+    path: TheFes/3_voice_weather_forecast_full_llm.yaml
+    input:
+      weather_entity: weather.tomorrow_io_home_daily
+  description: Generates a voice forecast using an LLM blueprint.
+
+llm_helper_script_for_fetching_weather_forecasts_2:
+  alias: LLM Helper script for fetching weather forecasts
+  use_blueprint:
+    path: TheFes/fetch_weather_forecast_by_llm.yaml
+    input:
+      weather_entity: weather.tomorrow_io_home_daily
+  description: Fetches weather forecast using an LLM blueprint (helper - Tomorrow.io
+    variant).
+
+fetch_forecast_daily:
+  alias: Fetch Forecast Daily
+  mode: single
+  fields: {}
+  sequence:
+  - variables:
+      ns: {}
+  - service: weather.get_forecasts
+    data:
+      type: daily
+    target:
+      entity_id: weather.tomorrow_io_home_daily
+    response_variable: result
+  - variables:
+      ns: '{% set _ns = dict(ns) %} {% set _ = _ns.update({''sliced'': result[:3]
+        | tojson}) %} {{ _ns }}
+
+        '
+  - service: input_text.set_value
+    data:
+      entity_id: input_text.forecast_json
+      value: '{{ ns.sliced }}'
+
+voice_calendar_entries_full_llm_script:
+  alias: Voice - Calendar entries - Full LLM script
+  use_blueprint:
+    path: TheFes/3_voice_calendar_entries_full_llm.yaml
+    input:
+      calendar_entities:
+      - calendar.mca_family_gmail_com
+      - calendar.holidays_in_united_states_2
+      - calendar.birthdays_3
+  description: ''
+
+llm_helper_script_for_fetching_weather_forecasts_3:
+  alias: LLM Helper script for fetching weather forecasts
+  use_blueprint:
+    path: TheFes/fetch_weather_forecast_by_llm.yaml
+    input:
+      weather_entity: weather.tomorrow_io_home_daily
+  description: ''

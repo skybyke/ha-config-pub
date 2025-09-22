@@ -1,0 +1,298 @@
+# =============================================================================
+# GARBAGE REMINDERS PACKAGE
+# =============================================================================
+# Garbage day reminders (tomorrow and today)
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  garbage_rolled_out:
+    name: "Garbage Rolled Out"
+    icon: mdi:delete
+
+# =============================================================================
+# TEMPLATE SENSORS
+# =============================================================================
+template:
+  - binary_sensor:
+      # Smart garbage detection based on distance sensor
+      - name: "Garbage Can Out"
+        unique_id: garbage_can_out
+        state: >
+          {% set distance = states('sensor.garbage_can_1_estimated_distance') | float(0) %}
+          {{ distance > 65 }}
+        attributes:
+          distance: "{{ states('sensor.garbage_can_1_estimated_distance') }}"
+          threshold: "65 feet"
+        icon: >
+          {% set distance = states('sensor.garbage_can_1_estimated_distance') | float(0) %}
+          {% if distance > 65 %}
+            mdi:delete
+          {% else %}
+            mdi:delete-outline
+          {% endif %}
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  garbage_tomorrow_reminder:
+    alias: "Garbage Tomorrow Reminder"
+    description: "Remind that garbage day is tomorrow"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "🗑️ Garbage Day Tomorrow"
+          message: "Don't forget to roll out the garbage can tonight!"
+          data:
+            tag: "garbage_tomorrow"
+            priority: "default"
+            actions:
+              - action: "GARBAGE_OUT"
+                title: "✅ Already out"
+              - action: "GARBAGE_SNOOZE_1H"
+                title: "⏰ Remind in 1 hour"
+              - action: "GARBAGE_DISMISS"
+                title: "🚫 Dismiss"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "🗑️ Garbage Day Tomorrow"
+          message: "Don't forget to roll out the garbage can tonight!"
+          data:
+            tag: "garbage_tomorrow"
+            priority: "default"
+            actions:
+              - action: "GARBAGE_OUT"
+                title: "✅ Already out"
+              - action: "GARBAGE_SNOOZE_1H"
+                title: "⏰ Remind in 1 hour"
+              - action: "GARBAGE_DISMISS"
+                title: "🚫 Dismiss"
+
+      - service: logbook.log
+        data:
+          name: "Garbage Reminders"
+          message: "Garbage tomorrow reminder sent"
+
+  garbage_today_reminder:
+    alias: "Garbage Today Reminder"
+    description: "Urgent reminder that garbage day is today"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "🗑️ Garbage Day TODAY!"
+          message: "URGENT: Make sure the garbage can is out - pickup is today!"
+          data:
+            tag: "garbage_today"
+            priority: "high"
+            actions:
+              - action: "GARBAGE_OUT"
+                title: "✅ It's out"
+              - action: "GARBAGE_ROLLING_NOW"
+                title: "🏃 Rolling out now"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "🗑️ Garbage Day TODAY!"
+          message: "URGENT: Make sure the garbage can is out - pickup is today!"
+          data:
+            tag: "garbage_today"
+            priority: "high"
+            actions:
+              - action: "GARBAGE_OUT"
+                title: "✅ It's out"
+              - action: "GARBAGE_ROLLING_NOW"
+                title: "🏃 Rolling out now"
+
+      - service: logbook.log
+        data:
+          name: "Garbage Reminders"
+          message: "Garbage today urgent reminder sent"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Garbage day tomorrow (Sunday evening for Monday pickup)
+  - id: garbage_tomorrow_reminder
+    alias: "Garbage - Tomorrow Reminder"
+    description: "Remind Sunday evening that garbage day is Monday"
+    trigger:
+      - platform: time
+        at: "19:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - sun
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: input_boolean.garbage_rolled_out
+            state: 'off'
+          - condition: state
+            entity_id: binary_sensor.garbage_can_out
+            state: 'off'
+    action:
+      - service: script.garbage_tomorrow_reminder
+
+  # Garbage day today (Monday morning)
+  - id: garbage_today_reminder
+    alias: "Garbage - Today Urgent Reminder"
+    description: "Urgent reminder Monday morning that garbage day is today"
+    trigger:
+      - platform: time
+        at: "06:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - mon
+      - condition: or
+        conditions:
+          - condition: state
+            entity_id: input_boolean.garbage_rolled_out
+            state: 'off'
+          - condition: state
+            entity_id: binary_sensor.garbage_can_out
+            state: 'off'
+    action:
+      - service: script.garbage_today_reminder
+
+  # Handle notification responses
+  - id: garbage_responses
+    alias: "Garbage - Handle Responses"
+    description: "Process responses from garbage notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "GARBAGE_OUT"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "GARBAGE_SNOOZE_1H"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "GARBAGE_DISMISS"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "GARBAGE_ROLLING_NOW"
+    action:
+      - choose:
+          # Garbage already out or rolling now
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action in ['GARBAGE_OUT', 'GARBAGE_ROLLING_NOW'] }}"
+            sequence:
+              - service: input_boolean.turn_on
+                entity_id: input_boolean.garbage_rolled_out
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Garbage marked as handled"
+                  data:
+                    tag: "garbage_confirmation"
+              - service: notify.mobile_app_device
+                data:
+                  message: "✅ Garbage marked as handled"
+                  data:
+                    tag: "garbage_confirmation"
+
+          # Snooze 1 hour
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'GARBAGE_SNOOZE_1H' }}"
+            sequence:
+              - delay:
+                  hours: 1
+              - condition: state
+                entity_id: input_boolean.garbage_rolled_out
+                state: 'off'
+              - service: script.garbage_tomorrow_reminder
+
+          # Dismiss - just acknowledge
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.event.data.action == 'GARBAGE_DISMISS' }}"
+            sequence:
+              - service: logbook.log
+                data:
+                  name: "Garbage Reminders"
+                  message: "Garbage reminder dismissed"
+
+  # Smart detection when garbage is rolled out
+  - id: garbage_auto_detect_out
+    alias: "Garbage - Auto Detect Rolled Out"
+    description: "Automatically detect when garbage can is rolled out based on distance"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.garbage_can_out
+        to: "on"
+        for:
+          minutes: 2  # Avoid false positives
+    action:
+      - service: input_boolean.turn_on
+        entity_id: input_boolean.garbage_rolled_out
+      - service: notify.mobile_app_device
+        data:
+          message: "🗑️ Garbage can detected as rolled out ({{ states('sensor.garbage_can_1_estimated_distance') }} feet)"
+          data:
+            tag: "garbage_auto_detection"
+      - service: notify.mobile_app_device
+        data:
+          message: "🗑️ Garbage can detected as rolled out ({{ states('sensor.garbage_can_1_estimated_distance') }} feet)"
+          data:
+            tag: "garbage_auto_detection"
+      - service: logbook.log
+        data:
+          name: "Garbage Reminders"
+          message: "Garbage can automatically detected as rolled out - distance: {{ states('sensor.garbage_can_1_estimated_distance') }} feet"
+
+  # Smart detection when garbage is rolled back in
+  - id: garbage_auto_detect_in
+    alias: "Garbage - Auto Detect Rolled In"
+    description: "Automatically detect when garbage can is rolled back in based on distance"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.garbage_can_out
+        to: "off"
+        for:
+          minutes: 5  # Wait longer to avoid false positives when bringing in
+    condition:
+      - condition: state
+        entity_id: input_boolean.garbage_rolled_out
+        state: "on"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.garbage_rolled_out
+      - service: notify.mobile_app_device
+        data:
+          message: "🏠 Garbage can detected as rolled back in ({{ states('sensor.garbage_can_1_estimated_distance') }} feet)"
+          data:
+            tag: "garbage_auto_detection"
+      - service: notify.mobile_app_device
+        data:
+          message: "🏠 Garbage can detected as rolled back in ({{ states('sensor.garbage_can_1_estimated_distance') }} feet)"
+          data:
+            tag: "garbage_auto_detection"
+      - service: logbook.log
+        data:
+          name: "Garbage Reminders"
+          message: "Garbage can automatically detected as rolled back in - distance: {{ states('sensor.garbage_can_1_estimated_distance') }} feet"
+
+  # Reset Tuesday morning after pickup (backup)
+  - id: garbage_reset
+    alias: "Garbage - Reset After Pickup"
+    description: "Reset garbage status Tuesday morning after pickup (backup to auto-detection)"
+    trigger:
+      - platform: time
+        at: "12:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - tue
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.garbage_rolled_out

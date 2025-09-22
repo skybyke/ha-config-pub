@@ -1,0 +1,92 @@
+# Coffee Maker Control Card - Mobile Optimized for Partner
+- content: |
+    {% set coffee_switch = states('switch.coffee_switch') %}
+    {% set is_on = coffee_switch == 'on' %}
+    
+    <div class="relative overflow-hidden rounded-3xl shadow-2xl border-2 transition-all duration-500 h-96
+      {% if is_on %}
+        bg-gradient-to-b from-orange-800 via-orange-900 to-gray-900 border-orange-600/50 shadow-orange-500/20
+      {% else %}
+        bg-gradient-to-b from-gray-800 via-gray-900 to-black border-gray-600/50 shadow-gray-500/20
+      {% endif %}">
+      
+      <!-- Coffee Maker Button -->
+      <button 
+        class="w-full h-full text-center relative z-10 transition-all duration-300 active:scale-95 p-6"
+        onclick="hass.callService('switch', 'toggle', {entity_id: 'switch.coffee_switch'})"
+      >
+        
+        <!-- Status Text at Top -->
+        <div class="mb-8 mt-4">
+          <h2 class="text-4xl font-bold mb-2
+            {% if is_on %}
+              text-orange-100
+            {% else %}
+              text-gray-300
+            {% endif %}">
+            Coffee Maker
+          </h2>
+          
+          <div class="text-xl font-medium
+            {% if is_on %}
+              text-orange-200
+            {% else %}
+              text-gray-400
+            {% endif %}">
+            {% if is_on %}
+              ☕ Brewing...
+            {% else %}
+              Tap to Start
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Steam Animation when ON - positioned above cup -->
+        {% if is_on %}
+        <div class="absolute bottom-32 left-1/2 transform -translate-x-1/2 z-20">
+          <div class="w-1 h-12 bg-white/50 rounded-full blur-sm animate-pulse mr-2 inline-block" 
+               style="animation-duration: 2s; transform: translateY(0px) rotate(-5deg);"></div>
+          <div class="w-1 h-16 bg-white/70 rounded-full blur-sm animate-pulse mr-2 inline-block" 
+               style="animation-duration: 2.5s; animation-delay: 0.3s; transform: translateY(-4px);"></div>
+          <div class="w-1 h-10 bg-white/45 rounded-full blur-sm animate-pulse inline-block" 
+               style="animation-duration: 2.2s; animation-delay: 0.6s; transform: translateY(-2px) rotate(5deg);"></div>
+        </div>
+        {% endif %}
+        
+        <!-- Status Indicator -->
+        <div class="flex justify-center mb-8">
+          <div class="px-6 py-2 rounded-full text-lg font-semibold transition-all duration-300
+            {% if is_on %}
+              bg-orange-600/80 text-orange-100 shadow-lg shadow-orange-600/30
+            {% else %}
+              bg-gray-600/80 text-gray-300 shadow-lg shadow-gray-600/30
+            {% endif %}">
+            {% if is_on %}
+              ON - Auto Off at 11 AM
+            {% else %}
+              OFF - Ready to Brew
+            {% endif %}
+          </div>
+        </div>
+        
+      </button>
+      
+      <!-- Coffee Cup Image at Bottom -->
+      <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-10" 
+           style="height: 120px; width: 120px; margin-bottom: -20px;">
+        <img src="/local/coffee_cup.png" 
+             alt="Coffee Cup" 
+             class="w-full h-full object-contain
+             {% if is_on %}
+               filter brightness-110 drop-shadow-lg
+             {% else %}
+               filter brightness-75 grayscale-30
+             {% endif %}"
+             style="transition: all 0.5s ease;">
+      </div>
+      
+    </div>
+  entities:
+    - switch.coffee_switch
+  type: custom:tailwindcss-template-card
+  ignore_line_breaks: true

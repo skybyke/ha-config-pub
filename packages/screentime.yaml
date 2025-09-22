@@ -1,0 +1,831 @@
+# ==============================================================================
+# SCREENTIME MANAGEMENT PACKAGE
+# ==============================================================================
+# Complete screen time tracking and management system with enforcement
+# Features:
+#   - Daily allowances with bonus time
+#   - Unified TV time tracking (with upstairs/downstairs detail)
+#   - Per-device usage tracking
+#   - Automated enforcement (devices turn off when time expires)
+#   - Historical data (daily/weekly/monthly)
+#   - Manual adjustments (+/- time)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# INPUT NUMBERS - Allowances and Adjustments
+# ------------------------------------------------------------------------------
+input_number:
+  screentime_daily_allowance:
+    name: "Daily Screen Time Allowance"
+    min: 0
+    max: 600
+    step: 15
+    unit_of_measurement: "min"
+    icon: mdi:timer-sand
+    mode: box
+    
+  screentime_bonus_today:
+    name: "Bonus Time Today"
+    min: -120
+    max: 120
+    step: 15
+    initial: 0
+    unit_of_measurement: "min"
+    icon: mdi:timer-plus
+    mode: slider
+
+# ------------------------------------------------------------------------------
+# INPUT SELECTS - Mode Management
+# ------------------------------------------------------------------------------
+input_select:
+  screentime_mode:
+    name: Screentime Mode
+    options:
+      - Default
+      - Blocked
+      - Granted
+    initial: Default
+    icon: mdi:television
+
+# ------------------------------------------------------------------------------
+# INPUT BOOLEANS - Enforcement Controls
+# ------------------------------------------------------------------------------
+input_boolean:
+  screentime_enforcement_enabled:
+    name: "Screen Time Enforcement"
+    icon: mdi:shield-lock
+    initial: false
+    
+  screentime_enforcement_override:
+    name: "Temporary Override"
+    icon: mdi:shield-off
+    initial: false
+
+# ------------------------------------------------------------------------------
+# COUNTERS - Device Usage Tracking
+# ------------------------------------------------------------------------------
+counter:
+  # Main device categories
+  screentime_used_tv_total:
+    name: "Total TV Time Used"
+    icon: mdi:television
+    minimum: 0
+    maximum: 999
+    step: 1
+    restore: true
+    
+  screentime_used_phone:
+    name: "Phone Screen Time Used"
+    icon: mdi:cellphone
+    minimum: 0
+    maximum: 999
+    step: 1
+    restore: true
+    
+    
+  # TV location detail (for tracking, not primary counting)
+  screentime_detail_tv_upstairs:
+    name: "Upstairs TV Time Detail"
+    icon: mdi:television
+    minimum: 0
+    maximum: 999
+    step: 1
+    restore: true
+    
+  screentime_detail_tv_downstairs:
+    name: "Downstairs TV Time Detail"
+    icon: mdi:television-classic
+    minimum: 0
+    maximum: 999
+    step: 1
+    restore: true
+
+# ------------------------------------------------------------------------------
+# GROUPS - Device Enforcement Groups
+# ------------------------------------------------------------------------------
+group:
+  screentime_controlled_devices_tv:
+    name: "Screen Time Controlled TV Devices"
+    entities:
+      - media_player.tv_downstairs       
+      - media_player.tv_upstairs       
+      
+  screentime_controlled_devices_gaming:
+    name: "Screen Time Controlled Gaming Devices"
+    entities:
+      - switch.nintendo_switch_parental_controls   # Adjust to your actual entity ID
+      # - media_player.nintendo_switch             # If available
+      
+  screentime_controlled_devices_all:
+    name: "All Screen Time Controlled Devices"
+    entities:
+      - group.screentime_controlled_devices_tv
+      - group.screentime_controlled_devices_gaming
+      # Note: Phone enforcement would need MDM or other solution
+
+# ------------------------------------------------------------------------------
+# TEMPLATE SENSORS - Calculations
+# ------------------------------------------------------------------------------
+template:
+  - sensor:
+      # Convert counters to sensors for utility meters
+      - name: "Screentime TV Usage"
+        unique_id: screentime_tv_usage
+        state: "{{ states('counter.screentime_used_tv_total') | int(0) }}"
+        unit_of_measurement: "min"
+        state_class: total_increasing
+        attributes:
+          upstairs_minutes: "{{ states('counter.screentime_detail_tv_upstairs') | int(0) }}"
+          downstairs_minutes: "{{ states('counter.screentime_detail_tv_downstairs') | int(0) }}"
+          upstairs_percentage: >
+            {% set total = states('counter.screentime_used_tv_total') | int(1) %}
+            {% set upstairs = states('counter.screentime_detail_tv_upstairs') | int(0) %}
+            {{ ((upstairs / total) * 100) | round(1) if total > 0 else 0 }}
+          downstairs_percentage: >
+            {% set total = states('counter.screentime_used_tv_total') | int(1) %}
+            {% set downstairs = states('counter.screentime_detail_tv_downstairs') | int(0) %}
+            {{ ((downstairs / total) * 100) | round(1) if total > 0 else 0 }}
+        
+      - name: "Screentime Phone Usage"
+        unique_id: screentime_phone_usage
+        state: "{{ states('counter.screentime_used_phone') | int(0) }}"
+        unit_of_measurement: "min"
+        state_class: total_increasing
+        
+      - name: "Screentime Nintendo Switch Usage"
+        unique_id: screentime_nintendo_switch_usage
+        state: "{{ states('number.nintendo_switch_play_time_limit') | int(0) }}"
+        unit_of_measurement: "min"
+        state_class: total_increasing
+        
+      # Aggregated metrics
+      - name: "Screentime Total Usage Today"
+        unique_id: screentime_total_usage_today
+        state: >
+          {{ states('counter.screentime_used_tv_total') | int(0) +
+             states('counter.screentime_used_phone') | int(0) +
+             states('number.nintendo_switch_play_time_limit') | int(0) }}
+        unit_of_measurement: "min"
+        icon: mdi:chart-donut
+        attributes:
+          by_category: >
+            {{
+              {
+                'tv': states('counter.screentime_used_tv_total') | int(0),
+                'phone': states('counter.screentime_used_phone') | int(0),
+                'gaming': states('number.nintendo_switch_play_time_limit') | int(0)
+              }
+            }}
+        
+      - name: "Screentime Total Allowed Today"
+        unique_id: screentime_total_allowed_today
+        state: >
+          {{ states('input_number.screentime_daily_allowance') | int(0) +
+             states('input_number.screentime_bonus_today') | int(0) }}
+        unit_of_measurement: "min"
+        icon: mdi:timer-check
+        
+      - name: "Screentime Remaining Today"
+        unique_id: screentime_remaining_today
+        state: >
+          {% set allowed = states('sensor.screentime_total_allowed_today') | int(0) %}
+          {% set used = states('sensor.screentime_total_usage_today') | int(0) %}
+          {{ [allowed - used, 0] | max }}
+        unit_of_measurement: "min"
+        icon: mdi:timer-sand-empty
+        attributes:
+          percentage_used: >
+            {% set allowed = states('sensor.screentime_total_allowed_today') | int(1) %}
+            {% set used = states('sensor.screentime_total_usage_today') | int(0) %}
+            {{ ((used / allowed) * 100) | round(1) if allowed > 0 else 0 }}
+          overtime: >
+            {% set allowed = states('sensor.screentime_total_allowed_today') | int(0) %}
+            {% set used = states('sensor.screentime_total_usage_today') | int(0) %}
+            {{ [used - allowed, 0] | max }}
+          time_exhausted: >
+            {{ states('sensor.screentime_remaining_today') | int(0) <= 0 }}
+            
+  - binary_sensor:
+      - name: "Screentime Available"
+        unique_id: screentime_available
+        state: >
+          {{ states('sensor.screentime_remaining_today') | int(0) > 0 or
+             is_state('input_boolean.screentime_enforcement_override', 'on') }}
+        icon: >
+          {% if is_state('input_boolean.screentime_enforcement_override', 'on') %}
+            mdi:shield-off
+          {% elif states('sensor.screentime_remaining_today') | int(0) > 0 %}
+            mdi:check-circle
+          {% else %}
+            mdi:close-circle
+          {% endif %}
+        attributes:
+          enforcement_active: "{{ is_state('input_boolean.screentime_enforcement_enabled', 'on') }}"
+          override_active: "{{ is_state('input_boolean.screentime_enforcement_override', 'on') }}"
+
+      - name: "TV Downstairs Active"
+        unique_id: tv_downstairs_active
+        state: >-
+          {% set media_state = states('media_player.tv_downstairs') %}
+          {{ media_state not in ['off', 'unknown', 'unavailable'] }}
+        icon: >
+          {% if is_state('binary_sensor.tv_downstairs_active', 'on') %}
+            mdi:television
+          {% else %}
+            mdi:television-off
+          {% endif %}
+        attributes:
+          media_player_state: "{{ states('media_player.tv_downstairs') }}"
+          last_changed: "{{ states.media_player.tv_downstairs.last_changed if states.media_player.tv_downstairs else 'unknown' }}"
+
+      - name: "TV Upstairs Active"
+        unique_id: tv_upstairs_active
+        state: >-
+          {% set media_state = states('media_player.tv_upstairs_sts') %}
+          {% set art_mode_status = state_attr('media_player.tv_upstairs_sts', 'art_mode_status') %}
+          {% set channel_name = states('sensor.tv_upstairs_tv_channel_name') | lower %}
+          {% set source = state_attr('media_player.tv_upstairs_sts', 'source') %}
+          {% set media_title = state_attr('media_player.tv_upstairs_sts', 'media_title') %}
+          {% set power = states('sensor.upstairs_tv_outlet_power') | float(0) %}
+
+          {# TV is active if it's on AND any of these conditions are true: #}
+          {# 1. Power consumption > 95W (raised threshold for bright art mode) #}
+          {# 2. Art mode is explicitly off #}
+          {# 3. Channel name is NOT 'art' AND exists (when art_mode attribute missing) #}
+          {# 4. Source indicates active input (HDMI, streaming app, etc) #}
+          {# 5. Media title exists and isn't art-related #}
+          {# Note: Art mode can use up to 85W in bright rooms, active viewing typically 100W+ #}
+
+          {{ media_state == 'on' and (
+               power > 95 or
+               (art_mode_status is not none and art_mode_status == 'off') or
+               (channel_name not in ['art', 'unknown', 'unavailable', none, ''] and channel_name != 'art') or
+               (source is not none and source not in ['', 'TV', 'art', none] and 'art' not in source | lower) or
+               (media_title is not none and media_title != '' and 'art' not in media_title | lower)
+             )
+          }}
+        icon: >
+          {% if is_state('binary_sensor.tv_upstairs_active', 'on') %}
+            mdi:television
+          {% else %}
+            mdi:television-off
+          {% endif %}
+        attributes:
+          media_player_state: "{{ states('media_player.tv_upstairs_sts') }}"
+          art_mode_status: "{{ state_attr('media_player.tv_upstairs_sts', 'art_mode_status') | default('not available') }}"
+          channel_name: "{{ states('sensor.tv_upstairs_tv_channel_name') }}"
+          source: "{{ state_attr('media_player.tv_upstairs_sts', 'source') }}"
+          media_title: "{{ state_attr('media_player.tv_upstairs_sts', 'media_title') }}"
+          power_watts: "{{ states('sensor.upstairs_tv_outlet_power') }}"
+          detection_reason: >
+            {% set power = states('sensor.upstairs_tv_outlet_power') | float(0) %}
+            {% set art_mode_status = state_attr('media_player.tv_upstairs_sts', 'art_mode_status') %}
+            {% set channel_name = states('sensor.tv_upstairs_tv_channel_name') | lower %}
+            {% if power > 95 %}
+              High power usage ({{ power }}W) - Active viewing
+            {% elif art_mode_status == 'off' %}
+              Art mode is explicitly off
+            {% elif channel_name not in ['art', 'unknown', 'unavailable', none, ''] and channel_name != 'art' %}
+              Active channel: {{ channel_name }}
+            {% elif 80 < power <= 95 %}
+              Moderate power ({{ power }}W) - Possibly bright art mode
+            {% else %}
+              Other indicators or low power ({{ power }}W)
+            {% endif %}
+          last_changed: "{{ states.media_player.tv_upstairs_sts.last_changed if states.media_player.tv_upstairs_sts else 'unknown' }}"
+
+      - name: "Screentime Counter Incrementing"
+        unique_id: screentime_counter_incrementing
+        state: >-
+          {% set tv_upstairs_active = is_state('binary_sensor.tv_upstairs_active', 'on') %}
+          {% set tv_downstairs_active = is_state('binary_sensor.tv_downstairs_active', 'on') %}
+          {% set screentime_active = is_state('binary_sensor.screentime_active', 'on') %}
+          {% set any_device_active = tv_upstairs_active or tv_downstairs_active %}
+
+          {# Counter is incrementing if any TV is active AND screentime is available #}
+          {{ any_device_active and screentime_active }}
+        icon: >
+          {% if is_state('binary_sensor.screentime_counter_incrementing', 'on') %}
+            mdi:progress-clock
+          {% else %}
+            mdi:pause-circle
+          {% endif %}
+        attributes:
+          tv_upstairs_active: "{{ states('binary_sensor.tv_upstairs_active') }}"
+          tv_downstairs_active: "{{ states('binary_sensor.tv_downstairs_active') }}"
+          screentime_active: "{{ states('binary_sensor.screentime_active') }}"
+          tv_total_counter: "{{ states('counter.screentime_used_tv_total') }}"
+          tv_upstairs_counter: "{{ states('counter.screentime_detail_tv_upstairs') }}"
+          tv_downstairs_counter: "{{ states('counter.screentime_detail_tv_downstairs') }}"
+
+
+# ------------------------------------------------------------------------------
+# UTILITY METERS - Historical Tracking
+# ------------------------------------------------------------------------------
+utility_meter:
+  screentime_daily_total:
+    source: sensor.screentime_total_usage_today
+    cycle: daily
+    
+  screentime_weekly_total:
+    source: sensor.screentime_total_usage_today
+    cycle: weekly
+    
+  screentime_monthly_total:
+    source: sensor.screentime_total_usage_today
+    cycle: monthly
+    
+  # Per-category daily tracking
+  screentime_daily_tv:
+    source: sensor.screentime_tv_usage
+    cycle: daily
+    
+  screentime_daily_phone:
+    source: sensor.screentime_phone_usage
+    cycle: daily
+    
+  screentime_daily_gaming:
+    source: sensor.screentime_nintendo_switch_usage
+    cycle: daily
+
+# ------------------------------------------------------------------------------
+# SCRIPTS - Manual Controls and Enforcement
+# ------------------------------------------------------------------------------
+script:
+  screentime_increment_tv:
+    alias: "Increment TV Time"
+    mode: queued
+    fields:
+      location:
+        description: "TV location (upstairs/downstairs)"
+        example: "upstairs"
+        selector:
+          select:
+            options:
+              - upstairs
+              - downstairs
+    sequence:
+      # Increment total TV counter
+      - service: counter.increment
+        target:
+          entity_id: counter.screentime_used_tv_total
+      # Increment location detail counter
+      - service: counter.increment
+        target:
+          entity_id: "counter.screentime_detail_tv_{{ location }}"
+          
+  screentime_enforce_limits:
+    alias: "Enforce Screen Time Limits"
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.screentime_enforcement_enabled
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.screentime_enforcement_override
+        state: "off"
+      - condition: numeric_state
+        entity_id: sensor.screentime_remaining_today
+        below: 1
+      - service: homeassistant.turn_off
+        target:
+          entity_id: group.screentime_controlled_devices_all
+          
+  screentime_check_and_enforce:
+    alias: "Check Time and Enforce"
+    mode: single
+    fields:
+      device_entity:
+        description: "Device entity that's trying to turn on"
+        example: "media_player.samsung_tv_living_room"
+    sequence:
+      - condition: state
+        entity_id: input_boolean.screentime_enforcement_enabled
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.screentime_available
+        state: "off"
+      - service: homeassistant.turn_off
+        target:
+          entity_id: "{{ device_entity }}"
+          
+  screentime_grant_temporary_override:
+    alias: "Grant Temporary Override"
+    icon: mdi:timer-plus-outline
+    fields:
+      duration:
+        description: "Override duration in minutes"
+        example: 30
+        default: 30
+        selector:
+          number:
+            min: 5
+            max: 120
+            step: 5
+    sequence:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.screentime_enforcement_override
+      - delay:
+          minutes: "{{ duration }}"
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.screentime_enforcement_override
+      - service: script.screentime_enforce_limits
+
+  screentime_add_bonus:
+    alias: "Add Bonus Screen Time"
+    icon: mdi:timer-plus
+    fields:
+      minutes:
+        description: "Minutes to add (use negative to subtract)"
+        example: 15
+        default: 15
+        selector:
+          number:
+            min: -60
+            max: 60
+            step: 15
+    sequence:
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.screentime_bonus_today
+        data:
+          value: >
+            {{ [states('input_number.screentime_bonus_today') | int(0) + 
+               minutes | int(15), -120] | max | min(120) }}
+
+  screentime_adjust_tv_upstairs_add:
+    alias: "Add 5 Min TV Upstairs"
+    icon: mdi:television-plus
+    sequence:
+      - repeat:
+          count: 5
+          sequence:
+            - service: counter.increment
+              target:
+                entity_id: counter.screentime_detail_tv_upstairs
+            - service: counter.increment
+              target:
+                entity_id: counter.screentime_used_tv_total
+
+  screentime_adjust_tv_upstairs_subtract:
+    alias: "Subtract 5 Min TV Upstairs"
+    icon: mdi:television-minus
+    sequence:
+      - repeat:
+          count: 5
+          sequence:
+            - service: counter.decrement
+              target:
+                entity_id: counter.screentime_detail_tv_upstairs
+            - service: counter.decrement
+              target:
+                entity_id: counter.screentime_used_tv_total
+
+  screentime_adjust_tv_downstairs_add:
+    alias: "Add 5 Min TV Downstairs"
+    icon: mdi:television-plus
+    sequence:
+      - repeat:
+          count: 5
+          sequence:
+            - service: counter.increment
+              target:
+                entity_id: counter.screentime_detail_tv_downstairs
+            - service: counter.increment
+              target:
+                entity_id: counter.screentime_used_tv_total
+
+  screentime_adjust_tv_downstairs_subtract:
+    alias: "Subtract 5 Min TV Downstairs"
+    icon: mdi:television-minus
+    sequence:
+      - repeat:
+          count: 5
+          sequence:
+            - service: counter.decrement
+              target:
+                entity_id: counter.screentime_detail_tv_downstairs
+            - service: counter.decrement
+              target:
+                entity_id: counter.screentime_used_tv_total
+
+  screentime_adjust_phone_add:
+    alias: "Add 5 Min Phone"
+    icon: mdi:cellphone-plus
+    sequence:
+      - repeat:
+          count: 5
+          sequence:
+            - service: counter.increment
+              target:
+                entity_id: counter.screentime_used_phone
+
+  screentime_adjust_phone_subtract:
+    alias: "Subtract 5 Min Phone"
+    icon: mdi:cellphone-minus
+    sequence:
+      - repeat:
+          count: 5
+          sequence:
+            - service: counter.decrement
+              target:
+                entity_id: counter.screentime_used_phone
+
+  screentime_adjust_switch_add:
+    alias: "Add 5 Min Switch"
+    icon: mdi:nintendo-switch
+    sequence:
+      - service: number.set_value
+        target:
+          entity_id: number.nintendo_switch_play_time_limit
+        data:
+          value: "{{ states('number.nintendo_switch_play_time_limit') | int(0) + 5 }}"
+
+  screentime_adjust_switch_subtract:
+    alias: "Subtract 5 Min Switch"
+    icon: mdi:nintendo-switch
+    sequence:
+      - service: number.set_value
+        target:
+          entity_id: number.nintendo_switch_play_time_limit
+        data:
+          value: "{{ [states('number.nintendo_switch_play_time_limit') | int(0) - 5, 0] | max }}"
+
+  screentime_reset_daily:
+    alias: "Reset Daily Screen Time"
+    icon: mdi:refresh
+    sequence:
+      - service: counter.reset
+        target:
+          entity_id:
+            - counter.screentime_used_tv_total
+            - counter.screentime_used_phone
+            - counter.screentime_detail_tv_upstairs
+            - counter.screentime_detail_tv_downstairs
+      - service: number.set_value
+        target:
+          entity_id: number.nintendo_switch_play_time_limit
+        data:
+          value: 0
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.screentime_bonus_today
+        data:
+          value: 0
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.screentime_enforcement_override
+
+# ------------------------------------------------------------------------------
+# AUTOMATIONS - Enforcement and Tracking
+# ------------------------------------------------------------------------------
+automation:
+  # ============ ENFORCEMENT AUTOMATIONS ============
+  
+  - alias: "Screentime Enforcement - TV Upstairs Turned On"
+    id: screentime_enforce_tv_upstairs_on
+    trigger:
+      - platform: state
+        entity_id: media_player.tv_upstairs
+        to: "Active"
+        from: 
+          - "Art_Mode"
+          - "Off"
+    condition:
+      - condition: or
+        conditions:
+          # Blocked mode: Always enforce (turn to art mode)
+          - condition: state
+            entity_id: input_select.screentime_mode
+            state: "Blocked"
+          # Default mode: Normal enforcement rules
+          - condition: and
+            conditions:
+              - condition: state
+                entity_id: input_select.screentime_mode
+                state: "Default"
+              - condition: state
+                entity_id: input_boolean.screentime_enforcement_enabled
+                state: "on"
+              - condition: state
+                entity_id: binary_sensor.screentime_available
+                state: "off"
+    action:
+      - choose:
+          # Blocked mode: Press power button to go to art mode
+          - conditions:
+              - condition: state
+                entity_id: input_select.screentime_mode
+                state: "Blocked"
+            sequence:
+              - service: samsungtv_smart.set_art_mode
+                data:
+                  entity_id: media_player.tv_upstairs_sts
+        # Default mode: Normal enforcement
+        default:
+          - service: script.screentime_check_and_enforce
+            data:
+              device_entity: media_player.tv_upstairs
+ 
+               
+  - alias: "Screentime Enforcement - Nintendo Switch Turned On"
+    id: screentime_enforce_nintendo_on
+    trigger:
+      - platform: state
+        entity_id: switch.nintendo_switch_parental_controls
+        to: "on"
+        from: "off"
+    condition:
+      - condition: state
+        entity_id: input_boolean.screentime_enforcement_enabled
+        state: "on"
+    action:
+      - service: script.screentime_check_and_enforce
+        data:
+          device_entity: switch.nintendo_switch_parental_controls
+
+  - alias: "Screentime Enforcer"
+    id: '1756083703803'
+    description: "Comprehensive screentime enforcement across all devices per user requirements"
+    mode: single
+    triggers:
+      # WHEN: TV upstairs changes to active
+      - entity_id: binary_sensor.tv_upstairs_active
+        from: 'off'
+        to: 'on'
+        trigger: state
+        id: tv_upstairs_active
+      # WHEN: TV downstairs is turned on
+      - entity_id: media_player.tv_downstairs
+        to: 'on'
+        trigger: state
+        id: tv_downstairs_on
+      # WHEN: screentime remaining reaches 0
+      - entity_id: sensor.screentime_remaining_today
+        to: '0'
+        trigger: state
+        id: screentime_exhausted
+      # Periodic check every minute to catch edge cases
+      - trigger: time_pattern
+        minutes: /1
+        id: periodic_check
+    conditions:
+      # IF: screentime_remaining_today < 1 OR screentime_mode = 'Blocked' OR screentime_available = off
+      - condition: or
+        conditions:
+          - condition: numeric_state
+            entity_id: sensor.screentime_remaining_today
+            below: 1
+          - condition: state
+            entity_id: input_select.screentime_mode
+            state: 'Blocked'
+          - condition: state
+            entity_id: binary_sensor.screentime_available
+            state: 'off'
+    actions:
+      - choose:
+          # THEN: If TV upstairs is active, send power key
+          - conditions:
+              - condition: or
+                conditions:
+                  # Direct trigger from upstairs TV turning active
+                  - condition: trigger
+                    id: tv_upstairs_active
+                  # Periodic/exhausted check when upstairs TV is currently active
+                  - condition: and
+                    conditions:
+                      - condition: trigger
+                        id:
+                          - periodic_check
+                          - screentime_exhausted
+                      - condition: state
+                        entity_id: binary_sensor.tv_upstairs_active
+                        state: 'on'
+            sequence:
+              - service: samsungtv_smart.set_art_mode
+                data:
+                  entity_id: media_player.tv_upstairs_sts
+              - action: system_log.write
+                data:
+                  level: info
+                  message: 'Screentime Enforced: TV Upstairs set to art mode (trigger: {{ trigger.id }})'
+          # THEN: If TV downstairs is active, turn it off
+          - conditions:
+              - condition: or
+                conditions:
+                  # Direct trigger from downstairs TV turning on
+                  - condition: trigger
+                    id: tv_downstairs_on
+                  # Periodic/exhausted check when downstairs TV is currently on
+                  - condition: and
+                    conditions:
+                      - condition: trigger
+                        id:
+                          - periodic_check
+                          - screentime_exhausted
+                      - condition: or
+                        conditions:
+                          - condition: state
+                            entity_id: media_player.tv_downstairs
+                            state: 'on'
+                          - condition: state
+                            entity_id: media_player.tv_downstairs
+                            state: 'playing'
+            sequence:
+              - action: media_player.turn_off
+                target:
+                  entity_id: media_player.tv_downstairs
+              - action: system_log.write
+                data:
+                  level: info
+                  message: 'Screentime Enforced: TV Downstairs turned off (trigger: {{ trigger.id }})'
+
+
+      
+  # ============ TRACKING AUTOMATIONS ============
+  
+  - alias: "Screentime Tracking - TV Upstairs Active"
+    id: screentime_track_tv_upstairs
+    trigger:
+      - platform: time_pattern
+        minutes: "/1"  # Check every minute
+    condition:
+      - condition: state
+        entity_id: media_player.tv_upstairs
+        state: "Active"
+    action:
+      - service: script.screentime_increment_tv
+        data:
+          location: upstairs
+          
+  - alias: "Screentime Tracking - TV Downstairs Active"
+    id: screentime_track_tv_downstairs
+    trigger:
+      - platform: time_pattern
+        minutes: "/1"  # Check every minute
+    condition:
+      - condition: state
+        entity_id: media_player.tv_downstairs
+        state: "on"
+    action:
+      - service: script.screentime_increment_tv
+        data:
+          location: downstairs
+          
+          
+  # ============ DAILY OPERATIONS ============
+      
+  - alias: "Screentime - Daily Reset at Midnight"
+    id: screentime_daily_reset
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: script.screentime_reset_daily
+      
+  # ============ WARNINGS ============
+  
+  - alias: "Screentime - Warning at 15 Minutes"
+    id: screentime_warning_15
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.screentime_remaining_today
+        below: 15
+        above: 5
+    condition:
+      - condition: time
+        after: "07:00:00"
+        before: "21:00:00"
+    action:
+      - condition: state
+        entity_id: input_boolean.screentime_enforcement_enabled
+        state: "on"
+      - service: persistent_notification.create
+        data:
+          title: "Screen Time Running Low"
+          message: >
+            {{ states('sensor.screentime_remaining_today') }} minutes left.
+            Devices will automatically turn off when time expires.
+          notification_id: screentime_warning
+      
+  - alias: "Screentime - Final Warning at 5 Minutes"
+    id: screentime_warning_5
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.screentime_remaining_today
+        below: 5
+        above: 0
+    action:
+      
+  - alias: "Screentime - Time Exhausted"
+    id: screentime_exhausted
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.screentime_remaining_today
+        below: 1
+    action:
+      - service: persistent_notification.dismiss
+        data:
+          notification_id: screentime_warning

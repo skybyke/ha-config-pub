@@ -1,0 +1,304 @@
+# =============================================================================
+# ALERT TESTING SCRIPTS
+# Test individual alerts - sends only to MJK phone + office speaker
+# =============================================================================
+
+# Test any alert by ID
+test_any_alert:
+  alias: "🧪 Test Any Alert"
+  description: "Test any alert by ID - sends only to MJK phone + office"
+  fields:
+    alert_id:
+      description: "Alert ID to test (e.g., 'garbage_tomorrow')"
+      required: true
+      example: "garbage_tomorrow"
+    override_message:
+      description: "Optional custom test message"
+      required: false
+      example: "This is a custom test message"
+  sequence:
+    - variables:
+        # Test alert configs (simplified versions that only go to MJK + office)
+        test_alert_configs: >
+          {% set alerts = {
+            'garbage_tomorrow': {
+              'title': '🧪 TEST: Garbage Day Tomorrow',
+              'message': override_message if override_message else 'TEST: Don\'t forget to roll out the garbage can tonight!',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'},
+                {'id': 'TEST_SNOOZE', 'title': '⏰ Test Snooze'}
+              ],
+              'tts': 'TEST: Tomorrow is garbage day. Please roll out the garbage can tonight.'
+            },
+            'garbage_today': {
+              'title': '🧪 TEST: Garbage Day TODAY!',
+              'message': override_message if override_message else 'TEST: Make sure the garbage can is out - pickup is today!',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Today is garbage day! Make sure the garbage can is rolled out.'
+            },
+            'recycling_tomorrow': {
+              'title': '🧪 TEST: Recycling Day Tomorrow',
+              'message': override_message if override_message else 'TEST: Don\'t forget to roll out the recycling bin tonight!',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Tomorrow is recycling day. Please roll out the recycling bin tonight.'
+            },
+            'Child_watch_critical': {
+              'title': '🧪 TEST: Child\'s Watch CRITICAL',
+              'message': override_message if override_message else 'TEST: Watch battery at 5%! Charge immediately!',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Critical alert! Child\'s watch battery is at 5 percent and needs immediate charging!'
+            },
+            'Child_watch_warning': {
+              'title': '🧪 TEST: Child\'s Watch Low',
+              'message': override_message if override_message else 'TEST: Watch battery at 15%. Should charge soon.',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Child\'s watch battery is at 15 percent. Please charge it when convenient.'
+            },
+            'morning_medicine': {
+              'title': '🧪 TEST: Morning Medicine',
+              'message': override_message if override_message else 'TEST: Has Child taken his morning medicine?',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'},
+                {'id': 'TEST_MEDICINE_YES', 'title': 'Yes, taken'}
+              ],
+              'tts': 'TEST: Good morning! This is your reminder for Child\'s morning medicine.'
+            },
+            'evening_medicine': {
+              'title': '🧪 TEST: Evening Medicine',
+              'message': override_message if override_message else 'TEST: Has Child taken his evening medicine?',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Evening medicine reminder for Child.'
+            },
+            'dog_feeding_morning': {
+              'title': '🧪 TEST: Morning Dog Feeding',
+              'message': override_message if override_message else 'TEST: Have the dogs been fed this morning?',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'},
+                {'id': 'TEST_DOGS_FED', 'title': 'Fed them'}
+              ],
+              'tts': 'TEST: Good morning! Friendly reminder to feed the dogs their breakfast.'
+            },
+            'dog_feeding_evening': {
+              'title': '🧪 TEST: Evening Dog Feeding',
+              'message': override_message if override_message else 'TEST: Have the dogs been fed dinner?',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Evening reminder: It\'s dinner time for the dogs.'
+            },
+            'bird_buddy_dead': {
+              'title': '🧪 TEST: Bird Buddy Battery DEAD',
+              'message': override_message if override_message else 'TEST: Bird Buddy battery is dead at 0%!',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': null
+            },
+            'eva_battery_low': {
+              'title': '🧪 TEST: Eva Battery Low',
+              'message': override_message if override_message else 'TEST: Eva\'s battery at 25%. Consider charging soon.',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': null
+            },
+            'fridge_temperature_warning': {
+              'title': '🧪 TEST: Fridge Temperature Warning',
+              'message': override_message if override_message else 'TEST: Fridge temp is 47°F. Could indicate power issue.',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': null
+            },
+            'freezer_temperature_critical': {
+              'title': '🧪 TEST: Freezer CRITICAL',
+              'message': override_message if override_message else 'TEST: Freezer temp 18°F too long. Food may be unsafe!',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Critical alert! The freezer temperature is dangerously high. Food may no longer be safe!'
+            },
+            'windows_open_bedtime': {
+              'title': '🧪 TEST: Windows Still Open',
+              'message': override_message if override_message else 'TEST: Some windows are open at bedtime',
+              'actions': [
+                {'id': 'TEST_ACK', 'title': '✅ Test Complete'}
+              ],
+              'tts': 'TEST: Bedtime reminder: You have windows open.'
+            }
+          } %}
+          {{ alerts }}
+        
+        config: "{{ test_alert_configs.get(alert_id, {}) }}"
+    
+    # Validate alert exists
+    - condition: template
+      value_template: "{{ config != {} }}"
+    
+    # Send test push notification (only to MJK)
+    - service: notify.mobile_app_device
+      data:
+        title: "{{ config.title }}"
+        message: "{{ config.message }}"
+        data:
+          priority: default
+          sound: default
+          tag: "test_{{ alert_id }}"
+          group: "test_alerts"
+          actions: "{{ config.actions }}"
+    
+    # Send test TTS (only to office) if configured
+    - choose:
+        - conditions: "{{ config.tts is not none }}"
+          sequence:
+            - service: media_player.volume_set
+              target:
+                entity_id: media_player.jarvis_Users_office
+              data:
+                volume_level: 0.4
+            
+            - service: tts.google_say
+              target:
+                entity_id: media_player.jarvis_Users_office
+              data:
+                message: "{{ config.tts }}"
+                cache: false
+    
+    # Log the test
+    - service: logbook.log
+      data:
+        name: "Alert Test"
+        message: "Test alert '{{ alert_id }}' sent to MJK phone + office speaker"
+        entity_id: input_boolean.alert_system_test_mode
+
+# Quick test buttons for common alerts
+test_garbage_tomorrow:
+  alias: "🗑️ Test Garbage Tomorrow Alert"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "garbage_tomorrow"
+
+test_Child_watch_critical:
+  alias: "⚠️ Test Child Watch Critical"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "Child_watch_critical"
+
+test_morning_medicine:
+  alias: "💊 Test Morning Medicine"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "morning_medicine"
+
+test_dog_feeding:
+  alias: "🐕 Test Dog Feeding"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "dog_feeding_morning"
+
+test_temperature_critical:
+  alias: "🔥 Test Temperature Critical"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "freezer_temperature_critical"
+
+# Test all alerts in sequence (for comprehensive testing)
+test_all_alerts_sequence:
+  alias: "🧪 Test All Alerts (Sequence)"
+  description: "Test all alerts one by one with delays"
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "🧪 Starting Alert System Tests"
+        message: "Testing all alerts in sequence. This will take about 2 minutes."
+    
+    - repeat:
+        for_each:
+          - "garbage_tomorrow"
+          - "Child_watch_critical"
+          - "morning_medicine"
+          - "dog_feeding_morning"
+          - "bird_buddy_dead"
+          - "fridge_temperature_warning"
+        sequence:
+          - service: script.test_any_alert
+            data:
+              alert_id: "{{ repeat.item }}"
+              override_message: "Sequence test {{ repeat.index }}/6: {{ repeat.item }}"
+          
+          - delay: "00:00:20"  # 20 second delay between tests
+    
+    - service: notify.mobile_app_device
+      data:
+        title: "✅ Alert System Tests Complete"
+        message: "All 6 test alerts have been sent. Check functionality and responses."
+
+# Test with custom message
+test_custom_alert:
+  alias: "📝 Test Custom Alert"
+  description: "Test any alert with a custom message"
+  fields:
+    alert_id:
+      description: "Alert to test"
+      required: true
+      selector:
+        select:
+          options:
+            - "garbage_tomorrow"
+            - "garbage_today"
+            - "recycling_tomorrow"
+            - "Child_watch_critical"
+            - "Child_watch_warning"
+            - "morning_medicine"
+            - "evening_medicine"
+            - "dog_feeding_morning"
+            - "dog_feeding_evening"
+            - "bird_buddy_dead"
+            - "eva_battery_low"
+            - "fridge_temperature_warning"
+            - "freezer_temperature_critical"
+            - "windows_open_bedtime"
+    custom_message:
+      description: "Custom test message"
+      required: true
+      example: "This is my custom test message"
+  sequence:
+    - service: script.test_any_alert
+      data:
+        alert_id: "{{ alert_id }}"
+        override_message: "{{ custom_message }}"
+
+# Test response handler
+test_response_handler:
+  alias: "📱 Test Response Handler"
+  description: "Simulate a notification response to test the handler"
+  fields:
+    action_id:
+      description: "Action ID to simulate"
+      required: true
+      example: "TEST_ACK"
+  sequence:
+    - event: mobile_app_notification_action
+      event_data:
+        action: "{{ action_id }}"
+        sourceDeviceID: "test_device"
+        
+    - service: logbook.log
+      data:
+        name: "Response Handler Test"
+        message: "Simulated response '{{ action_id }}' for testing"
