@@ -1,12 +1,115 @@
-# HA-Friendly Academic Content Package for Home Assistant
-# Place this file in: H:\config\packages\academic_ha_friendly.yaml
-# Uses descriptive values like "No Grade" instead of HA-reserved "unknown"
+# Learning Lens Academic Integration for Home Assistant
+# Comprehensive configuration capturing all available API data
+# Version 2.6 - Updated to accurately reflect API v2.5 capabilities
 
 homeassistant:
   customize:
-    # Course Grade Sensors
+    # Core Academic System Sensors
+    sensor.academic_api_health:
+      friendly_name: "API Health"
+      icon: mdi:heart-pulse
+    sensor.academic_system_health:
+      friendly_name: "System Health"
+      icon: mdi:check-circle
+    sensor.academic_data_quality_status:
+      friendly_name: "Data Quality"
+      icon: mdi:star
+    sensor.academic_system_health_dashboard:
+      friendly_name: "System Health Dashboard"
+      icon: mdi:monitor-dashboard
+
+    # Course and Grade Sensors
+    sensor.academic_course_data:
+      friendly_name: "Course Data"
+      icon: mdi:school
+    sensor.academic_grades_overview:
+      friendly_name: "Grades Overview"
+      icon: mdi:school
+    sensor.academic_grades_dashboard:
+      friendly_name: "Grades Dashboard"
+      icon: mdi:view-dashboard
+
+    # Database Management Sensors
+    sensor.academic_db_powerschool_assignments:
+      friendly_name: "PowerSchool Assignments"
+      icon: mdi:database-outline
+    sensor.academic_db_school_content:
+      friendly_name: "School Content"
+      icon: mdi:database-outline
+    sensor.academic_db_current_grades:
+      friendly_name: "Current Grades"
+      icon: mdi:database-outline
+    sensor.academic_db_quest_items:
+      friendly_name: "Quest Items"
+      icon: mdi:database-outline
+    sensor.academic_database_statistics:
+      friendly_name: "Database Statistics"
+      icon: mdi:database
+
+    # Quest Management Sensors
+    sensor.academic_quest_list:
+      friendly_name: "Quest List"
+      icon: mdi:clipboard-list
+    sensor.academic_quest_count:
+      friendly_name: "Quest Count"
+      icon: mdi:counter
+    sensor.academic_quest_summary:
+      friendly_name: "Quest Summary"
+      icon: mdi:format-list-checks
+    sensor.academic_quest_priorities:
+      friendly_name: "Quest Priorities"
+      icon: mdi:alarm-bell
+
+    # AI Analysis Sensors
+    sensor.academic_ai_status:
+      friendly_name: "AI Analysis Status"
+      icon: mdi:brain
+    sensor.academic_ai_status_summary:
+      friendly_name: "AI Status Summary"
+      icon: mdi:brain
+    sensor.academic_ai_analysis:
+      friendly_name: "AI Analysis"
+      icon: mdi:brain
+
+    # Content Analysis Sensors
+    sensor.academic_content_enhanced:
+      friendly_name: "Content Analysis"
+      icon: mdi:file-document-multiple
+    sensor.academic_content_detailed_analysis:
+      friendly_name: "Content Detailed Analysis"
+      icon: mdi:file-document-multiple
+    sensor.academic_content_analysis_summary:
+      friendly_name: "Content Analysis Summary"
+      icon: mdi:file-document-multiple-outline
+
+    # Assignment Sensors
+    sensor.academic_assignments_enhanced:
+      friendly_name: "Assignments Enhanced"
+      icon: mdi:clipboard-check-multiple
+    sensor.academic_high_priority_assignments:
+      friendly_name: "High Priority Assignments"
+      icon: mdi:alert-circle
+    sensor.academic_assignment_urgency_summary:
+      friendly_name: "Assignment Urgency Summary"
+      icon: mdi:speedometer
+
+    # Performance Analytics
+    sensor.academic_system_statistics:
+      friendly_name: "System Statistics"
+      icon: mdi:chart-timeline-variant
+    sensor.academic_course_performance_summary:
+      friendly_name: "Course Performance Summary"
+      icon: mdi:chart-line
+    sensor.academic_engagement_score:
+      friendly_name: "Engagement Score"
+      icon: mdi:account-check
+    sensor.academic_performance_trend:
+      friendly_name: "Performance Trend"
+      icon: mdi:trending-up
+
+    # Individual Course Grade Sensors
     sensor.environmental_science_grade:
-      friendly_name: "Environmental Science Grade" 
+      friendly_name: "Environmental Science Grade"
       icon: mdi:leaf
     sensor.math_grade:
       friendly_name: "Math Grade"
@@ -20,96 +123,16 @@ homeassistant:
     sensor.pe_grade:
       friendly_name: "PE Grade"
       icon: mdi:run
-    
-    # Phase 1 AI Analysis Sensors
-    sensor.academic_ai_analysis:
-      friendly_name: "Academic AI Analysis"
-      icon: mdi:brain
-    sensor.academic_overall_assessment:
-      friendly_name: "Overall Assessment"
-      icon: mdi:school
-    sensor.academic_top_achievement:
-      friendly_name: "Top Achievement"
-      icon: mdi:trophy
-    sensor.academic_priority_focus:
-      friendly_name: "Priority Focus Area"
-      icon: mdi:target
-    sensor.academic_missing_assignments_count:
-      friendly_name: "Missing Assignments"
-      icon: mdi:clipboard-alert
-    sensor.academic_current_assignments_count:
-      friendly_name: "Current Assignments"
-      icon: mdi:clipboard-text
-    sensor.academic_study_question_of_the_day:
-      friendly_name: "Study Question of the Day"
-      icon: mdi:help-circle
-    
-    # Schoology Course Content Sensors
-    sensor.schoology_advisory_content:
-      friendly_name: "Advisory Course Content"
-      icon: mdi:account-group
-    sensor.schoology_pe_content:
-      friendly_name: "PE Course Content"  
-      icon: mdi:run
-    sensor.schoology_spanish_content:
-      friendly_name: "Spanish Course Content"
-      icon: mdi:translate
-    sensor.schoology_math_content:
-      friendly_name: "Math Course Content"
-      icon: mdi:calculator
-    sensor.schoology_environmental_science_content:
-      friendly_name: "Environmental Science Course Content"
-      icon: mdi:leaf
-    sensor.schoology_social_studies_content:
-      friendly_name: "Social Studies Course Content"
-      icon: mdi:earth
 
-    # Enhanced API Sensors
-    sensor.academic_courses_detailed:
-      friendly_name: "Enhanced Course Details"
-      icon: mdi:school-outline
-    sensor.academic_assignments_enhanced:
-      friendly_name: "Enhanced Assignments"
-      icon: mdi:clipboard-check-multiple
-    sensor.academic_content_enhanced:
-      friendly_name: "Enhanced Content Analysis"
-      icon: mdi:file-document-multiple
-    sensor.academic_system_statistics:
-      friendly_name: "System Statistics"
-      icon: mdi:chart-timeline-variant
-    sensor.academic_course_performance_summary:
-      friendly_name: "Course Performance Summary"
-      icon: mdi:chart-line
-    sensor.academic_engagement_score:
-      friendly_name: "Engagement Score"
-      icon: mdi:account-check
-    sensor.academic_high_priority_assignments:
-      friendly_name: "High Priority Assignments"
-      icon: mdi:alert-circle
-    sensor.academic_assignment_urgency_summary:
-      friendly_name: "Assignment Urgency Summary"
-      icon: mdi:speedometer
-    sensor.academic_content_quality_score:
-      friendly_name: "Content Quality Score"
-      icon: mdi:star-box
-    sensor.academic_ai_content_insights:
-      friendly_name: "AI Content Insights"
-      icon: mdi:lightbulb-on
-    sensor.academic_course_statistics_overview:
-      friendly_name: "Course Statistics Overview"
-      icon: mdi:chart-box
-    sensor.academic_performance_trend:
-      friendly_name: "Performance Trend"
-      icon: mdi:trending-up
-
-# REST Sensors for Academic Data - Simplified for troubleshooting
+# REST Sensors - Core API Integration
 rest:
+  # System Health and Status
   - resource: http://192.168.1.XXX:5003/api/academic/health
     headers:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 60  # 1 minute for testing
+    scan_interval: 60
     timeout: 30
     sensor:
       - name: "Academic API Health"
@@ -117,15 +140,17 @@ rest:
         value_template: "{{ value_json.status | default('unknown') }}"
         json_attributes:
           - data_available
+          - database_stats
           - timestamp
           - update_in_progress
 
+  # Course Data
   - resource: http://192.168.1.XXX:5003/api/academic/data
     headers:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 120  # 2 minutes for testing
+    scan_interval: 120
     timeout: 90
     sensor:
       - name: "Academic Course Data"
@@ -138,40 +163,151 @@ rest:
           {% endif %}
         json_attributes:
           - academic_courses
+          - schoology_courses
           - ai_powered
           - generated_at
           - total_courses
           - summary
 
-  # Phase 1 AI Analysis REST Sensor
-  - resource: http://192.168.1.XXX:5003/api/academic/ai-analysis
+  # Grades Overview
+  - resource: http://192.168.1.XXX:5003/api/grades-overview
     headers:
+      Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 1800  # 30 minutes - AI analysis doesn't need frequent updates
-    timeout: 120
+    scan_interval: 600
+    timeout: 60
     sensor:
-      - name: "Academic AI Analysis"
-        unique_id: "academic_ai_analysis"
+      - name: "Academic Grades Overview"
+        unique_id: "academic_grades_overview"
         value_template: >
-          {% if value_json.status == 'success' %}
-            {{ value_json.data.overall_assessment }}
+          {% if value_json.success and value_json.grades %}
+            {{ value_json.grades | length }} courses
           {% else %}
-            AI Analysis Unavailable
+            No grades data
           {% endif %}
         json_attributes:
-          - status
-          - data
+          - success
+          - grades
           - last_updated
-          - age_hours
 
-  # Enhanced API Endpoints - New structured data sources
+  # Database Management
+  - resource: http://192.168.1.XXX:5003/api/database-viewer/powerschool_assignments
+    headers:
+      Authorization: "Bearer academic_api_key_123"
+      Content-Type: "application/json"
+    method: GET
+    scan_interval: 1800
+    timeout: 60
+    sensor:
+      - name: "Academic Database PowerSchool Assignments"
+        unique_id: "academic_db_powerschool_assignments"
+        value_template: "{{ value_json.count | default(0) }}"
+        json_attributes:
+          - count
+          - data
+          - success
+          - columns
+
+  - resource: http://192.168.1.XXX:5003/api/database-viewer/school_content
+    headers:
+      Authorization: "Bearer academic_api_key_123"
+      Content-Type: "application/json"
+    method: GET
+    scan_interval: 1800
+    timeout: 60
+    sensor:
+      - name: "Academic Database School Content"
+        unique_id: "academic_db_school_content"
+        value_template: "{{ value_json.count | default(0) }}"
+        json_attributes:
+          - count
+          - data
+          - success
+          - columns
+
+  - resource: http://192.168.1.XXX:5003/api/database-viewer/current_grades
+    headers:
+      Authorization: "Bearer academic_api_key_123"
+      Content-Type: "application/json"
+    method: GET
+    scan_interval: 1800
+    timeout: 60
+    sensor:
+      - name: "Academic Database Current Grades"
+        unique_id: "academic_db_current_grades"
+        value_template: "{{ value_json.count | default(0) }}"
+        json_attributes:
+          - count
+          - data
+          - success
+          - columns
+
+  - resource: http://192.168.1.XXX:5003/api/database-viewer/quest_items
+    headers:
+      Authorization: "Bearer academic_api_key_123"
+      Content-Type: "application/json"
+    method: GET
+    scan_interval: 600
+    timeout: 60
+    sensor:
+      - name: "Academic Database Quest Items"
+        unique_id: "academic_db_quest_items"
+        value_template: "{{ value_json.count | default(0) }}"
+        json_attributes:
+          - count
+          - data
+          - success
+          - columns
+
+  # Quest Management
+  - resource: http://192.168.1.XXX:5003/api/academic/quest-list
+    headers:
+      Authorization: "Bearer academic_api_key_123"
+      Content-Type: "application/json"
+    method: GET
+    scan_interval: 300
+    timeout: 60
+    sensor:
+      - name: "Academic Quest List"
+        unique_id: "academic_quest_list"
+        value_template: >
+          {% if value_json.success and value_json.data %}
+            {{ value_json.count }} quests
+          {% else %}
+            No quest data
+          {% endif %}
+        json_attributes:
+          - data
+          - count
+          - timestamp
+
+  # AI Analysis
+  - resource: http://192.168.1.XXX:5003/api/ai_status
+    headers:
+      Authorization: "Bearer academic_api_key_123"
+      Content-Type: "application/json"
+    method: GET
+    scan_interval: 900
+    timeout: 60
+    sensor:
+      - name: "Academic AI Status"
+        unique_id: "academic_ai_status"
+        value_template: "{{ value_json.status | default('unavailable') }}"
+        json_attributes:
+          - total_items
+          - analyzed_items
+          - coverage_percentage
+          - age_hours
+          - last_updated
+
+  # Enhanced API Endpoints
   - resource: http://192.168.1.XXX:5003/api/academic/courses
     headers:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 900  # 15 minutes - course info with statistics
+    scan_interval: 900
     timeout: 60
     sensor:
       - name: "Academic Courses Detailed"
@@ -193,7 +329,7 @@ rest:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 600  # 10 minutes - assignments with urgency
+    scan_interval: 600
     timeout: 60
     sensor:
       - name: "Academic Assignments Enhanced"
@@ -215,19 +351,19 @@ rest:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 1800  # 30 minutes - content with AI analysis
+    scan_interval: 1800
     timeout: 90
     sensor:
       - name: "Academic Content Enhanced"
         unique_id: "academic_content_enhanced"
         value_template: >
-          {% if value_json.content_items %}
-            {{ value_json.content_items | length }} items
+          {% if value_json.content %}
+            {{ value_json.content | length }} items
           {% else %}
             No content
           {% endif %}
         json_attributes:
-          - content_items
+          - content
           - quality_scores
           - ai_analysis
           - categories
@@ -237,48 +373,358 @@ rest:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 1200  # 20 minutes - comprehensive statistics
+    scan_interval: 1200
     timeout: 60
     sensor:
       - name: "Academic System Statistics"
         unique_id: "academic_system_statistics"
         value_template: >
-          {% if value_json.overall_stats %}
-            {{ value_json.overall_stats.total_data_points }} data points
+          {% if value_json.stats %}
+            {{ value_json.stats.total_data_points }} data points
           {% else %}
             No statistics
           {% endif %}
         json_attributes:
-          - overall_stats
+          - stats
           - course_performance
           - engagement_metrics
           - trend_analysis
 
-  # Legacy Schoology Course Content REST Sensor (kept for compatibility)
-  - resource: http://192.168.1.XXX:5003/api/academic/data
+  # Content Detailed Analysis
+  - resource: http://192.168.1.XXX:5003/api/academic/content-detailed
     headers:
       Authorization: "Bearer academic_api_key_123"
       Content-Type: "application/json"
     method: GET
-    scan_interval: 1800  # 30 minutes - content doesn't change as frequently
+    scan_interval: 1800
     timeout: 90
     sensor:
-      - name: "Schoology Course Content"
-        unique_id: "schoology_course_content"
+      - name: "Academic Content Detailed Analysis"
+        unique_id: "academic_content_detailed_analysis"
         value_template: >
-          {% if value_json.schoology_courses %}
-            {{ value_json.schoology_courses | length }} courses
+          {% if value_json.content %}
+            {{ value_json.content | length }}
           {% else %}
-            No Schoology data
+            0
           {% endif %}
         json_attributes:
-          - schoology_courses
+          - content
+          - total_items
+          - analyzed_items
+          - categories
+          - metadata
 
-# Template Sensors for Course Information
+# Template Sensors - Data Processing and Display
 template:
   - sensor:
+      # System Health Dashboard
+      - name: "Academic System Health Dashboard"
+        unique_id: "academic_system_health_dashboard"
+        state: >
+          {% set api_health = states('sensor.academic_api_health') %}
+          {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+          {% if api_health == 'healthy' and db_stats %}
+            {% if db_stats.powerschool_assignments >= 30 and db_stats.content_items >= 20 %}
+              All Systems Operational
+            {% elif db_stats.powerschool_assignments >= 20 %}
+              API Healthy, Some Issues
+          {% else %}
+              System Issues Detected
+          {% endif %}
+          {% else %}
+            System Issues Detected
+          {% endif %}
+        attributes:
+          api_status: "{{ states('sensor.academic_api_health') }}"
+          database_assignments: >
+            {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+            {{ db_stats.powerschool_assignments if db_stats else 0 }}
+          database_content: >
+            {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+            {{ db_stats.content_items if db_stats else 0 }}
+          database_courses: >
+            {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+            {{ db_stats.courses if db_stats else 0 }}
+          last_check: "{{ now().strftime('%H:%M:%S') }}"
+        icon: >
+          {% set api_health = states('sensor.academic_api_health') %}
+          {% if api_health == 'healthy' %}
+            mdi:check-circle
+          {% else %}
+            mdi:alert-circle
+          {% endif %}
 
-      # Environmental Science Course - Fixed to show actual grade
+      # Data Quality Status
+      - name: "Academic Data Quality Status"
+        unique_id: "academic_data_quality_status"
+        state: >
+          {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+          {% if db_stats %}
+            {% if db_stats.powerschool_assignments >= 40 and db_stats.content_items >= 30 %}
+              Excellent
+            {% elif db_stats.powerschool_assignments >= 30 and db_stats.content_items >= 20 %}
+              Good
+            {% elif db_stats.powerschool_assignments >= 20 %}
+              Fair
+            {% else %}
+              Poor
+            {% endif %}
+          {% else %}
+            Unknown
+          {% endif %}
+        attributes:
+          database_assignments: >
+            {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+            {{ db_stats.powerschool_assignments if db_stats else 0 }}
+          database_content_items: >
+            {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+            {{ db_stats.content_items if db_stats else 0 }}
+          database_courses: >
+            {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+            {{ db_stats.courses if db_stats else 0 }}
+          api_version: "2.5"
+          data_sources: "PowerSchool, Schoology"
+        icon: >
+          {% set status = states('sensor.academic_data_quality_status') %}
+          {% if status == 'Excellent' %}
+            mdi:star
+          {% elif status == 'Good' %}
+            mdi:check-circle
+          {% elif status == 'Fair' %}
+            mdi:alert-circle
+          {% else %}
+            mdi:close-circle
+          {% endif %}
+
+      # System Health
+      - name: "Academic System Health"
+        unique_id: "academic_system_health"
+        state: >
+          {% set api_health = states('sensor.academic_api_health') %}
+          {% if api_health == 'healthy' %}
+            Excellent
+          {% else %}
+            Issues Detected
+          {% endif %}
+        attributes:
+          api_health: "{{ states('sensor.academic_api_health') }}"
+          last_check: "{{ now().strftime('%H:%M') }}"
+        icon: >
+          {% if states('sensor.academic_api_health') == 'healthy' %}
+            mdi:check-circle
+          {% else %}
+            mdi:alert-circle
+          {% endif %}
+
+      # Database Statistics
+      - name: "Academic Database Statistics"
+        unique_id: "academic_database_statistics"
+        state: >
+          {% set powerschool = states('sensor.academic_db_powerschool_assignments') | int %}
+          {% set content = states('sensor.academic_db_school_content') | int %}
+          {% set grades = states('sensor.academic_db_current_grades') | int %}
+          {% set quests = states('sensor.academic_db_quest_items') | int %}
+          {{ powerschool + content + grades + quests }} total records
+        attributes:
+          powerschool_assignments: "{{ states('sensor.academic_db_powerschool_assignments') }}"
+          school_content: "{{ states('sensor.academic_db_school_content') }}"
+          current_grades: "{{ states('sensor.academic_db_current_grades') }}"
+          quest_items: "{{ states('sensor.academic_db_quest_items') }}"
+          debug_powerschool_state: "{{ states('sensor.academic_db_powerschool_assignments') }}"
+          debug_content_state: "{{ states('sensor.academic_db_school_content') }}"
+          debug_grades_state: "{{ states('sensor.academic_db_current_grades') }}"
+          debug_quests_state: "{{ states('sensor.academic_db_quest_items') }}"
+        icon: mdi:database
+
+      # Debug Database Sensors
+      - name: "Academic Database Debug"
+        unique_id: "academic_database_debug"
+        state: >
+          {% set powerschool = states('sensor.academic_db_powerschool_assignments') %}
+          {% set content = states('sensor.academic_db_school_content') %}
+          {% set grades = states('sensor.academic_db_current_grades') %}
+          {% set quests = states('sensor.academic_db_quest_items') %}
+          Powerschool: {{ powerschool }}, Content: {{ content }}, Grades: {{ grades }}, Quests: {{ quests }}
+        attributes:
+          powerschool_raw: "{{ states('sensor.academic_db_powerschool_assignments') }}"
+          content_raw: "{{ states('sensor.academic_db_school_content') }}"
+          grades_raw: "{{ states('sensor.academic_db_current_grades') }}"
+          quests_raw: "{{ states('sensor.academic_db_quest_items') }}"
+          powerschool_attributes: "{{ state_attr('sensor.academic_db_powerschool_assignments', 'count') }}"
+          content_attributes: "{{ state_attr('sensor.academic_db_school_content', 'count') }}"
+          grades_attributes: "{{ state_attr('sensor.academic_db_current_grades', 'count') }}"
+          quests_attributes: "{{ state_attr('sensor.academic_db_quest_items', 'count') }}"
+        icon: mdi:bug
+
+      # Quest Management
+      - name: "Academic Quest Count"
+        unique_id: "academic_quest_count"
+        state: >
+          {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+          {{ quest_data | length if quest_data else 0 }}
+        attributes:
+          pending_quests: >
+            {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+            {% if quest_data %}
+              {{ quest_data | selectattr('status', 'equalto', 'pending') | list | length }}
+            {% else %}
+              0
+            {% endif %}
+          in_progress_quests: >
+            {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+            {% if quest_data %}
+              {{ quest_data | selectattr('status', 'equalto', 'in_progress') | list | length }}
+            {% else %}
+              0
+            {% endif %}
+          completed_quests: >
+            {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+            {% if quest_data %}
+              {{ quest_data | selectattr('status', 'equalto', 'completed') | list | length }}
+            {% else %}
+              0
+            {% endif %}
+        icon: mdi:clipboard-list
+
+      - name: "Academic Quest Summary"
+        unique_id: "academic_quest_summary"
+        state: >
+          {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+          {% if quest_data %}
+            {% set pending = quest_data | selectattr('status', 'equalto', 'pending') | list | length %}
+            {% set in_progress = quest_data | selectattr('status', 'equalto', 'in_progress') | list | length %}
+            {% if pending > 0 %}{{ pending }} pending{% elif in_progress > 0 %}{{ in_progress }} active{% else %}All complete{% endif %}
+          {% else %}
+            No quests
+          {% endif %}
+        attributes:
+          total_estimated_time: >
+            {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+            {% if quest_data %}
+              {% set total_time = quest_data | selectattr('estimated_minutes') | map(attribute='estimated_minutes') | sum %}
+              {{ total_time }}
+            {% else %}
+              0
+            {% endif %}
+          next_due_quest: >
+            {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+            {% if quest_data %}
+              {% set due_quests = quest_data | selectattr('due_date') | sort(attribute='due_date') %}
+              {{ due_quests[0].title if due_quests else 'None' }}
+            {% else %}
+              None
+            {% endif %}
+        icon: mdi:format-list-checks
+
+      - name: "Academic Quest Priorities"
+        unique_id: "academic_quest_priorities"
+        state: >
+          {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+          {% if quest_data %}
+            {% set urgent_quests = [] %}
+            {% for quest in quest_data %}
+              {% if quest.due_date and quest.status != 'completed' %}
+                {% set due_date = strptime(quest.due_date.split('T')[0], '%Y-%m-%d') %}
+                {% set days_until = (due_date.date() - now().date()).days %}
+                {% if days_until <= 1 %}
+                  {% set urgent_quests = urgent_quests + [quest] %}
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+            {{ urgent_quests | length }} urgent
+          {% else %}
+            0 urgent
+          {% endif %}
+        attributes:
+          urgent_quests: >
+            {% set quest_data = state_attr('sensor.academic_quest_list', 'data') %}
+            {% if quest_data %}
+              {% set urgent_quests = [] %}
+              {% for quest in quest_data %}
+                {% if quest.due_date and quest.status != 'completed' %}
+                  {% set due_date = strptime(quest.due_date.split('T')[0], '%Y-%m-%d') %}
+                  {% set days_until = (due_date.date() - now().date()).days %}
+                  {% if days_until <= 1 %}
+                    {% set urgent_quests = urgent_quests + [quest.title] %}
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+              {{ urgent_quests }}
+            {% else %}
+              []
+            {% endif %}
+        icon: mdi:alarm-bell
+
+      # AI Status Summary
+      - name: "Academic AI Status Summary"
+        unique_id: "academic_ai_status_summary"
+        state: >
+          {% set ai_status = states('sensor.academic_ai_status') %}
+          {% set coverage = state_attr('sensor.academic_ai_status', 'coverage_percentage') %}
+          {% if ai_status == 'available' and coverage %}
+            {{ coverage | round(1) }}% coverage
+          {% else %}
+            {{ ai_status | default('unknown') }}
+                  {% endif %}
+        attributes:
+          status: "{{ states('sensor.academic_ai_status') }}"
+          total_items: "{{ state_attr('sensor.academic_ai_status', 'total_items') }}"
+          analyzed_items: "{{ state_attr('sensor.academic_ai_status', 'analyzed_items') }}"
+          age_hours: "{{ state_attr('sensor.academic_ai_status', 'age_hours') }}"
+        icon: mdi:brain
+
+      # Grades Dashboard
+      - name: "Academic Grades Dashboard"
+        unique_id: "academic_grades_dashboard"
+        state: >
+          {% set grades = state_attr('sensor.academic_grades_overview', 'grades') %}
+          {% if grades %}
+            {% set good_grades = grades | selectattr('grade_status', 'equalto', 'good') | list | length %}
+            {{ good_grades }}/{{ grades | length }} good
+          {% else %}
+            No data
+                {% endif %}
+        attributes:
+          all_grades: >
+            {% set grades = state_attr('sensor.academic_grades_overview', 'grades') %}
+            {% if grades %}
+              {% set grade_list = [] %}
+              {% for grade in grades %}
+                {% set grade_info = grade.course_name + ': ' + grade.display_grade %}
+                {% set grade_list = grade_list + [grade_info] %}
+              {% endfor %}
+              {{ grade_list }}
+            {% else %}
+              []
+            {% endif %}
+          grade_trends: >
+            {% set grades = state_attr('sensor.academic_grades_overview', 'grades') %}
+            {% if grades %}
+              {% set trends = {} %}
+              {% for grade in grades %}
+                {% set trends = trends | combine({grade.course_name: grade.trend_indicator}) %}
+              {% endfor %}
+              {{ trends }}
+            {% else %}
+              {}
+            {% endif %}
+        icon: mdi:school
+
+      # Content Analysis Summary
+      - name: "Academic Content Analysis Summary"
+        unique_id: "academic_content_analysis_summary"
+        state: >
+          {% set total = states('sensor.academic_content_detailed_analysis') | int %}
+          {% set analyzed = state_attr('sensor.academic_content_detailed_analysis', 'analyzed_items') | default(0) %}
+          {{ analyzed }}/{{ total }} analyzed
+        attributes:
+          total_items: "{{ states('sensor.academic_content_detailed_analysis') }}"
+          analyzed_items: "{{ state_attr('sensor.academic_content_detailed_analysis', 'analyzed_items') | default(0) }}"
+          categories: "{{ state_attr('sensor.academic_content_detailed_analysis', 'categories') }}"
+          metadata: "{{ state_attr('sensor.academic_content_detailed_analysis', 'metadata') }}"
+        icon: mdi:file-document-multiple-outline
+
+      # Individual Course Grades (using actual API data)
       - name: "Environmental Science Grade"
         state: >
           {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
@@ -294,32 +740,9 @@ template:
           current_theme: >
             {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
             {{ courses['Environmental Science']['current_theme'] if courses and 'Environmental Science' in courses else 'No Theme' }}
-          content_count: >
-            {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-            {{ courses['Environmental Science']['content_count'] if courses and 'Environmental Science' in courses else 0 }}
-          ai_analysis: >
-            {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-            {{ courses['Environmental Science']['ai_analysis'] if courses and 'Environmental Science' in courses else false }}
+        icon: mdi:leaf
 
-      - name: "Environmental Science Next Assignment"
-        state: >
-          {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-          {% if courses and 'Environmental Science' in courses %}
-            {{ courses['Environmental Science']['next_assignment']['title'] }}
-          {% else %}
-            Unknown
-          {% endif %}
-        attributes:
-          due_date: >
-            {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-            {% if courses and 'Environmental Science' in courses and courses['Environmental Science']['next_assignment'] %}
-              {{ courses['Environmental Science']['next_assignment']['due_date'] }}
-            {% else %}
-              None
-            {% endif %}
-
-      # Math Course
-      - name: "Math Grade" 
+      - name: "Math Grade"
         state: >
           {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
           {% if courses and 'Math' in courses %}
@@ -331,20 +754,8 @@ template:
           current_theme: >
             {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
             {{ courses['Math']['current_theme'] if courses and 'Math' in courses else 'No Theme' }}
-          ai_analysis: >
-            {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-            {{ courses['Math']['ai_analysis'] if courses and 'Math' in courses else false }}
+        icon: mdi:calculator
 
-      - name: "Math Next Assignment"
-        state: >
-          {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-          {% if courses and 'Math' in courses %}
-            {{ courses['Math']['next_assignment']['title'] }}
-          {% else %}
-            Unknown
-          {% endif %}
-
-      # Social Studies Course  
       - name: "Social Studies Grade"
         state: >
           {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
@@ -357,17 +768,8 @@ template:
           current_theme: >
             {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
             {{ courses['Social Studies']['current_theme'] if courses and 'Social Studies' in courses else 'No Theme' }}
+        icon: mdi:earth
 
-      - name: "Social Studies Next Assignment"
-        state: >
-          {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-          {% if courses and 'Social Studies' in courses %}
-            {{ courses['Social Studies']['next_assignment']['title'] }}
-          {% else %}
-            Unknown
-          {% endif %}
-
-      # Spanish Course
       - name: "Spanish Grade"
         state: >
           {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
@@ -380,17 +782,8 @@ template:
           current_theme: >
             {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
             {{ courses['Spanish']['current_theme'] if courses and 'Spanish' in courses else 'No Theme' }}
+        icon: mdi:translate
 
-      - name: "Spanish Next Assignment"
-        state: >
-          {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-          {% if courses and 'Spanish' in courses %}
-            {{ courses['Spanish']['next_assignment']['title'] }}
-          {% else %}
-            Unknown
-          {% endif %}
-
-      # PE Course
       - name: "PE Grade"
         state: >
           {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
@@ -403,18 +796,7 @@ template:
           current_theme: >
             {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
             {{ courses['PE']['current_theme'] if courses and 'PE' in courses else 'No Theme' }}
-          ai_analysis: >
-            {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-            {{ courses['PE']['ai_analysis'] if courses and 'PE' in courses else false }}
-
-      - name: "PE Next Assignment"
-        state: >
-          {% set courses = state_attr('sensor.academic_course_data', 'academic_courses') %}
-          {% if courses and 'PE' in courses %}
-            {{ courses['PE']['next_assignment']['title'] }}
-          {% else %}
-            Unknown
-          {% endif %}
+        icon: mdi:run
 
       # Summary Sensors
       - name: "Academic Total Missing Assignments"
@@ -423,7 +805,7 @@ template:
           {{ summary['total_missing_assignments'] if summary else 0 }}
         icon: mdi:clipboard-alert
 
-      - name: "Academic Courses With Grades" 
+      - name: "Academic Courses With Grades"
         state: >
           {% set summary = state_attr('sensor.academic_course_data', 'summary') %}
           {{ summary['courses_with_grades'] if summary else 0 }}
@@ -445,516 +827,10 @@ template:
           data_status: "{{ states('sensor.academic_course_data') }}"
           total_courses: >
             {{ state_attr('sensor.academic_course_data', 'total_courses') }}
-          ai_powered: >
-            {{ state_attr('sensor.academic_course_data', 'ai_powered') }}
           last_update: >
             {{ state_attr('sensor.academic_course_data', 'generated_at') }}
-          total_content_items: >
-            {% set summary = state_attr('sensor.academic_course_data', 'summary') %}
-            {{ summary['total_items'] if summary else 0 }}
 
-      # Phase 1 AI Analysis Template Sensors
-      - name: "Academic Overall Assessment"
-        unique_id: "academic_overall_assessment"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data %}
-            {{ ai_data.overall_assessment }}
-          {% else %}
-            No assessment available
-          {% endif %}
-        icon: mdi:school
-        
-      - name: "Academic Top Achievement"
-        unique_id: "academic_top_achievement"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.top_achievements %}
-            {{ ai_data.top_achievements[0] }}
-          {% else %}
-            No achievements recorded
-          {% endif %}
-        attributes:
-          all_achievements: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {{ ai_data.top_achievements if ai_data else [] }}
-        icon: mdi:trophy
-
-      - name: "Academic Priority Focus"
-        unique_id: "academic_priority_focus" 
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.areas_of_opportunity %}
-            {{ ai_data.areas_of_opportunity[0] }}
-          {% else %}
-            No focus areas identified
-          {% endif %}
-        attributes:
-          all_opportunities: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {{ ai_data.areas_of_opportunity if ai_data else [] }}
-        icon: mdi:target
-
-      - name: "Academic Missing Assignments Count"
-        unique_id: "academic_missing_assignments_count"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.late_missing_assignments %}
-            {{ ai_data.late_missing_assignments | length }}
-          {% else %}
-            0
-          {% endif %}
-        attributes:
-          missing_assignments: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {{ ai_data.late_missing_assignments if ai_data else [] }}
-        icon: mdi:clipboard-alert
-
-      - name: "Academic Current Assignments Count"
-        unique_id: "academic_current_assignments_count"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.current_assignments %}
-            {{ ai_data.current_assignments | length }}
-          {% else %}
-            0
-          {% endif %}
-        attributes:
-          current_assignments: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {{ ai_data.current_assignments if ai_data else [] }}
-        icon: mdi:clipboard-text
-
-      - name: "Academic Study Question of the Day"
-        unique_id: "academic_study_question"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.study_questions %}
-            {% set today_index = now().timetuple().tm_yday % (ai_data.study_questions | length) %}
-            {{ ai_data.study_questions[today_index].question }}
-          {% else %}
-            No study questions available
-          {% endif %}
-        attributes:
-          answer: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {% if ai_data and ai_data.study_questions %}
-              {% set today_index = now().timetuple().tm_yday % (ai_data.study_questions | length) %}
-              {{ ai_data.study_questions[today_index].answer }}
-            {% else %}
-              N/A
-            {% endif %}
-          subject: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {% if ai_data and ai_data.study_questions %}
-              {% set today_index = now().timetuple().tm_yday % (ai_data.study_questions | length) %}
-              {{ ai_data.study_questions[today_index].subject }}
-            {% else %}
-              N/A
-            {% endif %}
-          options: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {% if ai_data and ai_data.study_questions %}
-              {% set today_index = now().timetuple().tm_yday % (ai_data.study_questions | length) %}
-              {{ ai_data.study_questions[today_index].options }}
-            {% else %}
-              []
-            {% endif %}
-          all_questions: >
-            {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-            {{ ai_data.study_questions if ai_data else [] }}
-        icon: mdi:help-circle
-
-      # Grade Trend Sensors
-      - name: "Environmental Science Trend"
-        unique_id: "environmental_science_trend"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.grade_trends %}
-            {{ ai_data.grade_trends['Environmental Science'] | default('stable') }}
-          {% else %}
-            unknown
-          {% endif %}
-        icon: >
-          {% set trend = states('sensor.environmental_science_trend') %}
-          {% if trend == 'climbing' %}
-            mdi:trending-up
-          {% elif trend == 'dropping' %}
-            mdi:trending-down
-          {% else %}
-            mdi:trending-neutral
-          {% endif %}
-
-      - name: "Social Studies Trend"
-        unique_id: "social_studies_trend"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.grade_trends %}
-            {{ ai_data.grade_trends['Social Studies'] | default('stable') }}
-          {% else %}
-            unknown
-          {% endif %}
-        icon: >
-          {% set trend = states('sensor.social_studies_trend') %}
-          {% if trend == 'climbing' %}
-            mdi:trending-up
-          {% elif trend == 'dropping' %}
-            mdi:trending-down
-          {% else %}
-            mdi:trending-neutral
-          {% endif %}
-
-      - name: "Math Trend"
-        unique_id: "math_trend"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.grade_trends %}
-            {{ ai_data.grade_trends['Math'] | default('stable') }}
-          {% else %}
-            unknown
-          {% endif %}
-        icon: >
-          {% set trend = states('sensor.math_trend') %}
-          {% if trend == 'climbing' %}
-            mdi:trending-up
-          {% elif trend == 'dropping' %}
-            mdi:trending-down
-          {% else %}
-            mdi:trending-neutral
-          {% endif %}
-
-      - name: "PE Trend"
-        unique_id: "pe_trend"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.grade_trends %}
-            {{ ai_data.grade_trends['PE'] | default('stable') }}
-          {% else %}
-            unknown
-          {% endif %}
-        icon: >
-          {% set trend = states('sensor.pe_trend') %}
-          {% if trend == 'climbing' %}
-            mdi:trending-up
-          {% elif trend == 'dropping' %}
-            mdi:trending-down
-          {% else %}
-            mdi:trending-neutral
-          {% endif %}
-
-      - name: "Spanish Trend"
-        unique_id: "spanish_trend"
-        state: >
-          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
-          {% if ai_data and ai_data.grade_trends %}
-            {{ ai_data.grade_trends['Spanish'] | default('stable') }}
-          {% else %}
-            unknown
-          {% endif %}
-        icon: >
-          {% set trend = states('sensor.spanish_trend') %}
-          {% if trend == 'climbing' %}
-            mdi:trending-up
-          {% elif trend == 'dropping' %}
-            mdi:trending-down
-          {% else %}
-            mdi:trending-neutral
-          {% endif %}
-
-      # Schoology Course Content Sensors
-      - name: "Schoology Advisory Content"
-        unique_id: "schoology_advisory_content"
-        state: >
-          {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-          {% if courses and 'Advisory' in courses %}
-            {{ courses['Advisory']['teacher_name'] }}
-          {% else %}
-            No data
-          {% endif %}
-        attributes:
-          course_name: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Advisory']['course_name'] if courses and 'Advisory' in courses else 'Unknown' }}
-          platform: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Advisory']['platform'] if courses and 'Advisory' in courses else 'schoology' }}
-          external_id: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Advisory']['external_id'] if courses and 'Advisory' in courses else '' }}
-        icon: mdi:account-group
-
-      - name: "Schoology PE Content"
-        unique_id: "schoology_pe_content"
-        state: >
-          {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-          {% if courses and 'PE' in courses %}
-            {{ courses['PE']['teacher_name'] }}
-          {% else %}
-            No data
-          {% endif %}
-        attributes:
-          course_name: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['PE']['course_name'] if courses and 'PE' in courses else 'Unknown' }}
-          platform: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['PE']['platform'] if courses and 'PE' in courses else 'schoology' }}
-        icon: mdi:run
-
-      - name: "Schoology Spanish Content"
-        unique_id: "schoology_spanish_content"
-        state: >
-          {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-          {% if courses and 'Spanish' in courses %}
-            {{ courses['Spanish']['teacher_name'] }}
-          {% else %}
-            No data
-          {% endif %}
-        attributes:
-          course_name: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Spanish']['course_name'] if courses and 'Spanish' in courses else 'Unknown' }}
-          platform: schoology
-        icon: mdi:translate
-
-      - name: "Schoology Math Content"
-        unique_id: "schoology_math_content" 
-        state: >
-          {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-          {% if courses and 'Math' in courses %}
-            {{ courses['Math']['teacher_name'] }}
-          {% else %}
-            No data
-          {% endif %}
-        attributes:
-          course_name: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Math']['course_name'] if courses and 'Math' in courses else 'Unknown' }}
-          platform: schoology
-        icon: mdi:calculator
-
-      - name: "Schoology Environmental Science Content"
-        unique_id: "schoology_environmental_science_content"
-        state: >
-          {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-          {% if courses and 'Environmental Science' in courses %}
-            {{ courses['Environmental Science']['teacher_name'] }}
-          {% else %}
-            No data
-          {% endif %}
-        attributes:
-          course_name: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Environmental Science']['course_name'] if courses and 'Environmental Science' in courses else 'Unknown' }}
-          platform: schoology
-        icon: mdi:leaf
-
-      - name: "Schoology Social Studies Content"
-        unique_id: "schoology_social_studies_content"
-        state: >
-          {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-          {% if courses and 'Social Studies' in courses %}
-            {{ courses['Social Studies']['teacher_name'] }}
-          {% else %}
-            No data
-          {% endif %}
-        attributes:
-          course_name: >
-            {% set courses = state_attr('sensor.schoology_course_content', 'schoology_courses') %}
-            {{ courses['Social Studies']['course_name'] if courses and 'Social Studies' in courses else 'Unknown' }}
-          platform: schoology
-        icon: mdi:earth
-
-      # Enhanced API Template Sensors
-      - name: "Academic Course Performance Summary"
-        unique_id: "academic_course_performance_summary"
-        state: >
-          {% set stats = state_attr('sensor.academic_system_statistics', 'course_performance') %}
-          {% if stats and stats.average_grade %}
-            {{ stats.average_grade }}%
-          {% else %}
-            Unknown
-          {% endif %}
-        attributes:
-          total_courses: >
-            {% set stats = state_attr('sensor.academic_system_statistics', 'course_performance') %}
-            {{ stats.total_courses if stats else 0 }}
-          grade_distribution: >
-            {% set stats = state_attr('sensor.academic_system_statistics', 'course_performance') %}
-            {{ stats.grade_distribution if stats else {} }}
-          improvement_areas: >
-            {% set stats = state_attr('sensor.academic_system_statistics', 'course_performance') %}
-            {{ stats.improvement_areas if stats else [] }}
-        icon: mdi:chart-line
-
-      - name: "Academic Engagement Score"
-        unique_id: "academic_engagement_score"
-        state: >
-          {% set engagement = state_attr('sensor.academic_system_statistics', 'engagement_metrics') %}
-          {% if engagement and engagement.overall_score %}
-            {{ engagement.overall_score }}
-          {% else %}
-            0
-          {% endif %}
-        attributes:
-          participation_rate: >
-            {% set engagement = state_attr('sensor.academic_system_statistics', 'engagement_metrics') %}
-            {{ engagement.participation_rate if engagement else 0 }}
-          content_interaction: >
-            {% set engagement = state_attr('sensor.academic_system_statistics', 'engagement_metrics') %}
-            {{ engagement.content_interaction if engagement else 0 }}
-          assignment_completion: >
-            {% set engagement = state_attr('sensor.academic_system_statistics', 'engagement_metrics') %}
-            {{ engagement.assignment_completion if engagement else 0 }}
-        icon: mdi:account-check
-
-      - name: "Academic High Priority Assignments"
-        unique_id: "academic_high_priority_assignments"
-        state: >
-          {% set assignments = state_attr('sensor.academic_assignments_enhanced', 'assignments') %}
-          {% if assignments %}
-            {% set high_priority = assignments | selectattr('urgency_level', 'equalto', 'high') | list %}
-            {{ high_priority | length }}
-          {% else %}
-            0
-          {% endif %}
-        attributes:
-          high_priority_list: >
-            {% set assignments = state_attr('sensor.academic_assignments_enhanced', 'assignments') %}
-            {% if assignments %}
-              {% set high_priority = assignments | selectattr('urgency_level', 'equalto', 'high') | list %}
-              {{ high_priority | map(attribute='title') | list }}
-            {% else %}
-              []
-            {% endif %}
-          urgency_breakdown: >
-            {% set stats = state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') %}
-            {{ stats if stats else {} }}
-        icon: mdi:alert-circle
-
-      - name: "Academic Assignment Urgency Summary"
-        unique_id: "academic_assignment_urgency_summary"
-        state: >
-          {% set stats = state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') %}
-          {% if stats and stats.critical_count %}
-            {{ stats.critical_count }} critical
-          {% else %}
-            No critical
-          {% endif %}
-        attributes:
-          critical_count: >
-            {% set stats = state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') %}
-            {{ stats.critical_count if stats else 0 }}
-          high_count: >
-            {% set stats = state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') %}
-            {{ stats.high_count if stats else 0 }}
-          medium_count: >
-            {% set stats = state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') %}
-            {{ stats.medium_count if stats else 0 }}
-          low_count: >
-            {% set stats = state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') %}
-            {{ stats.low_count if stats else 0 }}
-        icon: mdi:speedometer
-
-      - name: "Academic Content Quality Score"
-        unique_id: "academic_content_quality_score"
-        state: >
-          {% set quality = state_attr('sensor.academic_content_enhanced', 'quality_scores') %}
-          {% if quality and quality.overall_score %}
-            {{ quality.overall_score }}
-          {% else %}
-            0
-          {% endif %}
-        attributes:
-          ai_analyzed_items: >
-            {% set quality = state_attr('sensor.academic_content_enhanced', 'quality_scores') %}
-            {{ quality.ai_analyzed_count if quality else 0 }}
-          avg_relevance: >
-            {% set quality = state_attr('sensor.academic_content_enhanced', 'quality_scores') %}
-            {{ quality.average_relevance if quality else 0 }}
-          content_categories: >
-            {% set categories = state_attr('sensor.academic_content_enhanced', 'categories') %}
-            {{ categories if categories else [] }}
-        icon: mdi:star-box
-
-      - name: "Academic AI Content Insights"
-        unique_id: "academic_ai_content_insights"
-        state: >
-          {% set ai = state_attr('sensor.academic_content_enhanced', 'ai_analysis') %}
-          {% if ai and ai.primary_insight %}
-            {{ ai.primary_insight }}
-          {% else %}
-            No insights available
-          {% endif %}
-        attributes:
-          learning_patterns: >
-            {% set ai = state_attr('sensor.academic_content_enhanced', 'ai_analysis') %}
-            {{ ai.learning_patterns if ai else [] }}
-          content_gaps: >
-            {% set ai = state_attr('sensor.academic_content_enhanced', 'ai_analysis') %}
-            {{ ai.content_gaps if ai else [] }}
-          recommendations: >
-            {% set ai = state_attr('sensor.academic_content_enhanced', 'ai_analysis') %}
-            {{ ai.recommendations if ai else [] }}
-        icon: mdi:lightbulb-on
-
-      - name: "Academic Course Statistics Overview"
-        unique_id: "academic_course_statistics_overview"
-        state: >
-          {% set stats = state_attr('sensor.academic_courses_detailed', 'statistics') %}
-          {% if stats and stats.total_assignments %}
-            {{ stats.total_assignments }} total assignments
-          {% else %}
-            No assignment data
-          {% endif %}
-        attributes:
-          completed_assignments: >
-            {% set stats = state_attr('sensor.academic_courses_detailed', 'statistics') %}
-            {{ stats.completed_assignments if stats else 0 }}
-          pending_assignments: >
-            {% set stats = state_attr('sensor.academic_courses_detailed', 'statistics') %}
-            {{ stats.pending_assignments if stats else 0 }}
-          average_score: >
-            {% set stats = state_attr('sensor.academic_courses_detailed', 'statistics') %}
-            {{ stats.average_score if stats else 0 }}
-          course_progress: >
-            {% set stats = state_attr('sensor.academic_courses_detailed', 'statistics') %}
-            {{ stats.overall_progress if stats else 0 }}
-        icon: mdi:chart-box
-
-      - name: "Academic Performance Trend"
-        unique_id: "academic_performance_trend"
-        state: >
-          {% set trends = state_attr('sensor.academic_system_statistics', 'trend_analysis') %}
-          {% if trends and trends.overall_trend %}
-            {{ trends.overall_trend }}
-          {% else %}
-            stable
-          {% endif %}
-        attributes:
-          grade_trend: >
-            {% set trends = state_attr('sensor.academic_system_statistics', 'trend_analysis') %}
-            {{ trends.grade_trend if trends else 'stable' }}
-          engagement_trend: >
-            {% set trends = state_attr('sensor.academic_system_statistics', 'trend_analysis') %}
-            {{ trends.engagement_trend if trends else 'stable' }}
-          assignment_trend: >
-            {% set trends = state_attr('sensor.academic_system_statistics', 'trend_analysis') %}
-            {{ trends.assignment_completion_trend if trends else 'stable' }}
-          prediction: >
-            {% set trends = state_attr('sensor.academic_system_statistics', 'trend_analysis') %}
-            {{ trends.performance_prediction if trends else 'No prediction' }}
-        icon: >
-          {% set trend = states('sensor.academic_performance_trend') %}
-          {% if trend == 'improving' %}
-            mdi:trending-up
-          {% elif trend == 'declining' %}
-            mdi:trending-down
-          {% else %}
-            mdi:trending-neutral
-          {% endif %}
-
-# Automation to update data and notify
+# Automation for data updates
 automation:
   - id: update_academic_data_daily
     alias: "Update Academic Data Daily"
@@ -969,10 +845,12 @@ automation:
           entity_id:
             - sensor.academic_api_health
             - sensor.academic_course_data
-            - sensor.academic_courses_detailed
-            - sensor.academic_assignments_enhanced
-            - sensor.academic_content_enhanced
-            - sensor.academic_system_statistics
+            - sensor.academic_grades_overview
+            - sensor.academic_quest_list
+            - sensor.academic_db_powerschool_assignments
+            - sensor.academic_db_school_content
+            - sensor.academic_db_current_grades
+            - sensor.academic_db_quest_items
       - delay:
           seconds: 10
       - service: persistent_notification.create
@@ -980,147 +858,75 @@ automation:
           title: "📚 Academic Data Updated"
           message: >
             Academic data refreshed at {{ now().strftime('%H:%M') }}.
-            Status: {{ states('sensor.academic_system_status') }}
+            Status: {{ states('sensor.academic_system_health_dashboard') }}
             Courses: {{ state_attr('sensor.academic_course_data', 'total_courses') or 0 }}
+            Quests: {{ states('sensor.academic_quest_count') }}
           notification_id: "academic_daily_update"
 
-  - id: academic_data_received
-    alias: "Academic Data Received"
-    description: "Notify when academic data is successfully updated"
-    trigger:
-      - platform: state
-        entity_id: sensor.academic_course_data
-        not_from: 
-          - "unavailable"
-          - "No data"
-        not_to: 
-          - "unavailable" 
-          - "No data"
-    action:
-      - service: persistent_notification.create
-        data:
-          title: "✅ Academic Sensors Active"
-          message: >
-            Academic sensors are now populated with {{ states('sensor.academic_course_data') }}.
-            {% set env_sci = states('sensor.environmental_science_grade') %}
-            {% set social = states('sensor.social_studies_grade') %}
-            {% if env_sci != 'No Data' %}Environmental Science: {{ env_sci }}{% endif %}
-            {% if social != 'No Data' %}Social Studies: {{ social }}{% endif %}
-          notification_id: "academic_sensors_active"
-
-# Group all academic sensors  
+# Groups for organized display
 group:
   academic_overview:
-    name: "Academic System"
+    name: "Academic System Overview"
     entities:
-      - sensor.academic_system_status
+      - sensor.academic_system_health_dashboard
+      - sensor.academic_data_quality_status
+      - sensor.academic_system_health
       - sensor.academic_api_health
-      - sensor.academic_course_data
-      - sensor.academic_courses_with_grades
-      - sensor.academic_total_missing_assignments
+      - sensor.academic_system_status
+
+  academic_database:
+    name: "Database Management"
+    entities:
+      - sensor.academic_database_statistics
+      - sensor.academic_database_debug
+      - sensor.academic_db_powerschool_assignments
+      - sensor.academic_db_school_content
+      - sensor.academic_db_current_grades
+      - sensor.academic_db_quest_items
+
+  academic_quests:
+    name: "Quest Management"
+    entities:
+      - sensor.academic_quest_list
+      - sensor.academic_quest_count
+      - sensor.academic_quest_summary
+      - sensor.academic_quest_priorities
 
   academic_grades:
     name: "Course Grades"
     entities:
+      - sensor.academic_grades_overview
+      - sensor.academic_grades_dashboard
       - sensor.environmental_science_grade
       - sensor.math_grade
       - sensor.social_studies_grade
       - sensor.spanish_grade
       - sensor.pe_grade
-  
-  academic_assignments:
-    name: "Next Assignments"
-    entities:
-      - sensor.environmental_science_next_assignment
-      - sensor.math_next_assignment
-      - sensor.social_studies_next_assignment
-      - sensor.spanish_next_assignment
-      - sensor.pe_next_assignment
 
   academic_ai_analysis:
-    name: "AI Academic Analysis"
+    name: "AI Analysis"
     entities:
-      - sensor.academic_ai_analysis
-      - sensor.academic_overall_assessment
-      - sensor.academic_top_achievement
-      - sensor.academic_priority_focus
-      - sensor.academic_missing_assignments_count
-      - sensor.academic_current_assignments_count
-      - sensor.academic_study_question_of_the_day
+      - sensor.academic_ai_status
+      - sensor.academic_ai_status_summary
 
-  academic_grade_trends:
-    name: "Grade Trends"
+  academic_content:
+    name: "Content Analysis"
     entities:
-      - sensor.environmental_science_trend
-      - sensor.social_studies_trend
-      - sensor.math_trend
-      - sensor.pe_trend
-      - sensor.spanish_trend
-
-  schoology_courses:
-    name: "Schoology Course Content"
-    entities:
-      - sensor.schoology_course_content
-      - sensor.schoology_advisory_content
-      - sensor.schoology_pe_content
-      - sensor.schoology_spanish_content
-      - sensor.schoology_math_content
-      - sensor.schoology_environmental_science_content
-      - sensor.schoology_social_studies_content
-
-  academic_enhanced_data:
-    name: "Enhanced Academic Data"
-    entities:
-      - sensor.academic_courses_detailed
-      - sensor.academic_assignments_enhanced
       - sensor.academic_content_enhanced
-      - sensor.academic_system_statistics
+      - sensor.academic_content_detailed_analysis
+      - sensor.academic_content_analysis_summary
 
-  academic_performance_analytics:
-    name: "Performance Analytics"
+  academic_assignments:
+    name: "Assignment Management"
     entities:
-      - sensor.academic_course_performance_summary
-      - sensor.academic_engagement_score
-      - sensor.academic_performance_trend
-      - sensor.academic_course_statistics_overview
-
-  academic_assignment_analytics:
-    name: "Assignment Analytics"
-    entities:
+      - sensor.academic_assignments_enhanced
       - sensor.academic_high_priority_assignments
       - sensor.academic_assignment_urgency_summary
 
-  academic_content_analytics:
-    name: "Content Analytics"
+  academic_analytics:
+    name: "Performance Analytics"
     entities:
-      - sensor.academic_content_quality_score
-      - sensor.academic_ai_content_insights
-
-# Lovelace Dashboard Example
-# Add this to your dashboard:
-#
-# type: vertical-stack
-# cards:
-#   - type: entities
-#     title: 🎓 Academic System
-#     entities:
-#       - sensor.academic_system_status
-#       - sensor.academic_total_missing_assignments
-#   - type: entities
-#     title: 📊 Course Grades
-#     entities:
-#       - entity: sensor.environmental_science_grade
-#         secondary_info: attribute
-#         attribute: current_theme
-#       - entity: sensor.social_studies_grade
-#         secondary_info: attribute
-#         attribute: current_theme
-#       - entity: sensor.math_grade
-#         secondary_info: attribute  
-#         attribute: current_theme
-#   - type: entities
-#     title: 📝 Next Assignments
-#     entities:
-#       - entity: sensor.environmental_science_next_assignment
-#         secondary_info: attribute
-#         attribute: due_date
+      - sensor.academic_system_statistics
+      - sensor.academic_course_performance_summary
+      - sensor.academic_engagement_score
+      - sensor.academic_performance_trend

@@ -1,0 +1,49 @@
+# ==============================================================================
+# Partner NOTIFICATION WRAPPER SCRIPT
+# ==============================================================================
+# Unified notification script for sending messages to Partner's phone
+# Provides a single interface for all Partner notifications
+# ==============================================================================
+
+notify_Partner:
+  alias: "Notify Partner"
+  description: "Send notification to Partner's phone with unified service"
+  mode: parallel
+  max: 10
+  icon: mdi:message-text
+  fields:
+    title:
+      description: "Notification title"
+      example: "Home Assistant Alert"
+      required: true
+      selector:
+        text:
+    message:
+      description: "Notification message"
+      example: "Something happened at home"
+      required: true
+      selector:
+        text:
+          multiline: true
+    data:
+      description: "Additional notification data (actions, tags, etc.)"
+      example: |
+        tag: "home_alert"
+        priority: "high"
+        actions:
+          - action: "DISMISS"
+            title: "OK"
+      advanced: true
+      selector:
+        object:
+  sequence:
+    - service: notify.mobile_app_device
+      data:
+        title: "{{ title }}"
+        message: "{{ message }}"
+        data: "{{ data | default({}) }}"
+    - service: logbook.log
+      data:
+        name: "Partner Notification"
+        message: "Sent notification: '{{ title }}' - '{{ message }}'"
+        entity_id: script.notify_Partner

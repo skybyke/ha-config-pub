@@ -1,0 +1,48 @@
+# =============================================================================
+# GARAGE DOOR NOTIFICATION PACKAGE
+# =============================================================================
+# Complete garage door monitoring and alert system
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Garage bay door left open alert
+  - id: garage_bay_door_open_alert
+    alias: "Alert - Garage Bay Door Open"
+    description: "Alert when garage door is open for 5 minutes (waits 10 minutes after HA restart to prevent false alerts)"
+    triggers:
+      - platform: state
+        entity_id: binary_sensor.garage_bay_door
+        to: 'on'
+        for:
+          hours: 0
+          minutes: 5
+          seconds: 0
+    conditions:
+      - condition: template
+        value_template: "{{ (now() - states.homeassistant.started).total_seconds() > 600 }}"
+    actions:
+      - service: tts.google_translate_en_com
+        data:
+          cache: true
+          media_player_entity_id: media_player.all_speakers
+          message: "The garage bay door has been open for 5 minutes."
+      - service: notify.mobile_app_device
+        data:
+          title: "🚪 Garage Bay Door Open"
+          message: "The garage bay door has been open for 5 minutes."
+          data:
+            tag: "garage_door_open"
+            priority: "default"
+      - service: notify.mobile_app_device
+        data:
+          title: "🚪 Garage Bay Door Open"
+          message: "The garage bay door has been open for 5 minutes."
+          data:
+            tag: "garage_door_open"
+            priority: "default"
+      - service: logbook.log
+        data:
+          name: "Garage Door"
+          message: "Garage bay door has been open for 5 minutes"

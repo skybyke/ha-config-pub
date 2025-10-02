@@ -1,0 +1,401 @@
+type: sections
+max_columns: 5
+title: academic-admin
+path: academic-admin
+sections:
+  - type: grid
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 📊 Core Academic Sensors
+
+
+          **API & System Health:**
+
+          - API Health: `{{ states('sensor.academic_api_health') }}`
+
+          - System Health: `{{ states('sensor.academic_system_health') }}`
+
+          - System Health Dashboard: `{{
+          states('sensor.academic_system_health_dashboard') }}`
+
+          - Data Quality: `{{ states('sensor.academic_data_quality_status') }}`
+
+          - System Status: `{{ states('sensor.academic_system_status') }}`
+
+
+          **Course Data:**
+
+          - Total Courses: `{{ state_attr('sensor.academic_course_data',
+          'total_courses') }}`
+
+          - Course Status: `{{ states('sensor.academic_course_data') }}`
+
+          - Courses with Grades: `{{
+          states('sensor.academic_courses_with_grades') }}`
+
+          - Missing Assignments: `{{
+          states('sensor.academic_total_missing_assignments') }}`
+
+
+          **Grades:**
+
+          - Environmental Science: `{{
+          states('sensor.environmental_science_grade') }}`
+
+          - Math: `{{ states('sensor.math_grade') }}`
+
+          - Social Studies: `{{ states('sensor.social_studies_grade') }}`
+
+          - Spanish: `{{ states('sensor.spanish_grade') }}`
+
+          - PE: `{{ states('sensor.pe_grade') }}`
+
+
+          **Grades Overview:**
+
+          - Status: `{{ states('sensor.academic_grades_overview') }}`
+
+          - Dashboard: `{{ states('sensor.academic_grades_dashboard') }}`
+  - type: grid
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 📈 Content & AI Analysis
+
+
+          **Content Detailed Analysis:**
+
+          - Total Content Items: `{{
+          states('sensor.academic_content_detailed_analysis') }}`
+
+          - Analyzed Items: `{{
+          state_attr('sensor.academic_content_detailed_analysis',
+          'analyzed_items') }}`
+
+          - Analysis Summary: `{{
+          states('sensor.academic_content_analysis_summary') }}`
+
+
+          **Content Enhanced:**
+
+          - Status: `{{ states('sensor.academic_content_enhanced') }}`
+
+
+          **AI Analysis:**
+
+          - AI Status: `{{ states('sensor.academic_ai_status') }}`
+
+          - AI Status Summary: `{{ states('sensor.academic_ai_status_summary')
+          }}`
+
+          - Coverage: `{{ state_attr('sensor.academic_ai_status',
+          'coverage_percentage') }}%`
+
+          - Total Items: `{{ state_attr('sensor.academic_ai_status',
+          'total_items') }}`
+
+          - Analyzed: `{{ state_attr('sensor.academic_ai_status',
+          'analyzed_items') }}`
+
+          - Age (hours): `{{ state_attr('sensor.academic_ai_status',
+          'age_hours') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 📋 Assignments & Performance
+
+
+          **Assignments:**
+
+          - Assignments Enhanced: `{{
+          states('sensor.academic_assignments_enhanced') }}`
+
+          - High Priority: `{{
+          states('sensor.academic_high_priority_assignments') }}`
+
+          - Urgency Summary: `{{
+          states('sensor.academic_assignment_urgency_summary') }}`
+
+
+          **Course Details:**
+
+          - Courses Detailed: `{{ states('sensor.academic_courses_detailed') }}`
+
+
+          **System Statistics:**
+
+          - Statistics: `{{ states('sensor.academic_system_statistics') }}`
+  - type: grid
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 🐛 Database Debug Sensor Details
+
+
+          **Main Debug State:**
+
+          `{{ states('sensor.academic_database_debug') }}`
+
+
+          **Raw Sensor States:**
+
+          - Powerschool Raw: `{{ state_attr('sensor.academic_database_debug',
+          'powerschool_raw') }}`
+
+          - Content Raw: `{{ state_attr('sensor.academic_database_debug',
+          'content_raw') }}`
+
+          - Grades Raw: `{{ state_attr('sensor.academic_database_debug',
+          'grades_raw') }}`
+
+          - Quests Raw: `{{ state_attr('sensor.academic_database_debug',
+          'quests_raw') }}`
+
+
+          **Attribute Values (Count):**
+
+          - Powerschool Count Attr: `{{
+          state_attr('sensor.academic_database_debug', 'powerschool_attributes')
+          }}`
+
+          - Content Count Attr: `{{ state_attr('sensor.academic_database_debug',
+          'content_attributes') }}`
+
+          - Grades Count Attr: `{{ state_attr('sensor.academic_database_debug',
+          'grades_attributes') }}`
+
+          - Quests Count Attr: `{{ state_attr('sensor.academic_database_debug',
+          'quests_attributes') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 🎯 Quest Management Sensors
+
+
+          **Quest Tracking:**
+
+          - Total Quest Count: `{{ states('sensor.academic_quest_count') }}`
+
+          - Quest Summary: `{{ states('sensor.academic_quest_summary') }}`
+
+          - Quest Priorities: `{{ states('sensor.academic_quest_priorities') }}`
+
+          - Quest List Status: `{{ states('sensor.academic_quest_list') }}`
+
+
+          **Quest Breakdown (from Quest Count):**
+
+          - Pending: `{{ state_attr('sensor.academic_quest_count',
+          'pending_quests') }}`
+
+          - In Progress: `{{ state_attr('sensor.academic_quest_count',
+          'in_progress_quests') }}`
+
+          - Completed: `{{ state_attr('sensor.academic_quest_count',
+          'completed_quests') }}`
+  - type: grid
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 🔍 Database Statistics Debug
+
+
+          **Statistics Sensor Debug:**
+
+          - Main State: `{{ states('sensor.academic_database_statistics') }}`
+
+
+          **Debug Attributes (from Statistics):**
+
+          - Debug PS State: `{{
+          state_attr('sensor.academic_database_statistics',
+          'debug_powerschool_state') }}`
+
+          - Debug Content State: `{{
+          state_attr('sensor.academic_database_statistics',
+          'debug_content_state') }}`
+
+          - Debug Grades State: `{{
+          state_attr('sensor.academic_database_statistics',
+          'debug_grades_state') }}`
+
+          - Debug Quests State: `{{
+          state_attr('sensor.academic_database_statistics',
+          'debug_quests_state') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 🔧 API Endpoints Status
+
+
+          **Core API:**
+
+          - Health: `{{ states('sensor.academic_api_health') }}`
+
+          - Data Available: `{{ state_attr('sensor.academic_api_health',
+          'data_available') }}`
+
+          - Update in Progress: `{{ state_attr('sensor.academic_api_health',
+          'update_in_progress') }}`
+
+
+          **Database Stats (from API Health):**
+
+          {% set db_stats = state_attr('sensor.academic_api_health',
+          'database_stats') %}
+
+          {% if db_stats %}
+
+          - PowerSchool Assignments: `{{ db_stats['powerschool_assignments'] |
+          default('N/A') }}`
+
+          - Content Items: `{{ db_stats['content_items'] | default('N/A') }}`
+
+          - Courses: `{{ db_stats['courses'] | default('N/A') }}`
+
+          {% else %}
+
+          - No database stats available
+
+          {% endif %}
+
+
+          **Last Updated:**
+
+          - Course Data: `{{ state_attr('sensor.academic_course_data',
+          'generated_at') | default('Never') }}`
+
+          - Grades Overview: `{{ state_attr('sensor.academic_grades_overview',
+          'last_updated') | default('Never') }}`
+
+          - Quest List: `{{ state_attr('sensor.academic_quest_list',
+          'timestamp') | default('Never') }}`
+  - type: grid
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: >
+          ## 🗄️ Database Management Sensors
+
+
+          **Database Tables (Direct Counts):**
+
+          - PowerSchool Assignments: `{{
+          states('sensor.academic_db_powerschool_assignments') }}` records
+
+          - School Content: `{{ states('sensor.academic_db_school_content') }}`
+          items
+
+          - Current Grades: `{{ states('sensor.academic_db_current_grades') }}`
+          entries
+
+          - Quest Items: `{{ states('sensor.academic_db_quest_items') }}` quests
+
+
+          **Database Table Details:**
+
+          - PS Success: `{{
+          state_attr('sensor.academic_db_powerschool_assignments', 'success')
+          }}`
+
+          - PS Columns: `{{
+          state_attr('sensor.academic_db_powerschool_assignments', 'columns')
+          }}`
+
+          - Content Success: `{{ state_attr('sensor.academic_db_school_content',
+          'success') }}`
+
+          - Grades Success: `{{ state_attr('sensor.academic_db_current_grades',
+          'success') }}`
+
+          - Quests Success: `{{ state_attr('sensor.academic_db_quest_items',
+          'success') }}`
+
+
+          **Database Statistics Summary:**
+
+          - Total Records: `{{ states('sensor.academic_database_statistics') }}`
+
+          - PS Assignments (attr): `{{
+          state_attr('sensor.academic_database_statistics',
+          'powerschool_assignments') }}`
+
+          - Content Items (attr): `{{
+          state_attr('sensor.academic_database_statistics', 'school_content')
+          }}`
+
+          - Grades (attr): `{{ state_attr('sensor.academic_database_statistics',
+          'current_grades') }}`
+
+          - Quests (attr): `{{ state_attr('sensor.academic_database_statistics',
+          'quest_items') }}`
+
+
+          **Database Debug Sensor:**
+
+          - Debug State: `{{ states('sensor.academic_database_debug') }}`
+
+
+          **System Health Dashboard Details:**
+
+          - Database Assignments: `{{
+          state_attr('sensor.academic_system_health_dashboard',
+          'database_assignments') }}`
+
+          - Database Content: `{{
+          state_attr('sensor.academic_system_health_dashboard',
+          'database_content') }}`
+
+          - Database Courses: `{{
+          state_attr('sensor.academic_system_health_dashboard',
+          'database_courses') }}`
+visible:
+  - user: ad15184b2ac14495819da91216e24959
+  - user: 7bf1665ea85f41c680000f9639d96615
+cards: []
+icon: mdi:school

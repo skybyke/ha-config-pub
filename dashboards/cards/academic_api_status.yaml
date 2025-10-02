@@ -1,0 +1,272 @@
+type: markdown
+content: |
+  # Academic API & Sensor Status
+
+  ## 🚀 Latest Update: API v2.4 Quest Management + Quality Improvements
+  - ✅ **NEW: Quest Management API** - Complete CRUD operations for parent-curated focus list
+  - ✅ **Quest List Endpoint** - `/api/academic/quest-list` with detailed source data
+  - ✅ **Enhanced Quest Attributes** - Status, notes, due dates, estimated time, external URLs
+  - ✅ **Fixed Urgency Calculation** - All assignments show proper urgency levels (high/medium/low)
+  - ✅ **Fixed Course Grades** - Eliminated "None" values, all courses show actual grades
+  - ✅ **Home Assistant Integration** - Quest data available for sensors and automations
+
+  ## System Health (API v2.3)
+  - **API Health Endpoint:** `GET /api/academic/health`
+  - **Sensor:** `sensor.academic_api_health`
+  - **Status:** {{ states('sensor.academic_api_health') }}
+  - **Data Available:** {{ state_attr('sensor.academic_api_health', 'data_available') }}
+  - **Database Stats:** {{ state_attr('sensor.academic_api_health', 'database_stats') }}
+  - **Last Update:** {{ state_attr('sensor.academic_api_health', 'timestamp') }}
+
+  ## Core Academic Data (Enhanced v2.1)
+  - **API Endpoint:** `GET /api/academic/data`
+  - **Sensor:** `sensor.academic_course_data`
+  - **Value:** {{ states('sensor.academic_course_data') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_course_data', 'total_courses') }}
+  - **AI Powered:** {{ state_attr('sensor.academic_course_data', 'ai_powered') }}
+  - **Schoology Courses:** {{ state_attr('sensor.academic_course_data', 'schoology_courses') | length if state_attr('sensor.academic_course_data', 'schoology_courses') else 0 }}
+  - **Summary Stats:** {{ state_attr('sensor.academic_course_data', 'summary') }}
+  - **Generated At:** {{ state_attr('sensor.academic_course_data', 'generated_at') }}
+
+  ## Detailed Courses
+  - **API Endpoint:** `GET /api/academic/courses`
+  - **Sensor:** `sensor.academic_courses_detailed`
+  - **Value:** {{ states('sensor.academic_courses_detailed') }}
+  - **Courses Count:** {{ state_attr('sensor.academic_courses_detailed', 'courses') | length if state_attr('sensor.academic_courses_detailed', 'courses') else 0 }}
+  - **Last Updated:** {{ state_attr('sensor.academic_courses_detailed', 'last_updated') }}
+
+  ## Enhanced Assignments
+  - **API Endpoint:** `GET /api/academic/assignments`
+  - **Sensor:** `sensor.academic_assignments_enhanced`
+  - **Value:** {{ states('sensor.academic_assignments_enhanced') }}
+  - **Assignments Count:** {{ state_attr('sensor.academic_assignments_enhanced', 'assignments') | length if state_attr('sensor.academic_assignments_enhanced', 'assignments') else 0 }}
+  - **Urgency Stats:** {{ state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') }}
+
+  ## Enhanced Content
+  - **API Endpoint:** `GET /api/academic/content`
+  - **Sensor:** `sensor.academic_content_enhanced`
+  - **Value:** {{ states('sensor.academic_content_enhanced') }}
+  - **Content Items:** {{ state_attr('sensor.academic_content_enhanced', 'content_items') | length if state_attr('sensor.academic_content_enhanced', 'content_items') else 0 }}
+  - **Quality Scores:** {{ state_attr('sensor.academic_content_enhanced', 'quality_scores') }}
+
+  ## System Statistics
+  - **API Endpoint:** `GET /api/academic/stats`
+  - **Sensor:** `sensor.academic_system_statistics`
+  - **Value:** {{ states('sensor.academic_system_statistics') }}
+  - **Overall Stats:** {{ state_attr('sensor.academic_system_statistics', 'overall_stats') }}
+
+  ## AI Analysis (Enhanced v2.2)
+  - **API Endpoint:** `GET /api/academic/ai-analysis`
+  - **Sensor:** `sensor.academic_ai_analysis`
+  - **Value:** {{ states('sensor.academic_ai_analysis') }}
+  - **Status:** {{ state_attr('sensor.academic_ai_analysis', 'status') }}
+  - **Coverage:** {{ states('sensor.academic_ai_analysis_coverage') }}% analyzed
+  - **Global AI Statistics:** {{ state_attr('sensor.academic_ai_analysis', 'global_ai_statistics') }}
+  - **Age (hours):** {{ state_attr('sensor.academic_ai_analysis', 'age_hours') }}
+
+  ## Schoology Course Content
+  - **API Endpoint:** `GET /api/academic/data` (schoology_courses attribute)
+  - **Sensor:** `sensor.schoology_course_content`
+  - **Value:** {{ states('sensor.schoology_course_content') }}
+  - **Courses:** {{ state_attr('sensor.schoology_course_content', 'schoology_courses') | length if state_attr('sensor.schoology_course_content', 'schoology_courses') else 0 }}
+
+  ## 🆕 Quest Management (API v2.4)
+  - **Quest List Endpoint:** `GET /api/academic/quest-list`
+  - **Individual Quest:** `GET /api/academic/quest-item/<id>`
+  - **Update Quest:** `PUT /api/academic/quest-item/<id>`
+  - **Delete Quest:** `DELETE /api/academic/quest-item/<id>`
+  - **Features:** Parent-curated focus list, status tracking, due dates, estimated time
+  - **Status:** ⚠️ **NOT IMPLEMENTED** - Missing sensors and REST configuration
+
+  ---
+
+  ## Individual Course Grade Sensors
+
+  ### Environmental Science
+  - **Sensor:** `sensor.environmental_science_grade`
+  - **Grade:** {{ states('sensor.environmental_science_grade') }}
+  - **Trend:** {{ state_attr('sensor.environmental_science_grade', 'grade_trend') }}
+  - **Theme:** {{ state_attr('sensor.environmental_science_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.environmental_science_next_assignment') }}
+
+  ### Math
+  - **Sensor:** `sensor.math_grade`
+  - **Grade:** {{ states('sensor.math_grade') }}
+  - **Theme:** {{ state_attr('sensor.math_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.math_next_assignment') }}
+
+  ### Social Studies
+  - **Sensor:** `sensor.social_studies_grade`
+  - **Grade:** {{ states('sensor.social_studies_grade') }}
+  - **Theme:** {{ state_attr('sensor.social_studies_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.social_studies_next_assignment') }}
+
+  ### Spanish
+  - **Sensor:** `sensor.spanish_grade`
+  - **Grade:** {{ states('sensor.spanish_grade') }}
+  - **Theme:** {{ state_attr('sensor.spanish_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.spanish_next_assignment') }}
+
+  ### PE
+  - **Sensor:** `sensor.pe_grade`
+  - **Grade:** {{ states('sensor.pe_grade') }}
+  - **Theme:** {{ state_attr('sensor.pe_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.pe_next_assignment') }}
+
+  ---
+
+  ## Summary Template Sensors
+
+  ### System Status
+  - **Sensor:** `sensor.academic_system_status`
+  - **Status:** {{ states('sensor.academic_system_status') }}
+  - **API Health:** {{ state_attr('sensor.academic_system_status', 'api_health') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_system_status', 'total_courses') }}
+  - **Last Update:** {{ state_attr('sensor.academic_system_status', 'last_update') }}
+
+  ### Missing Assignments
+  - **Sensor:** `sensor.academic_total_missing_assignments`
+  - **Count:** {{ states('sensor.academic_total_missing_assignments') }}
+
+  ### Courses with Grades
+  - **Sensor:** `sensor.academic_courses_with_grades`
+  - **Count:** {{ states('sensor.academic_courses_with_grades') }}
+
+  ---
+
+  ## AI Analysis Template Sensors
+
+  ### Overall Assessment
+  - **Sensor:** `sensor.academic_overall_assessment`
+  - **Assessment:** {{ states('sensor.academic_overall_assessment') }}
+
+  ### Top Achievement
+  - **Sensor:** `sensor.academic_top_achievement`
+  - **Achievement:** {{ states('sensor.academic_top_achievement') }}
+
+  ### Priority Focus
+  - **Sensor:** `sensor.academic_priority_focus`
+  - **Focus Area:** {{ states('sensor.academic_priority_focus') }}
+
+  ### Assignment Counts
+  - **Missing Count:** `sensor.academic_missing_assignments_count` = {{ states('sensor.academic_missing_assignments_count') }}
+  - **Current Count:** `sensor.academic_current_assignments_count` = {{ states('sensor.academic_current_assignments_count') }}
+
+  ### Study Question
+  - **Sensor:** `sensor.academic_study_question_of_the_day`
+  - **Question:** {{ states('sensor.academic_study_question_of_the_day') }}
+  - **Subject:** {{ state_attr('sensor.academic_study_question_of_the_day', 'subject') }}
+
+  ---
+
+  ## Performance Analytics
+
+  ### Course Performance
+  - **Sensor:** `sensor.academic_course_performance_summary`
+  - **Average:** {{ states('sensor.academic_course_performance_summary') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_course_performance_summary', 'total_courses') }}
+
+  ### Engagement Score
+  - **Sensor:** `sensor.academic_engagement_score`
+  - **Score:** {{ states('sensor.academic_engagement_score') }}
+  - **Participation Rate:** {{ state_attr('sensor.academic_engagement_score', 'participation_rate') }}%
+
+  ### Assignment Analytics
+  - **High Priority:** `sensor.academic_high_priority_assignments` = {{ states('sensor.academic_high_priority_assignments') }}
+  - **Urgency Summary:** `sensor.academic_assignment_urgency_summary` = {{ states('sensor.academic_assignment_urgency_summary') }}
+    - Critical: {{ state_attr('sensor.academic_assignment_urgency_summary', 'critical_count') }}
+    - High: {{ state_attr('sensor.academic_assignment_urgency_summary', 'high_count') }}
+    - Medium: {{ state_attr('sensor.academic_assignment_urgency_summary', 'medium_count') }}
+    - Low: {{ state_attr('sensor.academic_assignment_urgency_summary', 'low_count') }}
+
+  ### Content Quality
+  - **Sensor:** `sensor.academic_content_quality_score`
+  - **Score:** {{ states('sensor.academic_content_quality_score') }}
+  - **AI Analyzed Items:** {{ state_attr('sensor.academic_content_quality_score', 'ai_analyzed_items') }}
+
+  ### Performance Trend
+  - **Sensor:** `sensor.academic_performance_trend`
+  - **Trend:** {{ states('sensor.academic_performance_trend') }}
+  - **Grade Trend:** {{ state_attr('sensor.academic_performance_trend', 'grade_trend') }}
+  - **Prediction:** {{ state_attr('sensor.academic_performance_trend', 'prediction') }}
+
+  ---
+
+  ## API v2.1 Enhanced Features
+
+  ### PowerSchool Data Quality
+  - **PowerSchool Assignments:** `sensor.academic_powerschool_assignments` = {{ states('sensor.academic_powerschool_assignments') }}
+  - **Total Points Available:** {{ state_attr('sensor.academic_powerschool_assignments', 'total_points_possible') }}
+  - **Average Points by Course:** {{ state_attr('sensor.academic_powerschool_assignments', 'avg_points_breakdown') }}
+
+  ### Data Quality Assessment
+  - **Overall Quality:** `sensor.academic_data_quality_status` = {{ states('sensor.academic_data_quality_status') }}
+  - **Database Assignments:** {{ state_attr('sensor.academic_data_quality_status', 'database_assignments') }}
+  - **Database Content Items:** {{ state_attr('sensor.academic_data_quality_status', 'database_content_items') }}
+  - **Database Courses:** {{ state_attr('sensor.academic_data_quality_status', 'database_courses') }}
+  - **API Version:** {{ state_attr('sensor.academic_data_quality_status', 'api_version') }}
+  - **AI Coverage:** {{ states('sensor.academic_ai_analysis_coverage') }}% of content analyzed
+  - **Data Sources:** {{ state_attr('sensor.academic_data_quality_status', 'data_sources') }}
+
+  ### New Assignment Structure
+  - **Comprehensive Assignments:** Available in `/api/academic/data` endpoint
+  - **Assignment Fields:** assignment, due_date, status, points, avg_points_per_assignment, source, notes, link, course, category
+  - **Status Values:** Missing, Late, Incomplete, Coming Up, Ungraded, Completed
+  - **Source Values:** Powerschool, Schoology recursive_material, Schoology class_notes, Schoology agenda
+  - **Points Data:** Now includes earned points and proper averages
+
+  ## API Configuration
+  - **Base URL:** `http://192.168.1.XXX:5003`
+  - **Authentication:** Bearer Token (`academic_api_key_123`)
+  - **Scan Intervals:**
+    - Health: 60s
+    - Course Data: 120s
+    - Courses Detailed: 900s (15min)
+    - Assignments Enhanced: 600s (10min)
+    - Content Enhanced: 1800s (30min)
+    - System Statistics: 1200s (20min)
+    - AI Analysis: 1800s (30min)
+
+  ---
+
+  ## Enhanced AI Features (v2.2)
+
+  ### AI Analysis Coverage
+  - **Sensor:** `sensor.academic_ai_analysis_coverage`
+  - **Coverage:** {{ states('sensor.academic_ai_analysis_coverage') }}%
+  - **Description:** Percentage of academic content analyzed by AI
+
+  ### AI High Priority Content
+  - **Sensor:** `sensor.academic_ai_high_priority_content`
+  - **Content:** {{ states('sensor.academic_ai_high_priority_content') }}
+  - **Description:** AI-identified high-priority educational content
+
+  ### AI Read Time Estimation
+  - **Sensor:** `sensor.academic_ai_read_time_total`
+  - **Total Time:** {{ states('sensor.academic_ai_read_time_total') }}
+  - **Description:** AI-estimated total reading time for all content
+
+  ### AI Priority Course Recommendation
+  - **Sensor:** `sensor.academic_ai_top_priority_course`
+  - **Recommendation:** {{ states('sensor.academic_ai_top_priority_course') }}
+  - **Description:** AI-recommended course requiring immediate attention
+
+  ### Course-Specific AI Analysis
+  - **Environmental Science:** `sensor.academic_environmental_science_ai_summary` = {{ states('sensor.academic_environmental_science_ai_summary') }}
+  - **AI-Enabled Courses:** `sensor.academic_course_ai_summary_status` = {{ states('sensor.academic_course_ai_summary_status') }}
+
+  ## Version Information
+  - **API Version:** 2.4 (January 23, 2025)
+  - **Key Features:** Quest Management API, parent-curated focus list, enhanced quest attributes
+  - **Quality Improvements:** Clean Home Assistant integration, robust date parsing, consistent data
+  - **AI Enhancement:** Content prioritization, educational value assessment, personalized recommendations
+  - **Data Status:** ✅ Complete and Validated (33 assignments, 32 content items, 6 courses)
+  - **Missing Features:** ⚠️ Quest Management sensors not implemented in Home Assistant package
+
+  ## 🛠️ Required Updates for Full v2.4 Alignment:
+  1. **Add Quest Management REST sensors** - `/api/academic/quest-list` endpoint
+  2. **Add Quest template sensors** - Quest count, status tracking, due dates
+  3. **Add Quest management automations** - Notifications, status updates
+  4. **Add Quest dashboard cards** - Parent interface for quest management
+
+  *Last checked: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}*

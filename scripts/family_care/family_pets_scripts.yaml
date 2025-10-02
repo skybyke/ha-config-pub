@@ -68,7 +68,7 @@ dogs_last_fed:
     target:
       entity_id: input_datetime.dogs_last_fed
     data:
-      datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+      timestamp: "{{ now().timestamp() }}"
   - service: logbook.log
     data:
       name: Pet Care
@@ -92,6 +92,23 @@ test_dogs_feeding_system:
         title: "✅ Dogs Feeding Test Complete"
         message: "Dogs last fed timestamp should now be updated. Check input_datetime.dogs_last_fed entity."
         notification_id: dogs_feeding_test_complete
+
+debug_dog_container_sensor:
+  alias: Debug Dog Container Sensor
+  description: Check the current state and recent history of the dog container sensor
+  sequence:
+    - service: persistent_notification.create
+      data:
+        title: "🔍 Dog Container Sensor Debug"
+        message: |
+          Current sensor state: {{ states('binary_sensor.dog_food_container_contact') }}
+          Last changed: {{ state_attr('binary_sensor.dog_food_container_contact', 'last_changed') }}
+          Device class: {{ state_attr('binary_sensor.dog_food_container_contact', 'device_class') }}
+          Friendly name: {{ state_attr('binary_sensor.dog_food_container_contact', 'friendly_name') }}
+
+          Automation status: {{ states('automation.dogs_were_fed') }}
+          Last triggered: {{ state_attr('automation.dogs_were_fed', 'last_triggered') }}
+        notification_id: debug_dog_sensor
 
 
 Child_medicine_morning_taken:

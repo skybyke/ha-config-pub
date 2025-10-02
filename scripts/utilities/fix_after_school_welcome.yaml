@@ -1,0 +1,31 @@
+fix_after_school_welcome:
+  alias: "Fix After School Welcome Phase"
+  icon: mdi:home-heart
+  description: "Manually activate after school routine for Welcome phase"
+  sequence:
+    # Activate the after school routine
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.after_school_active
+
+    # Set screentime mode to Default for Welcome phase
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.screentime_mode
+      data:
+        option: "Default"
+
+    # Ensure no manual override is set
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.after_school_phase_override
+      data:
+        option: "Auto"
+
+    # Reset task completion flags to ensure clean state
+    - service: input_boolean.turn_off
+      target:
+        entity_id:
+          - input_boolean.after_school_homework_complete
+          - input_boolean.after_school_chores_complete
+          - input_boolean.after_school_parent_review_requested

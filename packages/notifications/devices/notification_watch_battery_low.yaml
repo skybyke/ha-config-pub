@@ -1,0 +1,116 @@
+# =============================================================================
+# WATCH BATTERY LOW NOTIFICATION PACKAGE
+# =============================================================================
+# Low battery notification for Child's watch at 20%
+# Sends notification to User when watch battery reaches 20%
+# =============================================================================
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  Child_watch_20_percent_notified:
+    name: "Child Watch 20% Notification Sent"
+    icon: mdi:watch-vibrate
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  watch_battery_20_percent_reminder:
+    alias: "Watch Battery 20% Reminder"
+    description: "Send notification when watch battery reaches 20%"
+    sequence:
+      - service: script.notify_User
+        data:
+          title: "🔋 Child's Watch Battery Low"
+          message: "Child's watch battery is at {{ states('sensor.Childs_watch_ic3_battery') | default('unknown') }}%. Consider charging soon."
+          data:
+            tag: "watch_battery_20"
+            priority: "default"
+            actions:
+              - action: "WATCH_CHARGING_20"
+                title: "🔌 Charging now"
+              - action: "WATCH_OK_20"
+                title: "✅ OK"
+
+      - service: logbook.log
+        data:
+          name: "Watch Battery"
+          message: "20% watch battery notification sent - {{ states('sensor.Childs_watch_ic3_battery') }}%"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Send 20% battery notification
+  - id: watch_battery_20_percent_alert
+    alias: "Watch Battery - 20% Alert"
+    description: "Send notification when Child's watch battery reaches 20%"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.Childs_watch_ic3_battery
+        below: 20
+        for: "00:01:00"
+    condition:
+      - condition: state
+        entity_id: input_boolean.Child_watch_20_percent_notified
+        state: 'off'
+      - condition: time
+        after: '07:00:00'
+        before: '22:00:00'
+    action:
+      - service: input_boolean.turn_on
+        entity_id: input_boolean.Child_watch_20_percent_notified
+      - service: script.watch_battery_20_percent_reminder
+
+  # Handle notification responses
+  - id: watch_battery_20_percent_responses
+    alias: "Watch Battery 20% - Handle Responses"
+    description: "Process responses from 20% watch battery notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "WATCH_CHARGING_20"
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "WATCH_OK_20"
+    action:
+      - service: notify.mobile_app_device
+        data:
+          message: "✅ Watch battery notification acknowledged"
+          data:
+            tag: "watch_confirmation_20"
+
+  # Reset notification flag when battery recovers above 30% or when charging
+  - id: watch_battery_20_percent_reset
+    alias: "Watch Battery 20% - Reset When Recovered"
+    description: "Reset 20% notification flag when battery recovers"
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.Childs_watch_ic3_battery
+        above: 30
+    condition:
+      - condition: state
+        entity_id: input_boolean.Child_watch_20_percent_notified
+        state: 'on'
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_watch_20_percent_notified
+      - service: logbook.log
+        data:
+          name: "Watch Battery"
+          message: "20% notification flag reset - battery recovered to {{ states('sensor.Childs_watch_ic3_battery') }}%"
+
+  # Daily reset at midnight to allow re-notification
+  - id: watch_battery_20_percent_daily_reset
+    alias: "Watch Battery 20% - Daily Reset"
+    description: "Daily reset of 20% notification flag"
+    trigger:
+      - platform: time
+        at: "00:00:00"
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.Child_watch_20_percent_notified

@@ -22,7 +22,7 @@
         },
         {
           "role": "user",
-          "content": "Family Status: {{ states | selectattr('domain', 'eq', 'person') | selectattr('state', 'ne', 'unknown') | list | count }} family members tracked. Weather: {{ state_attr('weather.tomorrow_io_home_daily', 'temperature') }}°F, {{ states('weather.tomorrow_io_home_daily') }}. Screentime remaining: {{ states('sensor.screentime_remaining') }} minutes. People home: {{ expand('group.family') | selectattr('state', 'eq', 'home') | list | count }}/{{ expand('group.family') | list | count }}."
+          "content": "Family Status: {{ states | selectattr('domain', 'eq', 'person') | selectattr('state', 'ne', 'unknown') | list | count }} family members tracked. Weather: {{ state_attr('weather.tomorrow_io_home_daily', 'temperature') }}°F, {{ states('weather.tomorrow_io_home_daily') }}. Screentime remaining: {{ states('sensor.screentime_remaining_today') }} minutes. People home: {{ expand('group.family') | selectattr('state', 'eq', 'home') | list | count }}/{{ expand('group.family') | list | count }}."
         }
       ],
       "max_tokens": 150,

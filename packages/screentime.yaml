@@ -44,7 +44,6 @@ input_select:
       - Default
       - Blocked
       - Granted
-    initial: Default
     icon: mdi:television
 
 # ------------------------------------------------------------------------------
@@ -107,7 +106,7 @@ group:
   screentime_controlled_devices_tv:
     name: "Screen Time Controlled TV Devices"
     entities:
-      - media_player.tv_downstairs       
+      - media_player.tv_downstairs_lg
       - media_player.tv_upstairs       
       
   screentime_controlled_devices_gaming:
@@ -226,8 +225,23 @@ template:
       - name: "TV Downstairs Active"
         unique_id: tv_downstairs_active
         state: >-
-          {% set media_state = states('media_player.tv_downstairs') %}
-          {{ media_state not in ['off', 'unknown', 'unavailable'] }}
+          {% set media_state = states('media_player.tv_downstairs_lg') %}
+          {% set source = state_attr('media_player.tv_downstairs_lg', 'source') %}
+          {% set media_title = state_attr('media_player.tv_downstairs_lg', 'media_title') %}
+          {% set volume_level = state_attr('media_player.tv_downstairs_lg', 'volume_level') %}
+
+          {# TV is active if media player is on/playing/paused/idle and not just standby #}
+          {% if media_state in ['on', 'playing', 'paused', 'idle'] %}
+            {{ true }}
+          {# Also consider active if there's meaningful source/content info #}
+          {% elif media_state not in ['off', 'unknown', 'unavailable'] %}
+            {{ (source is not none and source not in ['', 'unknown', none]) or
+               (media_title is not none and media_title not in ['', 'unknown', none]) or
+               (volume_level is not none and volume_level > 0) }}
+          {# Default: inactive #}
+          {% else %}
+            {{ false }}
+          {% endif %}
         icon: >
           {% if is_state('binary_sensor.tv_downstairs_active', 'on') %}
             mdi:television
@@ -235,8 +249,27 @@ template:
             mdi:television-off
           {% endif %}
         attributes:
-          media_player_state: "{{ states('media_player.tv_downstairs') }}"
-          last_changed: "{{ states.media_player.tv_downstairs.last_changed if states.media_player.tv_downstairs else 'unknown' }}"
+          media_player_state: "{{ states('media_player.tv_downstairs_lg') }}"
+          source: "{{ state_attr('media_player.tv_downstairs_lg', 'source') }}"
+          media_title: "{{ state_attr('media_player.tv_downstairs_lg', 'media_title') }}"
+          volume_level: "{{ state_attr('media_player.tv_downstairs_lg', 'volume_level') }}"
+          detection_reason: >
+            {% set media_state = states('media_player.tv_downstairs_lg') %}
+            {% set source = state_attr('media_player.tv_downstairs_lg', 'source') %}
+            {% set media_title = state_attr('media_player.tv_downstairs_lg', 'media_title') %}
+            {% set volume_level = state_attr('media_player.tv_downstairs_lg', 'volume_level') %}
+            {% if media_state in ['on', 'playing', 'paused', 'idle'] %}
+              Media player active state: {{ media_state }}
+            {% elif source is not none and source not in ['', 'unknown', none] %}
+              Active source: {{ source }}
+            {% elif media_title is not none and media_title not in ['', 'unknown', none] %}
+              Active content: {{ media_title }}
+            {% elif volume_level is not none and volume_level > 0 %}
+              Volume detected: {{ volume_level }}
+            {% else %}
+              No activity detected (state: {{ media_state }})
+            {% endif %}
+          last_changed: "{{ states.media_player.tv_downstairs_lg.last_changed if states.media_player.tv_downstairs_lg else 'unknown' }}"
 
       - name: "TV Upstairs Active"
         unique_id: tv_upstairs_active
@@ -248,22 +281,20 @@ template:
           {% set media_title = state_attr('media_player.tv_upstairs_sts', 'media_title') %}
           {% set power = states('sensor.upstairs_tv_outlet_power') | float(0) %}
 
-          {# TV is active if it's on AND any of these conditions are true: #}
-          {# 1. Power consumption > 95W (raised threshold for bright art mode) #}
-          {# 2. Art mode is explicitly off #}
-          {# 3. Channel name is NOT 'art' AND exists (when art_mode attribute missing) #}
-          {# 4. Source indicates active input (HDMI, streaming app, etc) #}
-          {# 5. Media title exists and isn't art-related #}
-          {# Note: Art mode can use up to 85W in bright rooms, active viewing typically 100W+ #}
-
-          {{ media_state == 'on' and (
-               power > 95 or
-               (art_mode_status is not none and art_mode_status == 'off') or
-               (channel_name not in ['art', 'unknown', 'unavailable', none, ''] and channel_name != 'art') or
-               (source is not none and source not in ['', 'TV', 'art', none] and 'art' not in source | lower) or
-               (media_title is not none and media_title != '' and 'art' not in media_title | lower)
-             )
-          }}
+          {# PRIORITY 1: If art mode status is available and "on", TV is DEFINITELY inactive #}
+          {% if art_mode_status is not none and art_mode_status == 'on' %}
+            false
+          {# PRIORITY 2: TV is only active if media player is on AND not in art mode AND meets other criteria #}
+          {% elif media_state == 'on' and (art_mode_status is none or art_mode_status != 'on') %}
+            {{ power > 110 or
+               (art_mode_status is not none and art_mode_status == 'off' and power > 90) or
+               (channel_name not in ['art', 'unknown', 'unavailable', none, ''] and channel_name != 'art' and power > 90) or
+               (source is not none and source not in ['', 'TV', 'art', none] and 'art' not in source | lower and power > 90) or
+               (media_title is not none and media_title != '' and 'art' not in media_title | lower and power > 90) }}
+          {# Default: inactive #}
+          {% else %}
+            false
+          {% endif %}
         icon: >
           {% if is_state('binary_sensor.tv_upstairs_active', 'on') %}
             mdi:television
@@ -281,16 +312,18 @@ template:
             {% set power = states('sensor.upstairs_tv_outlet_power') | float(0) %}
             {% set art_mode_status = state_attr('media_player.tv_upstairs_sts', 'art_mode_status') %}
             {% set channel_name = states('sensor.tv_upstairs_tv_channel_name') | lower %}
-            {% if power > 95 %}
+            {% if art_mode_status == 'on' %}
+              Art mode is ON - Definitely inactive ({{ power }}W)
+            {% elif power > 110 %}
               High power usage ({{ power }}W) - Active viewing
-            {% elif art_mode_status == 'off' %}
-              Art mode is explicitly off
-            {% elif channel_name not in ['art', 'unknown', 'unavailable', none, ''] and channel_name != 'art' %}
-              Active channel: {{ channel_name }}
-            {% elif 80 < power <= 95 %}
-              Moderate power ({{ power }}W) - Possibly bright art mode
+            {% elif art_mode_status == 'off' and power > 90 %}
+              Art mode OFF + moderate power ({{ power }}W) - Active
+            {% elif channel_name not in ['art', 'unknown', 'unavailable', none, ''] and channel_name != 'art' and power > 90 %}
+              Active channel: {{ channel_name }} + power ({{ power }}W)
+            {% elif 95 < power <= 110 %}
+              Moderate power ({{ power }}W) - Likely bright art mode
             {% else %}
-              Other indicators or low power ({{ power }}W)
+              Low power or no active indicators ({{ power }}W)
             {% endif %}
           last_changed: "{{ states.media_player.tv_upstairs_sts.last_changed if states.media_player.tv_upstairs_sts else 'unknown' }}"
 
@@ -646,104 +679,9 @@ automation:
         data:
           device_entity: switch.nintendo_switch_parental_controls
 
-  - alias: "Screentime Enforcer"
-    id: '1756083703803'
-    description: "Comprehensive screentime enforcement across all devices per user requirements"
-    mode: single
-    triggers:
-      # WHEN: TV upstairs changes to active
-      - entity_id: binary_sensor.tv_upstairs_active
-        from: 'off'
-        to: 'on'
-        trigger: state
-        id: tv_upstairs_active
-      # WHEN: TV downstairs is turned on
-      - entity_id: media_player.tv_downstairs
-        to: 'on'
-        trigger: state
-        id: tv_downstairs_on
-      # WHEN: screentime remaining reaches 0
-      - entity_id: sensor.screentime_remaining_today
-        to: '0'
-        trigger: state
-        id: screentime_exhausted
-      # Periodic check every minute to catch edge cases
-      - trigger: time_pattern
-        minutes: /1
-        id: periodic_check
-    conditions:
-      # IF: screentime_remaining_today < 1 OR screentime_mode = 'Blocked' OR screentime_available = off
-      - condition: or
-        conditions:
-          - condition: numeric_state
-            entity_id: sensor.screentime_remaining_today
-            below: 1
-          - condition: state
-            entity_id: input_select.screentime_mode
-            state: 'Blocked'
-          - condition: state
-            entity_id: binary_sensor.screentime_available
-            state: 'off'
-    actions:
-      - choose:
-          # THEN: If TV upstairs is active, send power key
-          - conditions:
-              - condition: or
-                conditions:
-                  # Direct trigger from upstairs TV turning active
-                  - condition: trigger
-                    id: tv_upstairs_active
-                  # Periodic/exhausted check when upstairs TV is currently active
-                  - condition: and
-                    conditions:
-                      - condition: trigger
-                        id:
-                          - periodic_check
-                          - screentime_exhausted
-                      - condition: state
-                        entity_id: binary_sensor.tv_upstairs_active
-                        state: 'on'
-            sequence:
-              - service: samsungtv_smart.set_art_mode
-                data:
-                  entity_id: media_player.tv_upstairs_sts
-              - action: system_log.write
-                data:
-                  level: info
-                  message: 'Screentime Enforced: TV Upstairs set to art mode (trigger: {{ trigger.id }})'
-          # THEN: If TV downstairs is active, turn it off
-          - conditions:
-              - condition: or
-                conditions:
-                  # Direct trigger from downstairs TV turning on
-                  - condition: trigger
-                    id: tv_downstairs_on
-                  # Periodic/exhausted check when downstairs TV is currently on
-                  - condition: and
-                    conditions:
-                      - condition: trigger
-                        id:
-                          - periodic_check
-                          - screentime_exhausted
-                      - condition: or
-                        conditions:
-                          - condition: state
-                            entity_id: media_player.tv_downstairs
-                            state: 'on'
-                          - condition: state
-                            entity_id: media_player.tv_downstairs
-                            state: 'playing'
-            sequence:
-              - action: media_player.turn_off
-                target:
-                  entity_id: media_player.tv_downstairs
-              - action: system_log.write
-                data:
-                  level: info
-                  message: 'Screentime Enforced: TV Downstairs turned off (trigger: {{ trigger.id }})'
+  # REMOVED: Screentime Enforcer automation moved to automations.yaml due to package loading issues
+  # The full automation now lives in automations.yaml with ID '1756083703803'
 
-
-      
   # ============ TRACKING AUTOMATIONS ============
   
   - alias: "Screentime Tracking - TV Upstairs Active"
@@ -753,13 +691,13 @@ automation:
         minutes: "/1"  # Check every minute
     condition:
       - condition: state
-        entity_id: media_player.tv_upstairs
-        state: "Active"
+        entity_id: binary_sensor.tv_upstairs_active
+        state: "on"
     action:
       - service: script.screentime_increment_tv
         data:
           location: upstairs
-          
+
   - alias: "Screentime Tracking - TV Downstairs Active"
     id: screentime_track_tv_downstairs
     trigger:
@@ -767,7 +705,7 @@ automation:
         minutes: "/1"  # Check every minute
     condition:
       - condition: state
-        entity_id: media_player.tv_downstairs
+        entity_id: binary_sensor.tv_downstairs_active
         state: "on"
     action:
       - service: script.screentime_increment_tv

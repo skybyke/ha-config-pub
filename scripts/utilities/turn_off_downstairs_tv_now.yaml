@@ -1,0 +1,12 @@
+turn_off_downstairs_tv_now:
+  alias: "Turn Off Downstairs TV Now"
+  description: "Immediately turn off the downstairs TV"
+  icon: mdi:television-off
+  sequence:
+    - action: media_player.turn_off
+      target:
+        entity_id: media_player.tv_downstairs_lg
+    - action: persistent_notification.create
+      data:
+        title: "TV Turned Off"
+        message: "Downstairs TV has been turned off manually"

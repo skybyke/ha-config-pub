@@ -1,0 +1,1449 @@
+type: sections
+max_columns: 3
+title: Academic Hub
+path: academics
+sections:
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 12
+        content: >
+          {% set api_health = states('sensor.academic_api_health') %} {% set
+          system_health = states('sensor.academic_system_health') %} {% set
+          service_status = states('sensor.academic_service_status') %} {% set
+          data_quality = states('sensor.academic_data_quality_status') %} {% set
+          total_courses = state_attr('sensor.academic_course_data',
+          'total_courses') | int(0) %} {% set ai_coverage =
+          states('sensor.academic_ai_analysis_coverage') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-purple-600/10"></div>
+
+            <div class="flex items-center justify-between relative z-10">
+              <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:school" class="text-white text-3xl"></ha-icon>
+                </div>
+                <div>
+                  <h1 class="text-4xl font-bold text-white">Academic Hub</h1>
+                  <p class="text-gray-400 text-lg">Learning Lens API v2.5 • {{ total_courses }} Courses • {{ ai_coverage }}% AI Analyzed</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div class="text-center bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                  <div class="text-sm text-gray-400">System Health</div>
+                  <div class="text-xl font-bold {{ 'text-green-400' if system_health == 'Excellent' else ('text-yellow-400' if system_health == 'Good' else 'text-red-400') }}">
+                    {{ system_health }}
+                  </div>
+                </div>
+                <div class="text-center bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                  <div class="text-sm text-gray-400">API Status</div>
+                  <div class="text-xl font-bold {{ 'text-green-400' if api_health == 'healthy' else 'text-red-400' }}">
+                    {{ api_health.title() }}
+                  </div>
+                </div>
+                <div class="text-center bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                  <div class="text-sm text-gray-400">Data Quality</div>
+                  <div class="text-xl font-bold {{ 'text-green-400' if data_quality == 'Excellent' else ('text-yellow-400' if data_quality == 'Good' else 'text-orange-400') }}">
+                    {{ data_quality }}
+                  </div>
+                </div>
+                <div class="text-center bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                  <div class="text-sm text-gray-400">Services</div>
+                  <div class="text-xl font-bold {{ 'text-green-400' if service_status == 'operational' else 'text-red-400' }}">
+                    {{ service_status.title() }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_api_health
+          - sensor.academic_system_health
+          - sensor.academic_service_status
+          - sensor.academic_data_quality_status
+          - sensor.academic_course_data
+          - sensor.academic_ai_analysis_coverage
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 8
+        content: >
+          {% set courses = state_attr('sensor.academic_course_data',
+          'academic_courses') %} {% set grades_data =
+          state_attr('sensor.academic_grades_overview', 'grades') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-green-600/10 via-transparent to-emerald-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:school" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-3xl font-bold text-white">Course Grades</h2>
+                <p class="text-gray-400 text-lg">Current academic performance across all subjects</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              {% for course_name in ['Environmental Science', 'Math', 'Social Studies', 'Spanish', 'PE', 'Advisory'] %}
+                {% if courses and course_name in courses %}
+                  {% set course = courses[course_name] %}
+                  {% set grade = course.current_grade | default('N/A') %}
+                  {% set trend = course.grade_trend | default('stable') %}
+                  {% set icon = 'mdi:leaf' if course_name == 'Environmental Science' else
+                                ('mdi:calculator' if course_name == 'Math' else
+                                ('mdi:earth' if course_name == 'Social Studies' else
+                                ('mdi:translate' if course_name == 'Spanish' else
+                                ('mdi:run' if course_name == 'PE' else 'mdi:account-group')))) %}
+                  {% set grade_color = 'text-green-400' if grade in ['A', 'A+', 'A-'] else
+                                       ('text-blue-400' if grade in ['B+', 'B', 'B-'] else
+                                       ('text-yellow-400' if grade in ['C+', 'C', 'C-'] else
+                                       ('text-orange-400' if grade in ['D+', 'D', 'D-'] else 'text-gray-400'))) %}
+
+                  <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 hover:bg-white/10 transition-all duration-200">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-4">
+                        <ha-icon icon="{{ icon }}" class="text-blue-400 text-2xl"></ha-icon>
+                        <div>
+                          <div class="text-white font-semibold text-lg">{{ course_name }}</div>
+                          <div class="text-sm text-gray-400">
+                            {% if course.current_theme and course.current_theme != 'No Theme' %}
+                              {{ course.current_theme | truncate(40) }}
+                            {% else %}
+                              Current coursework
+                            {% endif %}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center space-x-4">
+                        <div class="text-center">
+                          <div class="text-3xl font-bold {{ grade_color }}">{{ grade }}</div>
+                          <div class="text-xs text-gray-500">Grade</div>
+                        </div>
+                        {% if trend == 'trending up' %}
+                          <ha-icon icon="mdi:trending-up" class="text-green-400 text-2xl"></ha-icon>
+                        {% elif trend == 'trending down' %}
+                          <ha-icon icon="mdi:trending-down" class="text-red-400 text-2xl"></ha-icon>
+                        {% else %}
+                          <ha-icon icon="mdi:trending-neutral" class="text-gray-400 text-2xl"></ha-icon>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        entities:
+          - sensor.academic_course_data
+          - sensor.academic_grades_overview
+          - sensor.environmental_science_grade
+          - sensor.math_grade
+          - sensor.social_studies_grade
+          - sensor.spanish_grade
+          - sensor.pe_grade
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 4
+        content: >
+          {% set performance =
+          states('sensor.academic_course_performance_summary') %} {% set
+          engagement = states('sensor.academic_engagement_score') | int(0) %} {%
+          set content_quality = states('sensor.academic_content_quality_score')
+          | int(0) %} {% set trend = states('sensor.academic_performance_trend')
+          %} {% set missing_count =
+          states('sensor.academic_total_missing_assignments') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-amber-600/10 via-transparent to-orange-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:chart-line" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Performance</h2>
+                <p class="text-gray-400 text-sm">Key academic metrics</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              <!-- Average Grade -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Average Grade</span>
+                  <span class="text-2xl font-bold text-green-400">{{ performance }}</span>
+                </div>
+              </div>
+
+              <!-- Missing Assignments -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Missing Work</span>
+                  <span class="text-2xl font-bold {{ 'text-red-400' if missing_count > 0 else 'text-green-400' }}">{{ missing_count }}</span>
+                </div>
+              </div>
+
+              <!-- Engagement Score -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-gray-400 text-sm">Engagement</span>
+                  <span class="text-xl font-bold text-blue-400">{{ engagement }}%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-blue-400 h-2 rounded-full transition-all duration-500" style="width: {{ engagement }}%"></div>
+                </div>
+              </div>
+
+              <!-- Content Quality -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-gray-400 text-sm">Content Quality</span>
+                  <span class="text-xl font-bold text-purple-400">{{ content_quality }}%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-purple-400 h-2 rounded-full transition-all duration-500" style="width: {{ content_quality }}%"></div>
+                </div>
+              </div>
+
+              <!-- Performance Trend -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Trend</span>
+                  <div class="flex items-center space-x-2">
+                    {% if trend == 'improving' %}
+                      <ha-icon icon="mdi:trending-up" class="text-green-400 text-xl"></ha-icon>
+                      <span class="text-green-400 font-medium">Improving</span>
+                    {% elif trend == 'declining' %}
+                      <ha-icon icon="mdi:trending-down" class="text-red-400 text-xl"></ha-icon>
+                      <span class="text-red-400 font-medium">Declining</span>
+                    {% else %}
+                      <ha-icon icon="mdi:trending-neutral" class="text-gray-400 text-xl"></ha-icon>
+                      <span class="text-gray-400 font-medium">Stable</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_course_performance_summary
+          - sensor.academic_engagement_score
+          - sensor.academic_content_quality_score
+          - sensor.academic_performance_trend
+          - sensor.academic_total_missing_assignments
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 8
+        content: >
+          {% set assignments_data =
+          state_attr('sensor.academic_assignments_enhanced', 'assignments') %}
+          {% set powerschool_count =
+          states('sensor.academic_powerschool_assignments') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-cyan-600/10"></div>
+
+            <div class="flex items-center justify-between mb-6 relative z-10">
+              <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:clipboard-check-multiple" class="text-white text-2xl"></ha-icon>
+                </div>
+                <div>
+                  <h2 class="text-3xl font-bold text-white">Assignments</h2>
+                  <p class="text-gray-400 text-lg">Upcoming tasks and deadlines • {{ powerschool_count }} PowerSchool assignments</p>
+                </div>
+              </div>
+
+              <button class="px-4 py-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-lg transition-all duration-200 text-sm font-medium"
+                      onclick="hass.callService('homeassistant', 'update_entity', {entity_id: 'sensor.academic_assignments_enhanced'})">
+                <ha-icon icon="mdi:refresh" class="text-sm mr-1"></ha-icon>
+                Refresh
+              </button>
+            </div>
+
+            <div class="space-y-3 relative z-10 max-h-96 overflow-y-auto">
+              {% if assignments_data %}
+                {% for assignment in assignments_data[:12] %}
+                  {% set status_color = 'text-red-400' if assignment.status == 'Missing' else
+                                        ('text-yellow-400' if assignment.status == 'Late' else
+                                        ('text-blue-400' if assignment.status == 'Coming Up' else 'text-gray-400')) %}
+                  {% set urgency_color = 'border-red-500 bg-red-500/10' if assignment.urgency == 'high' or assignment.urgency_level == 'critical' else
+                                         ('border-yellow-500 bg-yellow-500/10' if assignment.urgency == 'medium' or assignment.urgency_level == 'high' else 'border-gray-500 bg-gray-500/10') %}
+
+                  <div class="rounded-xl p-4 border {{ urgency_color }} backdrop-blur-sm hover:bg-white/5 transition-all duration-200">
+                    <div class="flex items-start justify-between">
+                      <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                          <span class="text-white font-medium text-lg">{{ assignment.assignment | truncate(60) }}</span>
+                          <span class="text-xs px-2 py-1 rounded-full {{ status_color }} bg-opacity-20 border border-current">
+                            {{ assignment.status }}
+                          </span>
+                          {% if assignment.urgency_level %}
+                            <span class="text-xs px-2 py-1 rounded-full {{ 'text-red-400 bg-red-400/20' if assignment.urgency_level == 'critical' else
+                                        ('text-orange-400 bg-orange-400/20' if assignment.urgency_level == 'high' else
+                                        ('text-yellow-400 bg-yellow-400/20' if assignment.urgency_level == 'medium' else 'text-green-400 bg-green-400/20')) }}">
+                              {{ assignment.urgency_level }}
+                            </span>
+                          {% endif %}
+                        </div>
+                        <div class="flex items-center space-x-4 text-sm">
+                          <span class="text-gray-400">
+                            <ha-icon icon="mdi:book-open-variant" class="text-xs mr-1"></ha-icon>
+                            {{ assignment.course_name if assignment.course_name else assignment.course }}
+                          </span>
+                          <span class="text-gray-400">
+                            <ha-icon icon="mdi:calendar" class="text-xs mr-1"></ha-icon>
+                            {{ assignment.due_date }}
+                          </span>
+                          {% if assignment.points %}
+                            <span class="text-gray-400">
+                              <ha-icon icon="mdi:numeric" class="text-xs mr-1"></ha-icon>
+                              {{ assignment.points }} pts
+                            </span>
+                          {% endif %}
+                          {% if assignment.source %}
+                            <span class="text-xs px-2 py-1 rounded-full bg-gray-600 text-gray-300">
+                              {{ assignment.source }}
+                            </span>
+                          {% endif %}
+                        </div>
+                      </div>
+
+                      {% if assignment.days_until_due is defined %}
+                        <div class="text-center ml-4">
+                          <div class="text-sm text-gray-400">Days</div>
+                          <div class="text-xl font-bold {{ 'text-red-400' if assignment.days_until_due < 0 else ('text-yellow-400' if assignment.days_until_due <= 2 else 'text-green-400') }}">
+                            {{ assignment.days_until_due }}
+                          </div>
+                        </div>
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="text-center text-gray-400 py-8">
+                  <ha-icon icon="mdi:clipboard-check" class="text-6xl mb-4"></ha-icon>
+                  <div class="text-xl font-medium">No assignments available</div>
+                  <div class="text-sm">Assignment data will appear here when available</div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        entities:
+          - sensor.academic_assignments_enhanced
+          - sensor.academic_powerschool_assignments
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 4
+        content: >
+          {% set critical =
+          state_attr('sensor.academic_assignment_urgency_summary',
+          'critical_count') | int(0) %} {% set high =
+          state_attr('sensor.academic_assignment_urgency_summary', 'high_count')
+          | int(0) %} {% set medium =
+          state_attr('sensor.academic_assignment_urgency_summary',
+          'medium_count') | int(0) %} {% set low =
+          state_attr('sensor.academic_assignment_urgency_summary', 'low_count')
+          | int(0) %} {% set total = critical + high + medium + low %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-red-600/10 via-transparent to-orange-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:speedometer" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Urgency</h2>
+                <p class="text-gray-400 text-sm">Assignment priority breakdown</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 relative z-10">
+              <!-- Critical -->
+              <div class="bg-white/5 rounded-xl p-4 border border-red-500/30">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:alert-circle" class="text-red-400"></ha-icon>
+                    <span class="text-white font-medium">Critical</span>
+                  </div>
+                  <span class="text-2xl font-bold text-red-400">{{ critical }}</span>
+                </div>
+                {% if total > 0 %}
+                  <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div class="bg-red-400 h-2 rounded-full transition-all duration-500" style="width: {{ (critical / total * 100) | round(0) }}%"></div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- High -->
+              <div class="bg-white/5 rounded-xl p-4 border border-orange-500/30">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:alert" class="text-orange-400"></ha-icon>
+                    <span class="text-white font-medium">High</span>
+                  </div>
+                  <span class="text-2xl font-bold text-orange-400">{{ high }}</span>
+                </div>
+                {% if total > 0 %}
+                  <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div class="bg-orange-400 h-2 rounded-full transition-all duration-500" style="width: {{ (high / total * 100) | round(0) }}%"></div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Medium -->
+              <div class="bg-white/5 rounded-xl p-4 border border-yellow-500/30">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:alert-outline" class="text-yellow-400"></ha-icon>
+                    <span class="text-white font-medium">Medium</span>
+                  </div>
+                  <span class="text-2xl font-bold text-yellow-400">{{ medium }}</span>
+                </div>
+                {% if total > 0 %}
+                  <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div class="bg-yellow-400 h-2 rounded-full transition-all duration-500" style="width: {{ (medium / total * 100) | round(0) }}%"></div>
+                  </div>
+                {% endif %}
+              </div>
+
+              <!-- Low -->
+              <div class="bg-white/5 rounded-xl p-4 border border-green-500/30">
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:check-circle-outline" class="text-green-400"></ha-icon>
+                    <span class="text-white font-medium">Low</span>
+                  </div>
+                  <span class="text-2xl font-bold text-green-400">{{ low }}</span>
+                </div>
+                {% if total > 0 %}
+                  <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div class="bg-green-400 h-2 rounded-full transition-all duration-500" style="width: {{ (low / total * 100) | round(0) }}%"></div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_assignment_urgency_summary
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 6
+        content: >
+          {% set ai_data = state_attr('sensor.academic_ai_analysis', 'data') %}
+          {% set overall_assessment =
+          states('sensor.academic_overall_assessment') %} {% set top_achievement
+          = states('sensor.academic_top_achievement') %} {% set priority_focus =
+          states('sensor.academic_priority_focus') %} {% set ai_coverage =
+          states('sensor.academic_ai_analysis_coverage') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:brain" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-3xl font-bold text-white">AI Analysis</h2>
+                <p class="text-gray-400 text-lg">Intelligent academic insights • {{ ai_coverage }}% coverage</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              <!-- Overall Assessment -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center space-x-2 mb-3">
+                  <ha-icon icon="mdi:school" class="text-indigo-400 text-xl"></ha-icon>
+                  <span class="text-white font-semibold text-lg">Overall Assessment</span>
+                </div>
+                <div class="text-gray-300 leading-relaxed">{{ overall_assessment }}</div>
+              </div>
+
+              <!-- Top Achievement -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center space-x-2 mb-3">
+                  <ha-icon icon="mdi:trophy" class="text-yellow-400 text-xl"></ha-icon>
+                  <span class="text-white font-semibold text-lg">Top Achievement</span>
+                </div>
+                <div class="text-gray-300 leading-relaxed">{{ top_achievement }}</div>
+              </div>
+
+              <!-- Priority Focus -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center space-x-2 mb-3">
+                  <ha-icon icon="mdi:target" class="text-red-400 text-xl"></ha-icon>
+                  <span class="text-white font-semibold text-lg">Priority Focus</span>
+                </div>
+                <div class="text-gray-300 leading-relaxed">{{ priority_focus }}</div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_ai_analysis
+          - sensor.academic_overall_assessment
+          - sensor.academic_top_achievement
+          - sensor.academic_priority_focus
+          - sensor.academic_ai_analysis_coverage
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 6
+        content: >
+          {% set question = states('sensor.academic_study_question_of_the_day')
+          %} {% set answer =
+          state_attr('sensor.academic_study_question_of_the_day', 'answer') %}
+          {% set subject =
+          state_attr('sensor.academic_study_question_of_the_day', 'subject') %}
+          {% set options =
+          state_attr('sensor.academic_study_question_of_the_day', 'options') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-teal-600/10 via-transparent to-cyan-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:help-circle" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-3xl font-bold text-white">Study Question</h2>
+                <p class="text-gray-400 text-lg">{{ subject | default('Daily Challenge') }}</p>
+              </div>
+            </div>
+
+            <div class="relative z-10">
+              <div class="bg-white/5 rounded-xl p-6 border border-gray-600/30">
+                <p class="text-white font-medium text-lg mb-4 leading-relaxed">{{ question }}</p>
+
+                {% if options %}
+                  <div class="space-y-2 mb-6">
+                    {% for option in options %}
+                      <div class="text-gray-300 pl-4 py-1">• {{ option }}</div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                <details class="cursor-pointer group">
+                  <summary class="text-cyan-400 hover:text-cyan-300 transition-colors text-lg font-medium flex items-center space-x-2">
+                    <ha-icon icon="mdi:eye" class="text-lg"></ha-icon>
+                    <span>Show Answer</span>
+                  </summary>
+                  <div class="mt-4 pt-4 border-t border-gray-600">
+                    <div class="bg-green-500/10 border border-green-500/30 rounded-lg p-4">
+                      <p class="text-green-300 font-medium">{{ answer }}</p>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_study_question_of_the_day
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 4
+        content: >
+          {% set ai_status = states('sensor.academic_ai_status') %} {% set
+          ai_coverage = state_attr('sensor.academic_ai_status',
+          'coverage_percentage') | int(0) %} {% set total_items =
+          state_attr('sensor.academic_ai_status', 'total_items') | int(0) %} {%
+          set analyzed_items = state_attr('sensor.academic_ai_status',
+          'analyzed_items') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-blue-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:brain" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">AI Status</h2>
+                <p class="text-gray-400 text-sm">Analysis engine monitoring</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              <!-- AI Status -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-gray-400 text-sm">AI Engine</span>
+                  <span class="text-lg font-bold {{ 'text-green-400' if ai_status == 'available' else 'text-red-400' }}">
+                    {{ ai_status.title() }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Coverage -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-gray-400 text-sm">Analysis Coverage</span>
+                  <span class="text-lg font-bold text-purple-400">{{ ai_coverage }}%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                  <div class="bg-purple-400 h-2 rounded-full transition-all duration-500" style="width: {{ ai_coverage }}%"></div>
+                </div>
+              </div>
+
+              <!-- Items Analyzed -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Items Processed</span>
+                  <span class="text-lg font-bold text-blue-400">{{ analyzed_items }}/{{ total_items }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_ai_status
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 4
+        content: >
+          {% set tokens = states('sensor.academic_token_usage') | int(0) %} {%
+          set token_summary = states('sensor.academic_token_usage_summary') %}
+          {% set usage_by_system = state_attr('sensor.academic_token_usage',
+          'usage_by_system') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-cyan-600/10 via-transparent to-teal-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-cyan-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:counter" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Token Usage</h2>
+                <p class="text-gray-400 text-sm">AI processing statistics</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              <!-- Total Tokens -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="text-center">
+                  <div class="text-sm text-gray-400 mb-1">Total Tokens</div>
+                  <div class="text-2xl font-bold text-cyan-400">{{ token_summary }}</div>
+                </div>
+              </div>
+
+              <!-- Usage Breakdown -->
+              {% if usage_by_system %}
+                <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                  <div class="text-sm text-gray-400 mb-3">Usage by System</div>
+                  <div class="space-y-2">
+                    {% for system, count in usage_by_system.items() %}
+                      <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-300">{{ system.replace('_', ' ').title() }}</span>
+                        <span class="text-white font-medium">
+                          {% if count > 1000000 %}
+                            {{ (count / 1000000) | round(1) }}M
+                          {% elif count > 1000 %}
+                            {{ (count / 1000) | round(1) }}K
+                          {% else %}
+                            {{ count }}
+                          {% endif %}
+                        </span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        entities:
+          - sensor.academic_token_usage
+          - sensor.academic_token_usage_summary
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 4
+        content: >
+          {% set cache_status = states('sensor.academic_cache_status') %} {% set
+          service_status = states('sensor.academic_service_status') %} {% set
+          last_changes = states('sensor.academic_latest_changes') %} {% set
+          grade_changes = state_attr('sensor.academic_latest_changes',
+          'grade_changes_count') | int(0) %} {% set assignment_changes =
+          state_attr('sensor.academic_latest_changes',
+          'assignment_changes_count') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-green-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:cog" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Services</h2>
+                <p class="text-gray-400 text-sm">System health monitoring</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              <!-- Service Status -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Service Status</span>
+                  <span class="text-lg font-bold {{ 'text-green-400' if service_status == 'operational' else 'text-red-400' }}">
+                    {{ service_status.title() }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Cache Status -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Cache Status</span>
+                  <span class="text-lg font-bold {{ 'text-green-400' if cache_status == 'healthy' else 'text-yellow-400' }}">
+                    {{ cache_status.title() }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Recent Changes -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="text-sm text-gray-400 mb-2">Recent Changes</div>
+                <div class="text-lg font-bold text-blue-400 mb-2">{{ last_changes }}</div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="text-gray-300">Grades: {{ grade_changes }}</div>
+                  <div class="text-gray-300">Assignments: {{ assignment_changes }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_cache_status
+          - sensor.academic_service_status
+          - sensor.academic_latest_changes
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 12
+        content: >
+          {% set quest_count = states('sensor.academic_quest_count') | int(0) %}
+          {% set pending_quests = state_attr('sensor.academic_quest_count',
+          'pending_quests') | int(0) %} {% set in_progress_quests =
+          state_attr('sensor.academic_quest_count', 'in_progress_quests') |
+          int(0) %} {% set completed_quests =
+          state_attr('sensor.academic_quest_count', 'completed_quests') | int(0)
+          %} {% set quest_summary = states('sensor.academic_quest_summary') %}
+          {% set urgent_quests = states('sensor.academic_quest_priorities') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-yellow-600/10 via-transparent to-orange-600/10"></div>
+
+            <div class="flex items-center justify-between mb-6 relative z-10">
+              <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <ha-icon icon="mdi:clipboard-list" class="text-white text-2xl"></ha-icon>
+                </div>
+                <div>
+                  <h2 class="text-3xl font-bold text-white">Quest Management</h2>
+                  <p class="text-gray-400 text-lg">Parent-curated focus lists • {{ quest_count }} total quests</p>
+                </div>
+              </div>
+
+              <div class="text-center">
+                <div class="text-sm text-gray-400">Status</div>
+                <div class="text-xl font-bold text-yellow-400">{{ quest_summary }}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-6 relative z-10">
+              <!-- Pending Quests -->
+              <div class="bg-white/5 rounded-xl p-6 border border-blue-500/30 text-center">
+                <ha-icon icon="mdi:clock-outline" class="text-blue-400 text-3xl mb-3"></ha-icon>
+                <div class="text-3xl font-bold text-blue-400 mb-2">{{ pending_quests }}</div>
+                <div class="text-gray-400 text-sm font-medium">Pending</div>
+              </div>
+
+              <!-- In Progress -->
+              <div class="bg-white/5 rounded-xl p-6 border border-yellow-500/30 text-center">
+                <ha-icon icon="mdi:play-circle" class="text-yellow-400 text-3xl mb-3"></ha-icon>
+                <div class="text-3xl font-bold text-yellow-400 mb-2">{{ in_progress_quests }}</div>
+                <div class="text-gray-400 text-sm font-medium">In Progress</div>
+              </div>
+
+              <!-- Completed -->
+              <div class="bg-white/5 rounded-xl p-6 border border-green-500/30 text-center">
+                <ha-icon icon="mdi:check-circle" class="text-green-400 text-3xl mb-3"></ha-icon>
+                <div class="text-3xl font-bold text-green-400 mb-2">{{ completed_quests }}</div>
+                <div class="text-gray-400 text-sm font-medium">Completed</div>
+              </div>
+
+              <!-- Urgent -->
+              <div class="bg-white/5 rounded-xl p-6 border border-red-500/30 text-center">
+                <ha-icon icon="mdi:alarm-bell" class="text-red-400 text-3xl mb-3"></ha-icon>
+                <div class="text-3xl font-bold text-red-400 mb-2">{{ urgent_quests.split(' ')[0] | int(0) }}</div>
+                <div class="text-gray-400 text-sm font-medium">Urgent</div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_quest_count
+          - sensor.academic_quest_summary
+          - sensor.academic_quest_priorities
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 6
+        content: >
+          {% set total_assignments =
+          state_attr('sensor.academic_course_statistics_overview',
+          'total_assignments') | int(0) %} {% set completed =
+          state_attr('sensor.academic_course_statistics_overview',
+          'completed_assignments') | int(0) %} {% set pending =
+          state_attr('sensor.academic_course_statistics_overview',
+          'pending_assignments') | int(0) %} {% set avg_score =
+          state_attr('sensor.academic_course_statistics_overview',
+          'average_score') | int(0) %} {% set progress =
+          state_attr('sensor.academic_course_statistics_overview',
+          'course_progress') | int(0) %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-blue-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:chart-timeline-variant" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Course Statistics</h2>
+                <p class="text-gray-400 text-sm">Overall progress and completion rates</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6 relative z-10">
+              <!-- Total Assignments -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 text-center">
+                <div class="text-sm text-gray-400 mb-1">Total</div>
+                <div class="text-3xl font-bold text-white">{{ total_assignments }}</div>
+                <div class="text-xs text-gray-500">assignments</div>
+              </div>
+
+              <!-- Completed -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 text-center">
+                <div class="text-sm text-gray-400 mb-1">Completed</div>
+                <div class="text-3xl font-bold text-green-400">{{ completed }}</div>
+                <div class="text-xs text-gray-500">finished</div>
+              </div>
+
+              <!-- Pending -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 text-center">
+                <div class="text-sm text-gray-400 mb-1">Pending</div>
+                <div class="text-3xl font-bold text-yellow-400">{{ pending }}</div>
+                <div class="text-xs text-gray-500">to do</div>
+              </div>
+
+              <!-- Average Score -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 text-center">
+                <div class="text-sm text-gray-400 mb-1">Avg Score</div>
+                <div class="text-3xl font-bold text-blue-400">{{ avg_score }}%</div>
+                <div class="text-xs text-gray-500">overall</div>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 relative z-10">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm text-gray-400">Course Progress</span>
+                <span class="text-sm font-bold text-white">{{ progress }}%</span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-4">
+                <div class="bg-gradient-to-r from-indigo-500 to-blue-600 h-4 rounded-full transition-all duration-500"
+                     style="width: {{ progress }}%"></div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_course_statistics_overview
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 6
+        content: >
+          {% set high_priority_count =
+          states('sensor.academic_ai_high_priority_content') | int(0) %} {% set
+          read_time_hours = states('sensor.academic_ai_read_time_total') |
+          float(0) %} {% set top_priority_course =
+          states('sensor.academic_ai_top_priority_course') %} {% set
+          content_insights = states('sensor.academic_ai_content_insights') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border
+          border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-purple-600/10 via-transparent to-pink-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:star-circle" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Content Analysis</h2>
+                <p class="text-gray-400 text-sm">AI-powered content insights</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 relative z-10">
+              <!-- High Priority Content -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">High Priority Items</span>
+                  <span class="text-2xl font-bold text-purple-400">{{ high_priority_count }}</span>
+                </div>
+              </div>
+
+              <!-- Total Read Time -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Est. Read Time</span>
+                  <span class="text-2xl font-bold text-blue-400">{{ read_time_hours }}h</span>
+                </div>
+              </div>
+
+              <!-- Top Priority Course -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="text-sm text-gray-400 mb-2">Top Priority Course</div>
+                <div class="text-lg font-bold text-yellow-400">{{ top_priority_course }}</div>
+              </div>
+
+              <!-- Content Insights -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="text-sm text-gray-400 mb-2">AI Insights</div>
+                <div class="text-gray-300 text-sm leading-relaxed">{{ content_insights }}</div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_ai_high_priority_content
+          - sensor.academic_ai_read_time_total
+          - sensor.academic_ai_top_priority_course
+          - sensor.academic_ai_content_insights
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 12
+        content: >
+          {% set last_update = state_attr('sensor.academic_course_data',
+          'generated_at') %} {% set ai_powered =
+          state_attr('sensor.academic_course_data', 'ai_powered') %} {% set
+          database_stats = state_attr('sensor.academic_api_health',
+          'database_stats') %}
+
+          <div class="bg-gray-800 rounded-xl p-4 shadow-lg border
+          border-gray-700/30 relative overflow-hidden">
+            <div class="flex items-center justify-between relative z-10">
+              <div class="flex items-center space-x-6 text-sm text-gray-400">
+                <span>
+                  <ha-icon icon="mdi:clock-outline" class="text-xs mr-1"></ha-icon>
+                  Last updated: {{ last_update | default('Never') }}
+                </span>
+                {% if ai_powered %}
+                  <span>
+                    <ha-icon icon="mdi:brain" class="text-xs mr-1"></ha-icon>
+                    AI-Powered Analysis Enabled
+                  </span>
+                {% endif %}
+                {% if database_stats %}
+                  <span>
+                    <ha-icon icon="mdi:database" class="text-xs mr-1"></ha-icon>
+                    DB: {{ database_stats.assignments }} assignments, {{ database_stats.courses }} courses
+                  </span>
+                {% endif %}
+                <span>
+                  <ha-icon icon="mdi:api" class="text-xs mr-1"></ha-icon>
+                  Learning Lens API v2.5
+                </span>
+              </div>
+
+              <div class="flex space-x-2">
+                <button class="px-4 py-2 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-lg transition-all duration-200 text-sm font-medium"
+                        onclick="hass.callService('homeassistant', 'update_entity', {entity_id: [
+                          'sensor.academic_api_health',
+                          'sensor.academic_course_data',
+                          'sensor.academic_assignments_enhanced',
+                          'sensor.academic_ai_analysis'
+                        ]})">
+                  <ha-icon icon="mdi:refresh" class="text-sm mr-1"></ha-icon>
+                  Quick Refresh
+                </button>
+
+                <button class="px-4 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 rounded-lg transition-all duration-200 text-sm font-medium"
+                        onclick="hass.callService('homeassistant', 'update_entity', {entity_id: [
+                          'sensor.academic_api_health',
+                          'sensor.academic_course_data',
+                          'sensor.academic_courses_detailed',
+                          'sensor.academic_assignments_enhanced',
+                          'sensor.academic_content_enhanced',
+                          'sensor.academic_system_statistics',
+                          'sensor.academic_ai_analysis',
+                          'sensor.academic_quest_list',
+                          'sensor.academic_ai_status',
+                          'sensor.academic_token_usage',
+                          'sensor.academic_service_status',
+                          'sensor.academic_cache_status',
+                          'sensor.academic_grades_overview',
+                          'sensor.academic_post_scrape_report',
+                          'sensor.academic_external_sites_cache'
+                        ]})">
+                  <ha-icon icon="mdi:database-refresh" class="text-sm mr-1"></ha-icon>
+                  Full Refresh
+                </button>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_course_data
+          - sensor.academic_api_health
+        ignore_line_breaks: true
+  - type: grid
+    cards:
+      - type: custom:tailwindcss-template-card
+        grid-column: span 6
+        content: >
+          {% set db_ps_assignments = states('sensor.academic_db_powerschool_assignments') | int(0) %}
+          {% set db_school_content = states('sensor.academic_db_school_content') | int(0) %}
+          {% set db_current_grades = states('sensor.academic_db_current_grades') | int(0) %}
+          {% set db_quest_items = states('sensor.academic_db_quest_items') | int(0) %}
+          {% set db_statistics = states('sensor.academic_database_statistics') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-orange-600/10 via-transparent to-red-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:database" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Database Status</h2>
+                <p class="text-gray-400 text-sm">PostgreSQL data storage metrics</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 relative z-10">
+              <!-- PowerSchool Assignments -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:clipboard-text" class="text-blue-400"></ha-icon>
+                    <span class="text-gray-300">PowerSchool Assignments</span>
+                  </div>
+                  <span class="text-xl font-bold text-blue-400">{{ db_ps_assignments }}</span>
+                </div>
+              </div>
+
+              <!-- School Content -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:book-open-variant" class="text-green-400"></ha-icon>
+                    <span class="text-gray-300">School Content Items</span>
+                  </div>
+                  <span class="text-xl font-bold text-green-400">{{ db_school_content }}</span>
+                </div>
+              </div>
+
+              <!-- Current Grades -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:certificate" class="text-yellow-400"></ha-icon>
+                    <span class="text-gray-300">Current Grades</span>
+                  </div>
+                  <span class="text-xl font-bold text-yellow-400">{{ db_current_grades }}</span>
+                </div>
+              </div>
+
+              <!-- Quest Items -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <ha-icon icon="mdi:clipboard-list" class="text-purple-400"></ha-icon>
+                    <span class="text-gray-300">Quest Items</span>
+                  </div>
+                  <span class="text-xl font-bold text-purple-400">{{ db_quest_items }}</span>
+                </div>
+              </div>
+
+              <!-- Total Records -->
+              <div class="bg-white/5 rounded-xl p-4 border border-orange-500/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-300 font-semibold">Total Records</span>
+                  <span class="text-2xl font-bold text-orange-400">{{ db_statistics }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_db_powerschool_assignments
+          - sensor.academic_db_school_content
+          - sensor.academic_db_current_grades
+          - sensor.academic_db_quest_items
+          - sensor.academic_database_statistics
+        ignore_line_breaks: true
+      - type: custom:tailwindcss-template-card
+        grid-column: span 6
+        content: >
+          {% set system_health = states('sensor.academic_system_health_dashboard') %}
+          {% set api_status = state_attr('sensor.academic_system_health_dashboard', 'api_status') %}
+          {% set db_assignments = state_attr('sensor.academic_system_health_dashboard', 'database_assignments') | int(0) %}
+          {% set db_content = state_attr('sensor.academic_system_health_dashboard', 'database_content') | int(0) %}
+          {% set db_courses = state_attr('sensor.academic_system_health_dashboard', 'database_courses') | int(0) %}
+          {% set content_detailed = states('sensor.academic_content_detailed_analysis') | int(0) %}
+          {% set analyzed_items = state_attr('sensor.academic_content_detailed_analysis', 'analyzed_items') | int(0) %}
+          {% set data_quality = states('sensor.academic_data_quality_status') %}
+
+          <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden h-full">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-teal-600/10"></div>
+
+            <div class="flex items-center space-x-3 mb-6 relative z-10">
+              <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg">
+                <ha-icon icon="mdi:monitor-dashboard" class="text-white text-2xl"></ha-icon>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">System Health</h2>
+                <p class="text-gray-400 text-sm">Complete system monitoring</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 relative z-10">
+              <!-- Overall Health -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="text-center">
+                  <div class="text-sm text-gray-400 mb-2">Overall Status</div>
+                  <div class="text-2xl font-bold {{ 'text-green-400' if system_health == 'All Systems Operational' else ('text-yellow-400' if system_health == 'API Healthy, Some Issues' else 'text-red-400') }}">
+                    {{ system_health }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Data Quality -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Data Quality</span>
+                  <span class="text-lg font-bold {{ 'text-green-400' if data_quality == 'Excellent' else ('text-blue-400' if data_quality == 'Good' else 'text-yellow-400') }}">
+                    {{ data_quality }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Database Metrics -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white/5 rounded-lg p-3 border border-gray-600/30 text-center">
+                  <div class="text-xs text-gray-400 mb-1">Assignments</div>
+                  <div class="text-sm font-bold text-blue-400">{{ db_assignments }}</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-3 border border-gray-600/30 text-center">
+                  <div class="text-xs text-gray-400 mb-1">Content</div>
+                  <div class="text-sm font-bold text-green-400">{{ db_content }}</div>
+                </div>
+                <div class="bg-white/5 rounded-lg p-3 border border-gray-600/30 text-center">
+                  <div class="text-xs text-gray-400 mb-1">Courses</div>
+                  <div class="text-sm font-bold text-purple-400">{{ db_courses }}</div>
+                </div>
+              </div>
+
+              <!-- API Status -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">API Status</span>
+                  <div class="flex items-center space-x-2">
+                    {% if api_status == 'healthy' %}
+                      <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                    {% endif %}
+                    <span class="text-lg font-bold {{ 'text-green-400' if api_status == 'healthy' else 'text-red-400' }}">
+                      {{ api_status | title }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Content Analysis -->
+              <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400 text-sm">Content Analyzed</span>
+                  <span class="text-lg font-bold text-emerald-400">{{ analyzed_items }}/{{ content_detailed }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        entities:
+          - sensor.academic_system_health_dashboard
+          - sensor.academic_data_quality_status
+          - sensor.academic_content_detailed_analysis
+          - sensor.academic_content_analysis_summary
+        ignore_line_breaks: true
+  - type: grid
+    title: "🔍 Troubleshooting Data - Raw Sensor Values"
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 📊 Core Academic Sensors
+
+          **API & System Health:**
+          - API Health: `{{ states('sensor.academic_api_health') }}`
+          - System Health: `{{ states('sensor.academic_system_health') }}`
+          - System Health Dashboard: `{{ states('sensor.academic_system_health_dashboard') }}`
+          - Data Quality: `{{ states('sensor.academic_data_quality_status') }}`
+          - System Status: `{{ states('sensor.academic_system_status') }}`
+
+          **Course Data:**
+          - Total Courses: `{{ state_attr('sensor.academic_course_data', 'total_courses') }}`
+          - Course Status: `{{ states('sensor.academic_course_data') }}`
+          - Courses with Grades: `{{ states('sensor.academic_courses_with_grades') }}`
+          - Missing Assignments: `{{ states('sensor.academic_total_missing_assignments') }}`
+
+          **Grades:**
+          - Environmental Science: `{{ states('sensor.environmental_science_grade') }}`
+          - Math: `{{ states('sensor.math_grade') }}`
+          - Social Studies: `{{ states('sensor.social_studies_grade') }}`
+          - Spanish: `{{ states('sensor.spanish_grade') }}`
+          - PE: `{{ states('sensor.pe_grade') }}`
+
+          **Grades Overview:**
+          - Status: `{{ states('sensor.academic_grades_overview') }}`
+          - Dashboard: `{{ states('sensor.academic_grades_dashboard') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 🗄️ Database Management Sensors
+
+          **Database Tables (Direct Counts):**
+          - PowerSchool Assignments: `{{ states('sensor.academic_db_powerschool_assignments') }}` records
+          - School Content: `{{ states('sensor.academic_db_school_content') }}` items
+          - Current Grades: `{{ states('sensor.academic_db_current_grades') }}` entries
+          - Quest Items: `{{ states('sensor.academic_db_quest_items') }}` quests
+
+          **Database Table Details:**
+          - PS Success: `{{ state_attr('sensor.academic_db_powerschool_assignments', 'success') }}`
+          - PS Columns: `{{ state_attr('sensor.academic_db_powerschool_assignments', 'columns') }}`
+          - Content Success: `{{ state_attr('sensor.academic_db_school_content', 'success') }}`
+          - Grades Success: `{{ state_attr('sensor.academic_db_current_grades', 'success') }}`
+          - Quests Success: `{{ state_attr('sensor.academic_db_quest_items', 'success') }}`
+
+          **Database Statistics Summary:**
+          - Total Records: `{{ states('sensor.academic_database_statistics') }}`
+          - PS Assignments (attr): `{{ state_attr('sensor.academic_database_statistics', 'powerschool_assignments') }}`
+          - Content Items (attr): `{{ state_attr('sensor.academic_database_statistics', 'school_content') }}`
+          - Grades (attr): `{{ state_attr('sensor.academic_database_statistics', 'current_grades') }}`
+          - Quests (attr): `{{ state_attr('sensor.academic_database_statistics', 'quest_items') }}`
+
+          **Database Debug Sensor:**
+          - Debug State: `{{ states('sensor.academic_database_debug') }}`
+
+          **System Health Dashboard Details:**
+          - Database Assignments: `{{ state_attr('sensor.academic_system_health_dashboard', 'database_assignments') }}`
+          - Database Content: `{{ state_attr('sensor.academic_system_health_dashboard', 'database_content') }}`
+          - Database Courses: `{{ state_attr('sensor.academic_system_health_dashboard', 'database_courses') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 🎯 Quest Management Sensors
+
+          **Quest Tracking:**
+          - Total Quest Count: `{{ states('sensor.academic_quest_count') }}`
+          - Quest Summary: `{{ states('sensor.academic_quest_summary') }}`
+          - Quest Priorities: `{{ states('sensor.academic_quest_priorities') }}`
+          - Quest List Status: `{{ states('sensor.academic_quest_list') }}`
+
+          **Quest Breakdown (from Quest Count):**
+          - Pending: `{{ state_attr('sensor.academic_quest_count', 'pending_quests') }}`
+          - In Progress: `{{ state_attr('sensor.academic_quest_count', 'in_progress_quests') }}`
+          - Completed: `{{ state_attr('sensor.academic_quest_count', 'completed_quests') }}`
+  - type: grid
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 📈 Content & AI Analysis
+
+          **Content Detailed Analysis:**
+          - Total Content Items: `{{ states('sensor.academic_content_detailed_analysis') }}`
+          - Analyzed Items: `{{ state_attr('sensor.academic_content_detailed_analysis', 'analyzed_items') }}`
+          - Analysis Summary: `{{ states('sensor.academic_content_analysis_summary') }}`
+
+          **Content Enhanced:**
+          - Status: `{{ states('sensor.academic_content_enhanced') }}`
+
+          **AI Analysis:**
+          - AI Status: `{{ states('sensor.academic_ai_status') }}`
+          - AI Status Summary: `{{ states('sensor.academic_ai_status_summary') }}`
+          - Coverage: `{{ state_attr('sensor.academic_ai_status', 'coverage_percentage') }}%`
+          - Total Items: `{{ state_attr('sensor.academic_ai_status', 'total_items') }}`
+          - Analyzed: `{{ state_attr('sensor.academic_ai_status', 'analyzed_items') }}`
+          - Age (hours): `{{ state_attr('sensor.academic_ai_status', 'age_hours') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 📋 Assignments & Performance
+
+          **Assignments:**
+          - Assignments Enhanced: `{{ states('sensor.academic_assignments_enhanced') }}`
+          - High Priority: `{{ states('sensor.academic_high_priority_assignments') }}`
+          - Urgency Summary: `{{ states('sensor.academic_assignment_urgency_summary') }}`
+
+          **Course Details:**
+          - Courses Detailed: `{{ states('sensor.academic_courses_detailed') }}`
+
+          **System Statistics:**
+          - Statistics: `{{ states('sensor.academic_system_statistics') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 🔧 API Endpoints Status
+
+          **Core API:**
+          - Health: `{{ states('sensor.academic_api_health') }}`
+          - Data Available: `{{ state_attr('sensor.academic_api_health', 'data_available') }}`
+          - Update in Progress: `{{ state_attr('sensor.academic_api_health', 'update_in_progress') }}`
+
+          **Database Stats (from API Health):**
+          {% set db_stats = state_attr('sensor.academic_api_health', 'database_stats') %}
+          {% if db_stats %}
+          - PowerSchool Assignments: `{{ db_stats['powerschool_assignments'] | default('N/A') }}`
+          - Content Items: `{{ db_stats['content_items'] | default('N/A') }}`
+          - Courses: `{{ db_stats['courses'] | default('N/A') }}`
+          {% else %}
+          - No database stats available
+          {% endif %}
+
+          **Last Updated:**
+          - Course Data: `{{ state_attr('sensor.academic_course_data', 'generated_at') | default('Never') }}`
+          - Grades Overview: `{{ state_attr('sensor.academic_grades_overview', 'last_updated') | default('Never') }}`
+          - Quest List: `{{ state_attr('sensor.academic_quest_list', 'timestamp') | default('Never') }}`
+  - type: grid
+    title: "🐛 Advanced Debug Information"
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 🐛 Database Debug Sensor Details
+
+          **Main Debug State:**
+          `{{ states('sensor.academic_database_debug') }}`
+
+          **Raw Sensor States:**
+          - Powerschool Raw: `{{ state_attr('sensor.academic_database_debug', 'powerschool_raw') }}`
+          - Content Raw: `{{ state_attr('sensor.academic_database_debug', 'content_raw') }}`
+          - Grades Raw: `{{ state_attr('sensor.academic_database_debug', 'grades_raw') }}`
+          - Quests Raw: `{{ state_attr('sensor.academic_database_debug', 'quests_raw') }}`
+
+          **Attribute Values (Count):**
+          - Powerschool Count Attr: `{{ state_attr('sensor.academic_database_debug', 'powerschool_attributes') }}`
+          - Content Count Attr: `{{ state_attr('sensor.academic_database_debug', 'content_attributes') }}`
+          - Grades Count Attr: `{{ state_attr('sensor.academic_database_debug', 'grades_attributes') }}`
+          - Quests Count Attr: `{{ state_attr('sensor.academic_database_debug', 'quests_attributes') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 🔍 Database Statistics Debug
+
+          **Statistics Sensor Debug:**
+          - Main State: `{{ states('sensor.academic_database_statistics') }}`
+
+          **Debug Attributes (from Statistics):**
+          - Debug PS State: `{{ state_attr('sensor.academic_database_statistics', 'debug_powerschool_state') }}`
+          - Debug Content State: `{{ state_attr('sensor.academic_database_statistics', 'debug_content_state') }}`
+          - Debug Grades State: `{{ state_attr('sensor.academic_database_statistics', 'debug_grades_state') }}`
+          - Debug Quests State: `{{ state_attr('sensor.academic_database_statistics', 'debug_quests_state') }}`
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.9);
+              border: 1px solid rgba(100, 100, 100, 0.3);
+            }
+        content: |
+          ## 📊 Full Database Viewer Attributes
+
+          **PowerSchool Assignments Full Data:**
+          - Success: `{{ state_attr('sensor.academic_db_powerschool_assignments', 'success') }}`
+          - Count: `{{ state_attr('sensor.academic_db_powerschool_assignments', 'count') }}`
+          - Columns: `{{ state_attr('sensor.academic_db_powerschool_assignments', 'columns') | length }} columns`
+          - Column Names: `{{ state_attr('sensor.academic_db_powerschool_assignments', 'columns') }}`
+
+          **School Content Full Data:**
+          - Success: `{{ state_attr('sensor.academic_db_school_content', 'success') }}`
+          - Count: `{{ state_attr('sensor.academic_db_school_content', 'count') }}`
+          - Columns: `{{ state_attr('sensor.academic_db_school_content', 'columns') | length }} columns`
+
+          **Current Grades Full Data:**
+          - Success: `{{ state_attr('sensor.academic_db_current_grades', 'success') }}`
+          - Count: `{{ state_attr('sensor.academic_db_current_grades', 'count') }}`
+          - Columns: `{{ state_attr('sensor.academic_db_current_grades', 'columns') | length }} columns`
+
+          **Quest Items Full Data:**
+          - Success: `{{ state_attr('sensor.academic_db_quest_items', 'success') }}`
+          - Count: `{{ state_attr('sensor.academic_db_quest_items', 'count') }}`
+          - Columns: `{{ state_attr('sensor.academic_db_quest_items', 'columns') | length }} columns`
+visible:
+  - user: ad15184b2ac14495819da91216e24959
+  - user: 7bf1665ea85f41c680000f9639d96615
+cards: []
+icon: mdi:school

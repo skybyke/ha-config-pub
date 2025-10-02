@@ -1,0 +1,26 @@
+debug_screentime_automation:
+  alias: "Debug Screentime Automation Status"
+  description: "Check all conditions and states for screentime enforcement"
+  icon: mdi:bug
+  sequence:
+    - action: persistent_notification.create
+      data:
+        title: "Screentime Automation Debug"
+        message: |
+          === AUTOMATION STATUS ===
+          Automation Enabled: {{ states('automation.screentime_enforcer') }}
+
+          === CONDITIONS (Main OR) ===
+          Screentime Remaining: {{ states('sensor.screentime_remaining_today') }} (should be < 1)
+          Screentime Mode: {{ states('input_select.screentime_mode') }} (should be 'Blocked')
+          Screentime Available: {{ states('binary_sensor.screentime_available') }} (should be 'off')
+
+          === TV STATUS ===
+          TV Downstairs Active Sensor: {{ states('binary_sensor.tv_downstairs_active') }}
+          TV Downstairs LG State: {{ states('media_player.tv_downstairs_lg') }}
+
+          === SHOULD TRIGGER? ===
+          Condition Met: {{ states('sensor.screentime_remaining_today') | int < 1 or states('input_select.screentime_mode') == 'Blocked' or is_state('binary_sensor.screentime_available', 'off') }}
+          TV Active Check: {{ is_state('binary_sensor.tv_downstairs_active', 'on') or is_state('media_player.tv_downstairs_lg', 'on') or is_state('media_player.tv_downstairs_lg', 'playing') }}
+
+          Both Met: {{ (states('sensor.screentime_remaining_today') | int < 1 or states('input_select.screentime_mode') == 'Blocked' or is_state('binary_sensor.screentime_available', 'off')) and (is_state('binary_sensor.tv_downstairs_active', 'on') or is_state('media_player.tv_downstairs_lg', 'on') or is_state('media_player.tv_downstairs_lg', 'playing')) }}

@@ -1,0 +1,333 @@
+type: markdown
+content: |
+  # Academic API & Sensor Status - v2.5 Complete
+
+  ## 🚀 Latest Update: API v2.5 - Complete Integration
+
+  - ✅ **40+ API Endpoints** - Full integration with all Learning Lens API endpoints
+  - ✅ **System Management** - AI status, token usage, service monitoring, cache management
+  - ✅ **Comprehensive Reporting** - Post-scrape reports, grades overview, external analysis
+  - ✅ **Quest Management** - Complete CRUD operations for parent-curated focus lists
+  - ✅ **PDF Upload System** - Document processing with AI integration
+  - ✅ **Documentation Hub** - Organized guides and system documentation
+  - ✅ **Database Management** - Enhanced viewer with MCP integration
+  - ✅ **Scraper Management** - Advanced error detection and reporting
+  - ✅ **Console Integration** - Live console output with streaming
+  - ✅ **Search System** - Comprehensive search across all content
+
+  ## System Health & Core Status (API v2.5)
+
+  ### API Health Endpoint
+  - **Endpoint:** `GET /api/academic/health`
+  - **Sensor:** `sensor.academic_api_health`
+  - **Status:** {{ states('sensor.academic_api_health') }}
+  - **Data Available:** {{ state_attr('sensor.academic_api_health', 'data_available') }}
+  - **Database Stats:** {{ state_attr('sensor.academic_api_health', 'database_stats') }}
+  - **Last Update:** {{ state_attr('sensor.academic_api_health', 'timestamp') }}
+
+  ### System Health Summary
+  - **Sensor:** `sensor.academic_system_health`
+  - **Overall Health:** {{ states('sensor.academic_system_health') }}
+  - **API Health:** {{ state_attr('sensor.academic_system_health', 'api_health') }}
+  - **Service Status:** {{ state_attr('sensor.academic_system_health', 'service_status') }}
+  - **Cache Status:** {{ state_attr('sensor.academic_system_health', 'cache_status') }}
+
+  ---
+
+  ## Core Academic Data (Enhanced v2.5)
+
+  ### Main Academic Data
+  - **API Endpoint:** `GET /api/academic/data`
+  - **Sensor:** `sensor.academic_course_data`
+  - **Value:** {{ states('sensor.academic_course_data') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_course_data', 'total_courses') }}
+  - **AI Powered:** {{ state_attr('sensor.academic_course_data', 'ai_powered') }}
+  - **Generated At:** {{ state_attr('sensor.academic_course_data', 'generated_at') }}
+
+  ### Detailed Courses
+  - **API Endpoint:** `GET /api/academic/courses`
+  - **Sensor:** `sensor.academic_courses_detailed`
+  - **Value:** {{ states('sensor.academic_courses_detailed') }}
+  - **Last Updated:** {{ state_attr('sensor.academic_courses_detailed', 'last_updated') }}
+
+  ### Enhanced Assignments
+  - **API Endpoint:** `GET /api/academic/assignments`
+  - **Sensor:** `sensor.academic_assignments_enhanced`
+  - **Value:** {{ states('sensor.academic_assignments_enhanced') }}
+  - **Urgency Stats:** {{ state_attr('sensor.academic_assignments_enhanced', 'urgency_stats') }}
+
+  ### Enhanced Content
+  - **API Endpoint:** `GET /api/academic/content`
+  - **Sensor:** `sensor.academic_content_enhanced`
+  - **Value:** {{ states('sensor.academic_content_enhanced') }}
+  - **Quality Scores:** {{ state_attr('sensor.academic_content_enhanced', 'quality_scores') }}
+
+  ### System Statistics
+  - **API Endpoint:** `GET /api/academic/stats`
+  - **Sensor:** `sensor.academic_system_statistics`
+  - **Value:** {{ states('sensor.academic_system_statistics') }}
+  - **Overall Stats:** {{ state_attr('sensor.academic_system_statistics', 'overall_stats') }}
+
+  ---
+
+  ## AI Analysis & Intelligence (Enhanced v2.5)
+
+  ### AI Analysis Overview
+  - **API Endpoint:** `GET /api/academic/ai-analysis`
+  - **Sensor:** `sensor.academic_ai_analysis`
+  - **Value:** {{ states('sensor.academic_ai_analysis') }}
+  - **Status:** {{ state_attr('sensor.academic_ai_analysis', 'status') }}
+  - **Coverage:** {{ states('sensor.academic_ai_analysis_coverage') }}% analyzed
+  - **Age (hours):** {{ state_attr('sensor.academic_ai_analysis', 'age_hours') }}
+
+  ### AI Status Monitoring
+  - **API Endpoint:** `GET /api/ai_status`
+  - **Sensor:** `sensor.academic_ai_status`
+  - **Status:** {{ states('sensor.academic_ai_status') }}
+  - **Total Items:** {{ state_attr('sensor.academic_ai_status', 'total_items') }}
+  - **Analyzed Items:** {{ state_attr('sensor.academic_ai_status', 'analyzed_items') }}
+  - **Coverage:** {{ state_attr('sensor.academic_ai_status', 'coverage_percentage') }}%
+  - **Age:** {{ state_attr('sensor.academic_ai_status', 'age_hours') }} hours
+
+  ### AI Status Summary
+  - **Sensor:** `sensor.academic_ai_status_summary`
+  - **Summary:** {{ states('sensor.academic_ai_status_summary') }}
+  - **Total Items:** {{ state_attr('sensor.academic_ai_status_summary', 'total_items') }}
+  - **Analyzed Items:** {{ state_attr('sensor.academic_ai_status_summary', 'analyzed_items') }}
+
+  ---
+
+  ## System Management & Monitoring (NEW v2.5)
+
+  ### Token Usage Statistics
+  - **API Endpoint:** `GET /api/token_stats`
+  - **Sensor:** `sensor.academic_token_usage`
+  - **Total Tokens:** {{ states('sensor.academic_token_usage') }}
+  - **Usage by System:** {{ state_attr('sensor.academic_token_usage', 'usage_by_system') }}
+
+  ### Token Usage Summary
+  - **Sensor:** `sensor.academic_token_usage_summary`
+  - **Formatted Usage:** {{ states('sensor.academic_token_usage_summary') }}
+  - **AI Analysis Tokens:** {{ state_attr('sensor.academic_token_usage_summary', 'ai_analysis_tokens') }}
+  - **Content Processing:** {{ state_attr('sensor.academic_token_usage_summary', 'content_processing_tokens') }}
+  - **Search Tokens:** {{ state_attr('sensor.academic_token_usage_summary', 'search_tokens') }}
+
+  ### Service Status
+  - **API Endpoint:** `GET /api/service_status`
+  - **Sensor:** `sensor.academic_service_status`
+  - **Status:** {{ states('sensor.academic_service_status') }}
+  - **Services:** {{ state_attr('sensor.academic_service_status', 'services') }}
+
+  ### Cache Status
+  - **API Endpoint:** `GET /api/cache/status`
+  - **Sensor:** `sensor.academic_cache_status`
+  - **Status:** {{ states('sensor.academic_cache_status') }}
+  - **Cache Systems:** {{ state_attr('sensor.academic_cache_status', 'cache_systems') }}
+  - **Last Cleared:** {{ state_attr('sensor.academic_cache_status', 'last_cleared') }}
+
+  ---
+
+  ## Reporting & Analytics (NEW v2.5)
+
+  ### Grades Overview
+  - **API Endpoint:** `GET /api/grades-overview`
+  - **Sensor:** `sensor.academic_grades_overview`
+  - **Value:** {{ states('sensor.academic_grades_overview') }}
+
+  ### Grades Dashboard
+  - **Sensor:** `sensor.academic_grades_dashboard`
+  - **Summary:** {{ states('sensor.academic_grades_dashboard') }}
+
+  ### Post-Scrape Reports
+  - **API Endpoint:** `GET /api/post_scrape_report`
+  - **Sensor:** `sensor.academic_post_scrape_report`
+  - **Status:** {{ states('sensor.academic_post_scrape_report') }}
+
+  ### Latest Changes Summary
+  - **Sensor:** `sensor.academic_latest_changes`
+  - **Recent Changes:** {{ states('sensor.academic_latest_changes') }}
+  - **Grade Changes:** {{ state_attr('sensor.academic_latest_changes', 'grade_changes_count') }}
+  - **Assignment Changes:** {{ state_attr('sensor.academic_latest_changes', 'assignment_changes_count') }}
+  - **New Content:** {{ state_attr('sensor.academic_latest_changes', 'new_content_count') }}
+
+  ### External Site Analysis
+  - **API Endpoint:** `GET /api/external-sites/cache`
+  - **Sensor:** `sensor.academic_external_sites_cache`
+  - **Status:** {{ states('sensor.academic_external_sites_cache') }}
+  - **Total Analyses:** {{ state_attr('sensor.academic_external_sites_cache', 'total_analyses') }}
+
+  ### External Analysis Summary
+  - **Sensor:** `sensor.academic_external_analysis`
+  - **Summary:** {{ states('sensor.academic_external_analysis') }}
+  - **Total Analyses:** {{ state_attr('sensor.academic_external_analysis', 'total_analyses') }}
+
+  ---
+
+  ## Quest Management System (API v2.4+)
+
+  ### Quest List
+  - **API Endpoint:** `GET /api/academic/quest-list`
+  - **Sensor:** `sensor.academic_quest_list`
+  - **Value:** {{ states('sensor.academic_quest_list') }}
+  - **Count:** {{ state_attr('sensor.academic_quest_list', 'count') }}
+
+  ### Quest Analytics
+  - **Quest Count:** {{ states('sensor.academic_quest_count') }}
+    - Pending: {{ state_attr('sensor.academic_quest_count', 'pending_quests') }}
+    - In Progress: {{ state_attr('sensor.academic_quest_count', 'in_progress_quests') }}
+    - Completed: {{ state_attr('sensor.academic_quest_count', 'completed_quests') }}
+
+  - **Quest Summary:** {{ states('sensor.academic_quest_summary') }}
+    - Total Time: {{ state_attr('sensor.academic_quest_summary', 'total_estimated_time') }} minutes
+    - Next Due: {{ state_attr('sensor.academic_quest_summary', 'next_due_quest') }}
+    - Study Materials: {{ state_attr('sensor.academic_quest_summary', 'study_materials') }}
+
+  - **Quest Priorities:** {{ states('sensor.academic_quest_priorities') }}
+
+  ---
+
+  ## Individual Course Grade Sensors
+
+  ### Environmental Science
+  - **Sensor:** `sensor.environmental_science_grade`
+  - **Grade:** {{ states('sensor.environmental_science_grade') }}
+  - **Trend:** {{ state_attr('sensor.environmental_science_grade', 'grade_trend') }}
+  - **Theme:** {{ state_attr('sensor.environmental_science_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.environmental_science_next_assignment') }}
+  - **AI Summary:** {{ states('sensor.academic_environmental_science_ai_summary') }}
+
+  ### Math
+  - **Sensor:** `sensor.math_grade`
+  - **Grade:** {{ states('sensor.math_grade') }}
+  - **Theme:** {{ state_attr('sensor.math_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.math_next_assignment') }}
+
+  ### Social Studies
+  - **Sensor:** `sensor.social_studies_grade`
+  - **Grade:** {{ states('sensor.social_studies_grade') }}
+  - **Theme:** {{ state_attr('sensor.social_studies_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.social_studies_next_assignment') }}
+
+  ### Spanish
+  - **Sensor:** `sensor.spanish_grade`
+  - **Grade:** {{ states('sensor.spanish_grade') }}
+  - **Theme:** {{ state_attr('sensor.spanish_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.spanish_next_assignment') }}
+
+  ### PE
+  - **Sensor:** `sensor.pe_grade`
+  - **Grade:** {{ states('sensor.pe_grade') }}
+  - **Theme:** {{ state_attr('sensor.pe_grade', 'current_theme') }}
+  - **Next Assignment:** {{ states('sensor.pe_next_assignment') }}
+
+  ---
+
+  ## Summary Template Sensors
+
+  ### System Status
+  - **Sensor:** `sensor.academic_system_status`
+  - **Status:** {{ states('sensor.academic_system_status') }}
+  - **API Health:** {{ state_attr('sensor.academic_system_status', 'api_health') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_system_status', 'total_courses') }}
+  - **Last Update:** {{ state_attr('sensor.academic_system_status', 'last_update') }}
+
+  ### Assignment & Content Counts
+  - **Missing Assignments:** {{ states('sensor.academic_total_missing_assignments') }}
+  - **Courses with Grades:** {{ states('sensor.academic_courses_with_grades') }}
+
+  ---
+
+  ## Performance Analytics
+
+  ### Course Performance
+  - **Sensor:** `sensor.academic_course_performance_summary`
+  - **Average:** {{ states('sensor.academic_course_performance_summary') }}
+  - **Total Courses:** {{ state_attr('sensor.academic_course_performance_summary', 'total_courses') }}
+
+  ### Engagement Score
+  - **Sensor:** `sensor.academic_engagement_score`
+  - **Score:** {{ states('sensor.academic_engagement_score') }}
+  - **Participation Rate:** {{ state_attr('sensor.academic_engagement_score', 'participation_rate') }}%
+
+  ### Assignment Analytics
+  - **High Priority:** {{ states('sensor.academic_high_priority_assignments') }}
+  - **Urgency Summary:** {{ states('sensor.academic_assignment_urgency_summary') }}
+    - Critical: {{ state_attr('sensor.academic_assignment_urgency_summary', 'critical_count') }}
+    - High: {{ state_attr('sensor.academic_assignment_urgency_summary', 'high_count') }}
+    - Medium: {{ state_attr('sensor.academic_assignment_urgency_summary', 'medium_count') }}
+    - Low: {{ state_attr('sensor.academic_assignment_urgency_summary', 'low_count') }}
+
+  ### Content Quality
+  - **Sensor:** `sensor.academic_content_quality_score`
+  - **Score:** {{ states('sensor.academic_content_quality_score') }}
+  - **AI Analyzed Items:** {{ state_attr('sensor.academic_content_quality_score', 'ai_analyzed_items') }}
+
+  ### Performance Trend
+  - **Sensor:** `sensor.academic_performance_trend`
+  - **Trend:** {{ states('sensor.academic_performance_trend') }}
+  - **Grade Trend:** {{ state_attr('sensor.academic_performance_trend', 'grade_trend') }}
+  - **Prediction:** {{ state_attr('sensor.academic_performance_trend', 'prediction') }}
+
+  ---
+
+  ## Enhanced Features (v2.5)
+
+  ### Data Quality Assessment
+  - **Overall Quality:** {{ states('sensor.academic_data_quality_status') }}
+  - **Database Assignments:** {{ state_attr('sensor.academic_data_quality_status', 'database_assignments') }}
+  - **Database Content Items:** {{ state_attr('sensor.academic_data_quality_status', 'database_content_items') }}
+  - **Database Courses:** {{ state_attr('sensor.academic_data_quality_status', 'database_courses') }}
+  - **API Version:** {{ state_attr('sensor.academic_data_quality_status', 'api_version') }}
+  - **AI Coverage:** {{ states('sensor.academic_ai_analysis_coverage') }}% of content analyzed
+  - **Data Sources:** {{ state_attr('sensor.academic_data_quality_status', 'data_sources') }}
+
+  ### AI Analysis Coverage & Insights
+  - **AI Analysis Coverage:** {{ states('sensor.academic_ai_analysis_coverage') }}%
+  - **AI High Priority Content:** {{ states('sensor.academic_ai_high_priority_content') }} items
+  - **AI Read Time Total:** {{ states('sensor.academic_ai_read_time_total') }} hours
+  - **AI Top Priority Course:** {{ states('sensor.academic_ai_top_priority_course') }}
+  - **AI Content Insights:** {{ states('sensor.academic_ai_content_insights') }}
+
+  ---
+
+  ## API Configuration & Technical Details
+
+  - **Base URL:** `http://192.168.1.XXX:5003`
+  - **Authentication:** Bearer Token (`academic_api_key_123`)
+  - **API Version:** 2.5 (January 28, 2025)
+  - **Total Endpoints Integrated:** 40+
+
+  ### Scan Intervals:
+  - Health: 60s
+  - Course Data: 120s (2min)
+  - Courses Detailed: 900s (15min)
+  - Assignments Enhanced: 600s (10min)
+  - Content Enhanced: 1800s (30min)
+  - System Statistics: 1200s (20min)
+  - AI Analysis: 1800s (30min)
+  - Quest Management: 300s (5min)
+  - System Management: 300s-1800s (5-30min)
+  - Reporting: 600s-1800s (10-30min)
+
+  ## Version Information
+
+  - **API Version:** 2.5 (January 28, 2025)
+  - **Package Version:** 2.5 (Current)
+  - **Key Features:**
+    - Complete API integration (40+ endpoints)
+    - System management & monitoring
+    - Comprehensive reporting & analytics
+    - Quest management with CRUD operations
+    - PDF upload system integration
+    - External site analysis
+    - Enhanced AI analysis with prioritization
+    - Real-time console streaming
+    - Comprehensive search capabilities
+
+  - **Quality Status:** ✅ Complete and Fully Integrated
+  - **Data Status:** ✅ All endpoints monitored and functional
+  - **AI Enhancement:** ✅ Full AI analysis with content prioritization and educational assessment
+
+  *Last checked: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}*
+
+  *Academic Package v2.5 - Complete API Integration*

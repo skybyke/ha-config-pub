@@ -73,37 +73,38 @@ template:
 script:
   recycling_tomorrow_reminder:
     alias: "Recycling Tomorrow Reminder"
-    description: "Remind that recycling day is tomorrow"
+    description: "Remind that recycling day is tomorrow (NOTIFICATIONS DISABLED)"
     sequence:
-      - service: notify.mobile_app_device
-        data:
-          title: "♻️ Recycling Day Tomorrow"
-          message: "Don't forget to roll out the recycling bin tonight!"
-          data:
-            tag: "recycling_tomorrow"
-            priority: "default"
-            actions:
-              - action: "RECYCLING_OUT"
-                title: "✅ Already out"
-              - action: "RECYCLING_SNOOZE_1H"
-                title: "⏰ Remind in 1 hour"
-              - action: "RECYCLING_DISMISS"
-                title: "🚫 Dismiss"
+      # NOTIFICATIONS TEMPORARILY DISABLED
+      # - service: notify.mobile_app_device
+      #   data:
+      #     title: "♻️ Recycling Day Tomorrow"
+      #     message: "Don't forget to roll out the recycling bin tonight!"
+      #     data:
+      #       tag: "recycling_tomorrow"
+      #       priority: "default"
+      #       actions:
+      #         - action: "RECYCLING_OUT"
+      #           title: "✅ Already out"
+      #         - action: "RECYCLING_SNOOZE_1H"
+      #           title: "⏰ Remind in 1 hour"
+      #         - action: "RECYCLING_DISMISS"
+      #           title: "🚫 Dismiss"
 
-      - service: notify.mobile_app_device
-        data:
-          title: "♻️ Recycling Day Tomorrow"
-          message: "Don't forget to roll out the recycling bin tonight!"
-          data:
-            tag: "recycling_tomorrow"
-            priority: "default"
-            actions:
-              - action: "RECYCLING_OUT"
-                title: "✅ Already out"
-              - action: "RECYCLING_SNOOZE_1H"
-                title: "⏰ Remind in 1 hour"
-              - action: "RECYCLING_DISMISS"
-                title: "🚫 Dismiss"
+      # - service: notify.mobile_app_device
+      #   data:
+      #     title: "♻️ Recycling Day Tomorrow"
+      #     message: "Don't forget to roll out the recycling bin tonight!"
+      #     data:
+      #       tag: "recycling_tomorrow"
+      #       priority: "default"
+      #       actions:
+      #         - action: "RECYCLING_OUT"
+      #           title: "✅ Already out"
+      #         - action: "RECYCLING_SNOOZE_1H"
+      #           title: "⏰ Remind in 1 hour"
+      #         - action: "RECYCLING_DISMISS"
+      #           title: "🚫 Dismiss"
 
       - service: logbook.log
         data:
@@ -112,33 +113,34 @@ script:
 
   recycling_today_reminder:
     alias: "Recycling Today Reminder"
-    description: "Urgent reminder that recycling day is today"
+    description: "Urgent reminder that recycling day is today (NOTIFICATIONS DISABLED)"
     sequence:
-      - service: notify.mobile_app_device
-        data:
-          title: "♻️ Recycling Day TODAY!"
-          message: "URGENT: Make sure the recycling bin is out - pickup is today!"
-          data:
-            tag: "recycling_today"
-            priority: "high"
-            actions:
-              - action: "RECYCLING_OUT"
-                title: "✅ It's out"
-              - action: "RECYCLING_ROLLING_NOW"
-                title: "🏃 Rolling out now"
+      # NOTIFICATIONS TEMPORARILY DISABLED
+      # - service: notify.mobile_app_device
+      #   data:
+      #     title: "♻️ Recycling Day TODAY!"
+      #     message: "URGENT: Make sure the recycling bin is out - pickup is today!"
+      #     data:
+      #       tag: "recycling_today"
+      #       priority: "high"
+      #       actions:
+      #         - action: "RECYCLING_OUT"
+      #           title: "✅ It's out"
+      #         - action: "RECYCLING_ROLLING_NOW"
+      #           title: "🏃 Rolling out now"
 
-      - service: notify.mobile_app_device
-        data:
-          title: "♻️ Recycling Day TODAY!"
-          message: "URGENT: Make sure the recycling bin is out - pickup is today!"
-          data:
-            tag: "recycling_today"
-            priority: "high"
-            actions:
-              - action: "RECYCLING_OUT"
-                title: "✅ It's out"
-              - action: "RECYCLING_ROLLING_NOW"
-                title: "🏃 Rolling out now"
+      # - service: notify.mobile_app_device
+      #   data:
+      #     title: "♻️ Recycling Day TODAY!"
+      #     message: "URGENT: Make sure the recycling bin is out - pickup is today!"
+      #     data:
+      #       tag: "recycling_today"
+      #       priority: "high"
+      #       actions:
+      #         - action: "RECYCLING_OUT"
+      #           title: "✅ It's out"
+      #         - action: "RECYCLING_ROLLING_NOW"
+      #           title: "🏃 Rolling out now"
 
       - service: logbook.log
         data:
@@ -229,16 +231,17 @@ automation:
             sequence:
               - service: input_boolean.turn_on
                 entity_id: input_boolean.recycling_rolled_out
-              - service: notify.mobile_app_device
-                data:
-                  message: "✅ Recycling marked as handled"
-                  data:
-                    tag: "recycling_confirmation"
-              - service: notify.mobile_app_device
-                data:
-                  message: "✅ Recycling marked as handled"
-                  data:
-                    tag: "recycling_confirmation"
+              # NOTIFICATIONS TEMPORARILY DISABLED
+              # - service: notify.mobile_app_device
+              #   data:
+              #     message: "✅ Recycling marked as handled"
+              #     data:
+              #       tag: "recycling_confirmation"
+              # - service: notify.mobile_app_device
+              #   data:
+              #     message: "✅ Recycling marked as handled"
+              #     data:
+              #       tag: "recycling_confirmation"
 
           # Snooze 1 hour
           - conditions:
@@ -275,16 +278,17 @@ automation:
     action:
       - service: input_boolean.turn_on
         entity_id: input_boolean.recycling_rolled_out
-      - service: notify.mobile_app_device
-        data:
-          message: "♻️ Recycling can detected as rolled out ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
-          data:
-            tag: "recycling_auto_detection"
-      - service: notify.mobile_app_device
-        data:
-          message: "♻️ Recycling can detected as rolled out ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
-          data:
-            tag: "recycling_auto_detection"
+      # NOTIFICATIONS TEMPORARILY DISABLED
+      # - service: notify.mobile_app_device
+      #   data:
+      #     message: "♻️ Recycling can detected as rolled out ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+      #     data:
+      #       tag: "recycling_auto_detection"
+      # - service: notify.mobile_app_device
+      #   data:
+      #     message: "♻️ Recycling can detected as rolled out ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+      #     data:
+      #       tag: "recycling_auto_detection"
       - service: logbook.log
         data:
           name: "Recycling Reminders"
@@ -307,16 +311,17 @@ automation:
     action:
       - service: input_boolean.turn_off
         entity_id: input_boolean.recycling_rolled_out
-      - service: notify.mobile_app_device
-        data:
-          message: "🏠 Recycling can detected as rolled back in ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
-          data:
-            tag: "recycling_auto_detection"
-      - service: notify.mobile_app_device
-        data:
-          message: "🏠 Recycling can detected as rolled back in ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
-          data:
-            tag: "recycling_auto_detection"
+      # NOTIFICATIONS TEMPORARILY DISABLED
+      # - service: notify.mobile_app_device
+      #   data:
+      #     message: "🏠 Recycling can detected as rolled back in ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+      #     data:
+      #       tag: "recycling_auto_detection"
+      # - service: notify.mobile_app_device
+      #   data:
+      #     message: "🏠 Recycling can detected as rolled back in ({{ states('sensor.recycling_can_2_estimated_distance') }} feet)"
+      #     data:
+      #       tag: "recycling_auto_detection"
       - service: logbook.log
         data:
           name: "Recycling Reminders"

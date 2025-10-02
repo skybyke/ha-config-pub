@@ -1,0 +1,221 @@
+type: custom:tailwindcss-template-card
+content: >
+  {% set total_entities = states | count %}
+  {% set sensors = states.sensor | count %}
+  {% set binary_sensors = states.binary_sensor | count %}
+  {% set switches = states.switch | count %}
+  {% set lights = states.light | count %}
+  {% set device_trackers = states.device_tracker | count %}
+  {% set cameras = states.camera | count %}
+  {% set media_players = states.media_player | count %}
+  {% set climate = states.climate | count %}
+  {% set covers = states.cover | count %}
+  {% set fans = states.fan | count %}
+  {% set locks = states.lock | count %}
+  {% set input_select = states.input_select | count %}
+  {% set input_boolean = states.input_boolean | count %}
+  {% set input_number = states.input_number | count %}
+  {% set timers = states.timer | count %}
+  {% set counters = states.counter | count %}
+
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-violet-600/10 via-transparent to-purple-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:chart-donut" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">System Scale</h2>
+          <p class="text-gray-400 text-sm">Entity breakdown and system complexity</p>
+        </div>
+      </div>
+
+      <!-- Total Count Badge -->
+      <div class="bg-violet-600/20 text-violet-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+        <ha-icon icon="mdi:sigma" class="text-sm"></ha-icon>
+        <span class="text-sm font-medium">{{ total_entities }} total</span>
+      </div>
+    </div>
+
+    <!-- Main Entity Categories -->
+    <div class="space-y-3 relative z-10 mb-6">
+      <!-- Sensors (Usually the largest category) -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:gauge" class="text-blue-400 text-xl"></ha-icon>
+            <div>
+              <div class="text-blue-400 text-sm font-medium">Sensors</div>
+              <div class="text-xl font-bold text-white">{{ sensors }}</div>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <div class="w-24 bg-gray-700 rounded-full h-2">
+              <div class="bg-blue-400 h-2 rounded-full" style="width: {{ (sensors / total_entities * 100) | round(1) }}%"></div>
+            </div>
+            <span class="text-blue-300 text-sm font-medium w-12 text-right">{{ (sensors / total_entities * 100) | round(1) }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Binary Sensors -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:toggle-switch" class="text-cyan-400 text-xl"></ha-icon>
+            <div>
+              <div class="text-cyan-400 text-sm font-medium">Binary Sensors</div>
+              <div class="text-xl font-bold text-white">{{ binary_sensors }}</div>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <div class="w-24 bg-gray-700 rounded-full h-2">
+              <div class="bg-cyan-400 h-2 rounded-full" style="width: {{ (binary_sensors / total_entities * 100) | round(1) }}%"></div>
+            </div>
+            <span class="text-cyan-300 text-sm font-medium w-12 text-right">{{ (binary_sensors / total_entities * 100) | round(1) }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Device Categories Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Switches -->
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="mdi:toggle-switch-outline" class="text-green-400 text-lg"></ha-icon>
+              <div>
+                <div class="text-green-400 text-xs font-medium">Switches</div>
+                <div class="text-lg font-bold text-white">{{ switches }}</div>
+              </div>
+            </div>
+            <span class="text-green-300 text-xs">{{ (switches / total_entities * 100) | round(1) }}%</span>
+          </div>
+        </div>
+
+        <!-- Lights -->
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="mdi:lightbulb" class="text-yellow-400 text-lg"></ha-icon>
+              <div>
+                <div class="text-yellow-400 text-xs font-medium">Lights</div>
+                <div class="text-lg font-bold text-white">{{ lights }}</div>
+              </div>
+            </div>
+            <span class="text-yellow-300 text-xs">{{ (lights / total_entities * 100) | round(1) }}%</span>
+          </div>
+        </div>
+
+        <!-- Device Trackers -->
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="mdi:map-marker" class="text-orange-400 text-lg"></ha-icon>
+              <div>
+                <div class="text-orange-400 text-xs font-medium">Trackers</div>
+                <div class="text-lg font-bold text-white">{{ device_trackers }}</div>
+              </div>
+            </div>
+            <span class="text-orange-300 text-xs">{{ (device_trackers / total_entities * 100) | round(1) }}%</span>
+          </div>
+        </div>
+
+        <!-- Media Players -->
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <ha-icon icon="mdi:speaker" class="text-pink-400 text-lg"></ha-icon>
+              <div>
+                <div class="text-pink-400 text-xs font-medium">Media</div>
+                <div class="text-lg font-bold text-white">{{ media_players }}</div>
+              </div>
+            </div>
+            <span class="text-pink-300 text-xs">{{ (media_players / total_entities * 100) | round(1) }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Helper Entities -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-purple-400 text-sm font-medium">Helper Entities</div>
+          <div class="text-purple-300 text-sm">{{ input_select + input_boolean + input_number + timers + counters }} total</div>
+        </div>
+        <div class="grid grid-cols-5 gap-2 text-xs">
+          <div class="text-center">
+            <div class="text-purple-300 font-medium">{{ input_select }}</div>
+            <div class="text-gray-400">Select</div>
+          </div>
+          <div class="text-center">
+            <div class="text-purple-300 font-medium">{{ input_boolean }}</div>
+            <div class="text-gray-400">Boolean</div>
+          </div>
+          <div class="text-center">
+            <div class="text-purple-300 font-medium">{{ input_number }}</div>
+            <div class="text-gray-400">Number</div>
+          </div>
+          <div class="text-center">
+            <div class="text-purple-300 font-medium">{{ timers }}</div>
+            <div class="text-gray-400">Timers</div>
+          </div>
+          <div class="text-center">
+            <div class="text-purple-300 font-medium">{{ counters }}</div>
+            <div class="text-gray-400">Counters</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Complexity Indicator -->
+    <div class="mt-4 pt-4 border-t border-gray-600/30 relative z-10">
+      <div class="flex items-center justify-between">
+        <div class="text-gray-400 text-sm">System Complexity</div>
+        <div class="flex items-center space-x-2">
+          {% if total_entities > 1000 %}
+            <div class="text-red-400 font-medium">Enterprise Scale</div>
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+            </div>
+          {% elif total_entities > 500 %}
+            <div class="text-orange-400 font-medium">Large Scale</div>
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+            </div>
+          {% elif total_entities > 200 %}
+            <div class="text-yellow-400 font-medium">Medium Scale</div>
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+            </div>
+          {% else %}
+            <div class="text-green-400 font-medium">Small Scale</div>
+            <div class="flex space-x-1">
+              <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+              <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+entities: []
+ignore_line_breaks: true

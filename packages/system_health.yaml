@@ -1,0 +1,365 @@
+# ==============================================================================
+# SYSTEM HEALTH MONITORING PACKAGE
+# ==============================================================================
+# Comprehensive Home Assistant system monitoring and health tracking
+# Features:
+#   - System performance metrics and uptime tracking
+#   - Entity health monitoring (unavailable/unknown entities)
+#   - Integration connectivity status
+#   - Database size and performance tracking
+#   - Automation execution monitoring
+#   - Device connectivity status
+#   - Storage utilization tracking
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# TEMPLATE SENSORS - System Health Metrics
+# ------------------------------------------------------------------------------
+template:
+  - sensor:
+      # System Scale and Complexity
+      - name: "System Entity Count"
+        unique_id: system_entity_count
+        state: "{{ states | count }}"
+        icon: mdi:counter
+        unit_of_measurement: "entities"
+
+      - name: "System Sensor Count"
+        unique_id: system_sensor_count
+        state: "{{ states.sensor | count }}"
+        icon: mdi:gauge
+        unit_of_measurement: "sensors"
+
+      - name: "System Automation Count"
+        unique_id: system_automation_count
+        state: "{{ states.automation | count }}"
+        icon: mdi:robot
+        unit_of_measurement: "automations"
+
+      - name: "System Script Count"
+        unique_id: system_script_count
+        state: "{{ states.script | count }}"
+        icon: mdi:script-text
+        unit_of_measurement: "scripts"
+
+      # Entity Health Monitoring
+      - name: "Unavailable Entities Count"
+        unique_id: unavailable_entities_count
+        state: "{{ states | selectattr('state', 'eq', 'unavailable') | list | count }}"
+        icon: mdi:alert-circle
+        unit_of_measurement: "entities"
+        attributes:
+          entities: >
+            {{ states | selectattr('state', 'eq', 'unavailable') | map(attribute='entity_id') | list }}
+
+      - name: "Unknown Entities Count"
+        unique_id: unknown_entities_count
+        state: "{{ states | selectattr('state', 'eq', 'unknown') | list | count }}"
+        icon: mdi:help-circle
+        unit_of_measurement: "entities"
+        attributes:
+          entities: >
+            {{ states | selectattr('state', 'eq', 'unknown') | map(attribute='entity_id') | list }}
+
+      # System Health Score (0-100)
+      - name: "System Health Score"
+        unique_id: system_health_score
+        state: >
+          {% set total = states | count %}
+          {% set unavailable = states | selectattr('state', 'eq', 'unavailable') | list | count %}
+          {% set unknown = states | selectattr('state', 'eq', 'unknown') | list | count %}
+          {% set unhealthy = unavailable + unknown %}
+          {{ (100 - (unhealthy / total * 100)) | round(1) if total > 0 else 100 }}
+        icon: mdi:heart-pulse
+        unit_of_measurement: "%"
+        attributes:
+          grade: >
+            {% set score = states('sensor.system_health_score') | float(100) %}
+            {% if score >= 95 %}Excellent
+            {% elif score >= 90 %}Good
+            {% elif score >= 80 %}Fair
+            {% elif score >= 70 %}Poor
+            {% else %}Critical
+            {% endif %}
+
+      # Automation Health
+      - name: "Enabled Automations Count"
+        unique_id: enabled_automations_count
+        state: "{{ states.automation | selectattr('state', 'eq', 'on') | list | count }}"
+        icon: mdi:robot
+        unit_of_measurement: "automations"
+
+      - name: "Disabled Automations Count"
+        unique_id: disabled_automations_count
+        state: "{{ states.automation | selectattr('state', 'eq', 'off') | list | count }}"
+        icon: mdi:robot-off
+        unit_of_measurement: "automations"
+
+      # Automation Activity Today
+      - name: "Automations Triggered Today"
+        unique_id: automations_triggered_today
+        state: >
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {{ states.automation
+             | selectattr('attributes.last_triggered', 'defined')
+             | selectattr('attributes.last_triggered', 'search', today)
+             | list | count }}
+        icon: mdi:lightning-bolt
+        unit_of_measurement: "triggers"
+
+      # Device Connectivity
+      - name: "Connected Mobile Devices"
+        unique_id: connected_mobile_devices
+        state: >
+          {% set devices = [
+            states('sensor.Users_phone_app_battery_level'),
+            states('sensor.Partners_phone_app_battery_level')
+          ] %}
+          {{ devices | reject('in', ['unknown', 'unavailable']) | list | count }}
+        icon: mdi:cellphone-link
+        unit_of_measurement: "devices"
+        attributes:
+          total_devices: 2
+
+      # iCloud3 Tracker Health
+      - name: "iCloud3 Trackers Count"
+        unique_id: icloud3_trackers_count
+        state: "{{ states.device_tracker | selectattr('entity_id', 'search', 'ic3') | list | count }}"
+        icon: mdi:apple-icloud
+        unit_of_measurement: "trackers"
+
+      # System Complexity Assessment
+      - name: "System Complexity Level"
+        unique_id: system_complexity_level
+        state: >
+          {% set total = states | count %}
+          {% if total > 1000 %}Enterprise
+          {% elif total > 500 %}Large
+          {% elif total > 200 %}Medium
+          {% else %}Small
+          {% endif %}
+        icon: mdi:chart-donut
+        attributes:
+          entity_count: "{{ states | count }}"
+          complexity_score: >
+            {% set total = states | count %}
+            {% if total > 1000 %}5
+            {% elif total > 500 %}4
+            {% elif total > 200 %}3
+            {% elif total > 100 %}2
+            {% else %}1
+            {% endif %}
+
+  - binary_sensor:
+      # System Health Status
+      - name: "System Health Critical"
+        unique_id: system_health_critical
+        state: "{{ states('sensor.system_health_score') | float(100) < 80 }}"
+        icon: mdi:alert
+        device_class: problem
+
+      - name: "High Unavailable Entities"
+        unique_id: high_unavailable_entities
+        state: "{{ states('sensor.unavailable_entities_count') | int(0) > 10 }}"
+        icon: mdi:alert-circle
+        device_class: problem
+
+      # Database Health
+      - name: "Database Health Good"
+        unique_id: database_health_good
+        state: >
+          {% set db_size = states('sensor.database_size') | float(0) %}
+          {% set recorder_size = states('sensor.recorder_database_size') | float(0) %}
+          {% set size = db_size if db_size > 0 else recorder_size %}
+          {{ size < 1000 if size > 0 else true }}
+        icon: mdi:database-check
+
+      # Integration Health Checks
+      - name: "Critical Integrations Online"
+        unique_id: critical_integrations_online
+        state: >
+          {% set ha_cloud = states('binary_sensor.remote_ui') not in ['unknown', 'unavailable', 'off'] %}
+          {% set mobile_connected = states('sensor.connected_mobile_devices') | int(0) > 0 %}
+          {{ ha_cloud and mobile_connected }}
+        icon: mdi:check-network
+
+# ------------------------------------------------------------------------------
+# SYSTEM LOG MONITORING
+# ------------------------------------------------------------------------------
+system_log:
+  max_entries: 100
+  fire_event: true
+
+# ------------------------------------------------------------------------------
+# RECORDER CONFIGURATION FOR SYSTEM HEALTH
+# ------------------------------------------------------------------------------
+recorder:
+  include:
+    entities:
+      # System Health Sensors
+      - sensor.system_entity_count
+      - sensor.system_health_score
+      - sensor.unavailable_entities_count
+      - sensor.unknown_entities_count
+      - sensor.enabled_automations_count
+      - sensor.automations_triggered_today
+      - sensor.connected_mobile_devices
+      - sensor.icloud3_trackers_count
+      - binary_sensor.system_health_critical
+      - binary_sensor.high_unavailable_entities
+      - binary_sensor.database_health_good
+      - binary_sensor.critical_integrations_online
+
+# ------------------------------------------------------------------------------
+# AUTOMATION - System Health Monitoring
+# ------------------------------------------------------------------------------
+automation:
+  # Daily System Health Report
+  - id: daily_system_health_report
+    alias: "Daily System Health Report"
+    description: "Generate daily system health summary"
+    trigger:
+      - platform: time
+        at: "08:00:00"
+    condition: []
+    action:
+      - service: persistent_notification.create
+        data:
+          title: "📊 Daily System Health Report"
+          message: >
+            **System Status:** {{ states('sensor.system_health_score') }}% ({{ state_attr('sensor.system_health_score', 'grade') }})
+
+            **Entity Stats:**
+            • Total: {{ states('sensor.system_entity_count') }} entities
+            • Sensors: {{ states('sensor.system_sensor_count') }}
+            • Automations: {{ states('sensor.enabled_automations_count') }}/{{ states('sensor.system_automation_count') }} enabled
+
+            **Health Metrics:**
+            • Unavailable: {{ states('sensor.unavailable_entities_count') }}
+            • Unknown: {{ states('sensor.unknown_entities_count') }}
+            • Mobile devices: {{ states('sensor.connected_mobile_devices') }}/2 connected
+            • Triggered today: {{ states('sensor.automations_triggered_today') }} automations
+
+            **System Scale:** {{ states('sensor.system_complexity_level') }}
+          notification_id: "system_health_daily"
+
+  # Alert on Critical Health Issues
+  - id: system_health_critical_alert
+    alias: "System Health Critical Alert"
+    description: "Alert when system health drops below critical threshold"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.system_health_critical
+        to: 'on'
+        for:
+          minutes: 5
+    condition: []
+    action:
+      - service: persistent_notification.create
+        data:
+          title: "🚨 System Health Critical"
+          message: >
+            System health has dropped to {{ states('sensor.system_health_score') }}%
+
+            Issues detected:
+            • Unavailable entities: {{ states('sensor.unavailable_entities_count') }}
+            • Unknown entities: {{ states('sensor.unknown_entities_count') }}
+
+            Please check system status and resolve issues.
+          notification_id: "system_health_critical"
+
+  # Weekly System Maintenance Reminder
+  - id: weekly_system_maintenance
+    alias: "Weekly System Maintenance Reminder"
+    description: "Remind to perform weekly system maintenance"
+    trigger:
+      - platform: time
+        at: "20:00:00"
+    condition:
+      - condition: time
+        weekday:
+          - sun
+    action:
+      - service: persistent_notification.create
+        data:
+          title: "🔧 Weekly System Maintenance"
+          message: >
+            Time for weekly system maintenance:
+
+            **Database:** {{ states('sensor.database_size') if states('sensor.database_size') != 'unknown' else 'Unknown' }} MB
+            **Health Score:** {{ states('sensor.system_health_score') }}%
+
+            Consider:
+            • Database purge (if >500MB)
+            • Check for integration updates
+            • Review disabled automations
+            • Clear old logs
+          notification_id: "weekly_maintenance"
+
+# ------------------------------------------------------------------------------
+# SCRIPT - System Maintenance Actions
+# ------------------------------------------------------------------------------
+script:
+  system_health_check:
+    alias: "Run System Health Check"
+    description: "Perform comprehensive system health check"
+    sequence:
+      - service: homeassistant.update_entity
+        target:
+          entity_id:
+            - sensor.system_health_score
+            - sensor.unavailable_entities_count
+            - sensor.unknown_entities_count
+            - sensor.connected_mobile_devices
+      - service: persistent_notification.create
+        data:
+          title: "✅ System Health Check Complete"
+          message: >
+            **Current Status:** {{ states('sensor.system_health_score') }}% ({{ state_attr('sensor.system_health_score', 'grade') }})
+
+            **Quick Stats:**
+            • {{ states('sensor.system_entity_count') }} total entities
+            • {{ states('sensor.unavailable_entities_count') }} unavailable
+            • {{ states('sensor.unknown_entities_count') }} unknown
+            • {{ states('sensor.connected_mobile_devices') }}/2 mobile devices connected
+
+            {% if states('sensor.unavailable_entities_count') | int > 0 %}
+            **Unavailable Entities:**
+            {% for entity in state_attr('sensor.unavailable_entities_count', 'entities')[:5] %}
+            • {{ entity }}
+            {% endfor %}
+            {% if state_attr('sensor.unavailable_entities_count', 'entities') | length > 5 %}
+            • ... and {{ state_attr('sensor.unavailable_entities_count', 'entities') | length - 5 }} more
+            {% endif %}
+            {% endif %}
+          notification_id: "system_health_check"
+
+  system_database_maintenance:
+    alias: "Database Maintenance"
+    description: "Perform database cleanup and optimization"
+    sequence:
+      - service: recorder.purge
+        data:
+          keep_days: 10
+      - delay:
+          seconds: 5
+      - service: persistent_notification.create
+        data:
+          title: "🗃️ Database Maintenance Complete"
+          message: >
+            Database purged successfully.
+
+            • Retained: 10 days of history
+            • Status: Optimized for performance
+
+            Current database size: {{ states('sensor.database_size') if states('sensor.database_size') != 'unknown' else 'Calculating...' }} MB
+          notification_id: "database_maintenance"
+
+  system_integration_reload:
+    alias: "Reload All Integrations"
+    description: "Reload all Home Assistant integrations and configuration"
+    sequence:
+      - service: homeassistant.reload_all
+      - delay:
+          seconds: 10
+      - service: script.system_health_check

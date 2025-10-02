@@ -1,0 +1,172 @@
+type: custom:tailwindcss-template-card
+content: >
+  {% set mjk_phone = states('sensor.Users_phone_app_battery_level') %}
+  {% set Partner_phone = states('sensor.Partners_phone_app_battery_level') %}
+  {% set zigbee_bridge = states('sensor.zigbee_bridge_network_map') %}
+  {% set tesla_available = states('binary_sensor.User_model_3_online') %}
+  {% set ha_cloud = states('binary_sensor.remote_ui') %}
+  {% set total_devices = states.device_tracker | count + states.camera | count + states.climate | count + states.media_player | count %}
+  {% set unavailable_entities = states | selectattr('state', 'eq', 'unavailable') | list | count %}
+  {% set unknown_entities = states | selectattr('state', 'eq', 'unknown') | list | count %}
+  {% set ic3_trackers = states.device_tracker | selectattr('entity_id', 'search', 'ic3') | list | count %}
+
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-blue-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:devices" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Device Health</h2>
+          <p class="text-gray-400 text-sm">Integration status and device connectivity</p>
+        </div>
+      </div>
+
+      <!-- Health Score Badge -->
+      {% set health_score = 100 - ((unavailable_entities + unknown_entities) / (states | count) * 100) %}
+      <div class="bg-{{ 'emerald' if health_score > 95 else ('yellow' if health_score > 90 else 'red') }}-600/20 text-{{ 'emerald' if health_score > 95 else ('yellow' if health_score > 90 else 'red') }}-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+        <ha-icon icon="mdi:heart-pulse" class="text-sm"></ha-icon>
+        <span class="text-sm font-medium">{{ health_score | round(1) }}% healthy</span>
+      </div>
+    </div>
+
+    <!-- Critical Integrations -->
+    <div class="space-y-3 relative z-10 mb-6">
+      <!-- Mobile Devices -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            <ha-icon icon="mdi:cellphone-link" class="text-purple-400 text-xl"></ha-icon>
+            <span class="text-purple-400 text-sm font-medium">Mobile Devices</span>
+          </div>
+          <div class="text-sm text-gray-400">{{ ic3_trackers }} trackers</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex items-center space-x-2">
+            <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if mjk_phone not in ['unknown', 'unavailable'] else 'bg-red-400' }}"></div>
+            <span class="text-white text-sm">User's iPhone</span>
+            <span class="text-gray-400 text-xs ml-auto">
+              {% if mjk_phone not in ['unknown', 'unavailable'] %}{{ mjk_phone }}%{% else %}Offline{% endif %}
+            </span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if Partner_phone not in ['unknown', 'unavailable'] else 'bg-red-400' }}"></div>
+            <span class="text-white text-sm">Partner's Phone</span>
+            <span class="text-gray-400 text-xs ml-auto">
+              {% if Partner_phone not in ['unknown', 'unavailable'] %}{{ Partner_phone }}%{% else %}Offline{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Services -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            <ha-icon icon="mdi:cloud-check" class="text-cyan-400 text-xl"></ha-icon>
+            <span class="text-cyan-400 text-sm font-medium">Critical Services</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if ha_cloud not in ['unknown', 'unavailable', 'off'] else 'bg-red-400' }}"></div>
+              <span class="text-white text-sm">Home Assistant Cloud</span>
+            </div>
+            <span class="text-{{ 'green' if ha_cloud not in ['unknown', 'unavailable', 'off'] else 'red' }}-400 text-xs">
+              {{ 'Connected' if ha_cloud not in ['unknown', 'unavailable', 'off'] else 'Disconnected' }}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if zigbee_bridge not in ['unknown', 'unavailable'] else 'bg-yellow-400' }}"></div>
+              <span class="text-white text-sm">Zigbee Network</span>
+            </div>
+            <span class="text-{{ 'green' if zigbee_bridge not in ['unknown', 'unavailable'] else 'yellow' }}-400 text-xs">
+              {{ 'Active' if zigbee_bridge not in ['unknown', 'unavailable'] else 'Limited' }}
+            </span>
+          </div>
+
+          {% if tesla_available %}
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if tesla_available == 'on' else 'bg-gray-400' }}"></div>
+              <span class="text-white text-sm">Tesla Integration</span>
+            </div>
+            <span class="text-{{ 'green' if tesla_available == 'on' else 'gray' }}-400 text-xs">
+              {{ 'Online' if tesla_available == 'on' else 'Sleeping' }}
+            </span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- System Health Metrics -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-white">{{ total_devices }}</div>
+            <div class="text-gray-400 text-xs">Total Devices</div>
+          </div>
+        </div>
+
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="text-center">
+            <div class="text-2xl font-bold {{ 'text-red-400' if unavailable_entities > 5 else ('text-yellow-400' if unavailable_entities > 0 else 'text-green-400') }}">{{ unavailable_entities }}</div>
+            <div class="text-gray-400 text-xs">Unavailable</div>
+          </div>
+        </div>
+
+        <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+          <div class="text-center">
+            <div class="text-2xl font-bold {{ 'text-yellow-400' if unknown_entities > 3 else ('text-green-400' if unknown_entities == 0 else 'text-gray-400') }}">{{ unknown_entities }}</div>
+            <div class="text-gray-400 text-xs">Unknown</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Integration Actions -->
+    <div class="pt-4 border-t border-gray-600/30 relative z-10">
+      <div class="flex gap-2">
+        <button
+          class="flex-1 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+          onclick="hass.callService('homeassistant', 'reload_all')"
+          title="Reload all integrations"
+        >
+          <ha-icon icon="mdi:refresh" class="text-lg"></ha-icon>
+          <span>Reload All</span>
+        </button>
+
+        <button
+          class="flex-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+          onclick="hass.callService('system_log', 'clear')"
+          title="Clear system logs"
+        >
+          <ha-icon icon="mdi:delete-sweep" class="text-lg"></ha-icon>
+          <span>Clear Logs</span>
+        </button>
+
+        <button
+          class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+          onclick="location.href='/config/integrations'"
+          title="Open integrations page"
+        >
+          <ha-icon icon="mdi:cog" class="text-lg"></ha-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+entities:
+  - sensor.Users_phone_app_battery_level
+  - sensor.Partners_phone_app_battery_level
+  - binary_sensor.remote_ui
+  - binary_sensor.User_model_3_online
+ignore_line_breaks: true

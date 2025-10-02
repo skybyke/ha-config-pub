@@ -1,0 +1,29 @@
+force_turn_off_downstairs_tv:
+  alias: "Force Turn Off Downstairs TV"
+  description: "Try multiple methods to turn off the LG TV"
+  icon: mdi:television-off
+  sequence:
+    # Method 1: Try standard media_player.turn_off
+    - action: media_player.turn_off
+      target:
+        entity_id: media_player.tv_downstairs_lg
+      continue_on_error: true
+
+    # Method 2: Try WebOS power button
+    - action: webostv.button
+      target:
+        entity_id: media_player.tv_downstairs_lg
+      data:
+        button: "POWER"
+      continue_on_error: true
+
+    # Method 3: Try media_player.media_stop
+    - action: media_player.media_stop
+      target:
+        entity_id: media_player.tv_downstairs_lg
+      continue_on_error: true
+
+    - action: persistent_notification.create
+      data:
+        title: "TV Shutdown Attempted"
+        message: "Tried multiple methods to turn off downstairs TV"

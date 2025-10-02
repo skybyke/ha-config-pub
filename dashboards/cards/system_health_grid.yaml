@@ -1,0 +1,710 @@
+type: grid
+columns: 2
+cards:
+  # System Overview Card
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set uptime_sensor = states('sensor.uptime') %}
+      {% set total_entities = states | count %}
+      {% set sensors_count = states.sensor | count %}
+      {% set automations_count = states.automation | count %}
+      {% set scripts_count = states.script | count %}
+
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-teal-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:home-assistant" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">System Overview</h2>
+              <p class="text-gray-400 text-sm">Core Home Assistant health and status</p>
+            </div>
+          </div>
+
+          <!-- Status Badge -->
+          <div class="bg-emerald-600/20 text-emerald-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+            <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+            <span class="text-sm font-medium">Online</span>
+          </div>
+        </div>
+
+        <!-- Main Stats Grid -->
+        <div class="grid grid-cols-2 gap-4 mb-6 relative z-10">
+          <!-- Uptime -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-emerald-400 text-sm font-medium mb-1">System Uptime</div>
+                <div class="text-2xl font-bold text-white">
+                  {% if uptime_sensor != 'unknown' and uptime_sensor != 'unavailable' %}
+                    {{ uptime_sensor }}
+                  {% else %}
+                    Active
+                  {% endif %}
+                </div>
+              </div>
+              <ha-icon icon="mdi:clock-outline" class="text-emerald-400 text-2xl"></ha-icon>
+            </div>
+          </div>
+
+          <!-- Version -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-teal-400 text-sm font-medium mb-1">HA Version</div>
+                <div class="text-2xl font-bold text-white">
+                  {{ states('sensor.current_version') if states('sensor.current_version') != 'unknown' else '2024.x' }}
+                </div>
+              </div>
+              <ha-icon icon="mdi:tag" class="text-teal-400 text-2xl"></ha-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Entity Statistics -->
+        <div class="space-y-3 relative z-10">
+          <!-- Total Entities -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <ha-icon icon="mdi:layers-triple" class="text-purple-400 text-xl"></ha-icon>
+                <div>
+                  <div class="text-purple-400 text-sm font-medium">Total Entities</div>
+                  <div class="text-xl font-bold text-white">{{ total_entities }}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-gray-400 text-xs">System scale</div>
+                <div class="text-purple-300 text-sm font-medium">
+                  {% if total_entities > 1000 %}Enterprise
+                  {% elif total_entities > 500 %}Large
+                  {% elif total_entities > 200 %}Medium
+                  {% else %}Small{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Actions -->
+          <div class="flex gap-3">
+            <button
+              class="flex-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="hass.callService('homeassistant', 'reload_all')"
+              title="Reload all configuration"
+            >
+              <ha-icon icon="mdi:reload" class="text-lg"></ha-icon>
+              <span>Reload Config</span>
+            </button>
+
+            <button
+              class="flex-1 bg-teal-600/20 hover:bg-teal-600/40 text-teal-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="hass.callService('homeassistant', 'check_config')"
+              title="Check configuration validity"
+            >
+              <ha-icon icon="mdi:check-circle" class="text-lg"></ha-icon>
+              <span>Check Config</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    entities:
+      - sensor.uptime
+      - sensor.current_version
+    ignore_line_breaks: true
+
+  # Entity Scale Card
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set total_entities = states | count %}
+      {% set sensors = states.sensor | count %}
+      {% set binary_sensors = states.binary_sensor | count %}
+      {% set switches = states.switch | count %}
+      {% set lights = states.light | count %}
+      {% set device_trackers = states.device_tracker | count %}
+      {% set automations_count = states.automation | count %}
+      {% set scripts_count = states.script | count %}
+
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-violet-600/10 via-transparent to-purple-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:chart-donut" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">System Scale</h2>
+              <p class="text-gray-400 text-sm">Entity breakdown and complexity</p>
+            </div>
+          </div>
+
+          <!-- Total Count Badge -->
+          <div class="bg-violet-600/20 text-violet-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+            <ha-icon icon="mdi:sigma" class="text-sm"></ha-icon>
+            <span class="text-sm font-medium">{{ total_entities }} total</span>
+          </div>
+        </div>
+
+        <!-- Main Entity Categories -->
+        <div class="space-y-3 relative z-10 mb-6">
+          <!-- Sensors -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <ha-icon icon="mdi:gauge" class="text-blue-400 text-xl"></ha-icon>
+                <div>
+                  <div class="text-blue-400 text-sm font-medium">Sensors</div>
+                  <div class="text-xl font-bold text-white">{{ sensors }}</div>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3">
+                <div class="w-20 bg-gray-700 rounded-full h-2">
+                  <div class="bg-blue-400 h-2 rounded-full" style="width: {{ (sensors / total_entities * 100) | round(1) }}%"></div>
+                </div>
+                <span class="text-blue-300 text-sm font-medium w-10 text-right">{{ (sensors / total_entities * 100) | round(1) }}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Device Categories Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Switches -->
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <ha-icon icon="mdi:toggle-switch-outline" class="text-green-400 text-lg"></ha-icon>
+                  <div>
+                    <div class="text-green-400 text-xs font-medium">Switches</div>
+                    <div class="text-lg font-bold text-white">{{ switches }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Lights -->
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <ha-icon icon="mdi:lightbulb" class="text-yellow-400 text-lg"></ha-icon>
+                  <div>
+                    <div class="text-yellow-400 text-xs font-medium">Lights</div>
+                    <div class="text-lg font-bold text-white">{{ lights }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Automations -->
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <ha-icon icon="mdi:robot" class="text-orange-400 text-lg"></ha-icon>
+                  <div>
+                    <div class="text-orange-400 text-xs font-medium">Automations</div>
+                    <div class="text-lg font-bold text-white">{{ automations_count }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scripts -->
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <ha-icon icon="mdi:script-text" class="text-pink-400 text-lg"></ha-icon>
+                  <div>
+                    <div class="text-pink-400 text-xs font-medium">Scripts</div>
+                    <div class="text-lg font-bold text-white">{{ scripts_count }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Complexity Indicator -->
+        <div class="pt-4 border-t border-gray-600/30 relative z-10">
+          <div class="flex items-center justify-between">
+            <div class="text-gray-400 text-sm">System Complexity</div>
+            <div class="flex items-center space-x-2">
+              {% if total_entities > 1000 %}
+                <div class="text-red-400 font-medium">Enterprise</div>
+                <div class="flex space-x-1">
+                  <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                </div>
+              {% elif total_entities > 500 %}
+                <div class="text-orange-400 font-medium">Large</div>
+                <div class="flex space-x-1">
+                  <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-orange-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+                </div>
+              {% elif total_entities > 200 %}
+                <div class="text-yellow-400 font-medium">Medium</div>
+                <div class="flex space-x-1">
+                  <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-yellow-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+                  <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+                </div>
+              {% else %}
+                <div class="text-green-400 font-medium">Small</div>
+                <div class="flex space-x-1">
+                  <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                  <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+                  <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+                  <div class="w-2 h-2 bg-gray-600 rounded-full"></div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    entities: []
+    ignore_line_breaks: true
+
+  # Device Integration Health Card
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set mjk_phone = states('sensor.Users_phone_app_battery_level') %}
+      {% set Partner_phone = states('sensor.Partners_phone_app_battery_level') %}
+      {% set ha_cloud = states('binary_sensor.remote_ui') %}
+      {% set unavailable_entities = states | selectattr('state', 'eq', 'unavailable') | list | count %}
+      {% set unknown_entities = states | selectattr('state', 'eq', 'unknown') | list | count %}
+      {% set health_score = 100 - ((unavailable_entities + unknown_entities) / (states | count) * 100) %}
+
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-blue-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:devices" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">Device Health</h2>
+              <p class="text-gray-400 text-sm">Integration and connectivity status</p>
+            </div>
+          </div>
+
+          <!-- Health Score Badge -->
+          <div class="bg-{{ 'emerald' if health_score > 95 else ('yellow' if health_score > 90 else 'red') }}-600/20 text-{{ 'emerald' if health_score > 95 else ('yellow' if health_score > 90 else 'red') }}-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+            <ha-icon icon="mdi:heart-pulse" class="text-sm"></ha-icon>
+            <span class="text-sm font-medium">{{ health_score | round(1) }}% healthy</span>
+          </div>
+        </div>
+
+        <!-- Critical Integrations -->
+        <div class="space-y-3 relative z-10 mb-6">
+          <!-- Mobile Devices -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <ha-icon icon="mdi:cellphone-link" class="text-purple-400 text-xl"></ha-icon>
+                <span class="text-purple-400 text-sm font-medium">Mobile Devices</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if mjk_phone not in ['unknown', 'unavailable'] else 'bg-red-400' }}"></div>
+                <span class="text-white text-sm">User's iPhone</span>
+                <span class="text-gray-400 text-xs ml-auto">
+                  {% if mjk_phone not in ['unknown', 'unavailable'] %}{{ mjk_phone }}%{% else %}Offline{% endif %}
+                </span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if Partner_phone not in ['unknown', 'unavailable'] else 'bg-red-400' }}"></div>
+                <span class="text-white text-sm">Partner's Phone</span>
+                <span class="text-gray-400 text-xs ml-auto">
+                  {% if Partner_phone not in ['unknown', 'unavailable'] %}{{ Partner_phone }}%{% else %}Offline{% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- System Health Metrics -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="text-center">
+                <div class="text-2xl font-bold {{ 'text-red-400' if unavailable_entities > 5 else ('text-yellow-400' if unavailable_entities > 0 else 'text-green-400') }}">{{ unavailable_entities }}</div>
+                <div class="text-gray-400 text-xs">Unavailable</div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="text-center">
+                <div class="text-2xl font-bold {{ 'text-yellow-400' if unknown_entities > 3 else ('text-green-400' if unknown_entities == 0 else 'text-gray-400') }}">{{ unknown_entities }}</div>
+                <div class="text-gray-400 text-xs">Unknown</div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="text-center">
+                <div class="text-2xl font-bold {{ 'text-green-400' if ha_cloud not in ['unknown', 'unavailable', 'off'] else 'text-red-400' }}">HA</div>
+                <div class="text-gray-400 text-xs">Cloud</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integration Actions -->
+        <div class="pt-4 border-t border-gray-600/30 relative z-10">
+          <div class="flex gap-2">
+            <button
+              class="flex-1 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="hass.callService('homeassistant', 'reload_all')"
+              title="Reload all integrations"
+            >
+              <ha-icon icon="mdi:refresh" class="text-lg"></ha-icon>
+              <span>Reload All</span>
+            </button>
+
+            <button
+              class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="location.href='/config/integrations'"
+              title="Open integrations page"
+            >
+              <ha-icon icon="mdi:cog" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    entities:
+      - sensor.Users_phone_app_battery_level
+      - sensor.Partners_phone_app_battery_level
+      - binary_sensor.remote_ui
+    ignore_line_breaks: true
+
+  # Database Storage Card
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set db_size = states('sensor.database_size') %}
+      {% set recorder_size = states('sensor.recorder_database_size') %}
+      {% set total_recordings = states('sensor.recorder_events_count') %}
+
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-amber-600/10 via-transparent to-orange-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:database" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">Storage & Database</h2>
+              <p class="text-gray-400 text-sm">Database health and storage</p>
+            </div>
+          </div>
+
+          <!-- Database Type Badge -->
+          <div class="bg-amber-600/20 text-amber-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+            <ha-icon icon="mdi:elephant" class="text-sm"></ha-icon>
+            <span class="text-sm font-medium">PostgreSQL</span>
+          </div>
+        </div>
+
+        <!-- Database Statistics -->
+        <div class="space-y-3 relative z-10 mb-6">
+          <!-- Main Database Size -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <ha-icon icon="mdi:database-settings" class="text-amber-400 text-xl"></ha-icon>
+                <div>
+                  <div class="text-amber-400 text-sm font-medium">Database Size</div>
+                  <div class="text-xl font-bold text-white">
+                    {% if db_size not in ['unknown', 'unavailable'] %}
+                      {{ db_size }} MB
+                    {% elif recorder_size not in ['unknown', 'unavailable'] %}
+                      {{ recorder_size }} MB
+                    {% else %}
+                      PostgreSQL Active
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-gray-400 text-xs">Status</div>
+                <div class="text-green-300 text-sm font-medium">Optimized</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Record Counts and Performance -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="flex items-center space-x-2">
+                <ha-icon icon="mdi:chart-line" class="text-blue-400 text-lg"></ha-icon>
+                <div>
+                  <div class="text-blue-400 text-xs font-medium">Total Records</div>
+                  <div class="text-lg font-bold text-white">
+                    {% if total_recordings not in ['unknown', 'unavailable'] %}
+                      {{ (total_recordings | int / 1000) | round(1) }}k
+                    {% else %}
+                      Active
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30">
+              <div class="flex items-center space-x-2">
+                <ha-icon icon="mdi:clock-fast" class="text-green-400 text-lg"></ha-icon>
+                <div>
+                  <div class="text-green-400 text-xs font-medium">Retention</div>
+                  <div class="text-lg font-bold text-white">10 days</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Database Actions -->
+        <div class="pt-4 border-t border-gray-600/30 relative z-10">
+          <div class="flex gap-2">
+            <button
+              class="flex-1 bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="hass.callService('recorder', 'purge', {keep_days: 10})"
+              title="Purge database records older than 10 days"
+            >
+              <ha-icon icon="mdi:database-remove" class="text-lg"></ha-icon>
+              <span>Purge DB</span>
+            </button>
+
+            <button
+              class="flex-1 bg-orange-600/20 hover:bg-orange-600/40 text-orange-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="hass.callService('backup', 'create')"
+              title="Create immediate backup"
+            >
+              <ha-icon icon="mdi:content-save" class="text-lg"></ha-icon>
+              <span>Backup</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    entities:
+      - sensor.database_size
+      - sensor.recorder_database_size
+    ignore_line_breaks: true
+
+  # Automation Activity Card
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set automations = states.automation %}
+      {% set scripts = states.script %}
+      {% set total_automations = automations | count %}
+      {% set total_scripts = scripts | count %}
+      {% set enabled_automations = automations | selectattr('state', 'eq', 'on') | list | count %}
+      {% set recent_automations = automations | selectattr('attributes.last_triggered', 'defined') | sort(attribute='attributes.last_triggered', reverse=true) | list %}
+
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-rose-600/10 via-transparent to-pink-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:robot" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">Automation Activity</h2>
+              <p class="text-gray-400 text-sm">Automation and script monitoring</p>
+            </div>
+          </div>
+
+          <!-- Activity Badge -->
+          <div class="bg-rose-600/20 text-rose-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+            <ha-icon icon="mdi:lightning-bolt" class="text-sm"></ha-icon>
+            <span class="text-sm font-medium">{{ enabled_automations }} active</span>
+          </div>
+        </div>
+
+        <!-- Automation Overview -->
+        <div class="space-y-3 relative z-10 mb-6">
+          <!-- Automation Stats -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <ha-icon icon="mdi:robot" class="text-rose-400 text-xl"></ha-icon>
+                  <div>
+                    <div class="text-rose-400 text-sm font-medium">Automations</div>
+                    <div class="text-xl font-bold text-white">{{ total_automations }}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-gray-400 text-xs">Enabled</div>
+                  <div class="text-rose-300 text-sm font-medium">{{ enabled_automations }}</div>
+                </div>
+              </div>
+              <div class="mt-2 w-full bg-gray-700 rounded-full h-2">
+                <div class="bg-rose-400 h-2 rounded-full" style="width: {{ (enabled_automations / total_automations * 100) | round(1) }}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <ha-icon icon="mdi:script-text" class="text-pink-400 text-xl"></ha-icon>
+                  <div>
+                    <div class="text-pink-400 text-sm font-medium">Scripts</div>
+                    <div class="text-xl font-bold text-white">{{ total_scripts }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <ha-icon icon="mdi:history" class="text-purple-400 text-xl"></ha-icon>
+                <span class="text-purple-400 text-sm font-medium">Recent Activity</span>
+              </div>
+            </div>
+
+            <div class="space-y-2 max-h-24 overflow-y-auto">
+              {% for automation in recent_automations[:3] %}
+                {% if automation.attributes.last_triggered %}
+                  <div class="flex items-center justify-between py-1">
+                    <div class="flex items-center space-x-2">
+                      <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if automation.state == 'on' else 'bg-gray-400' }}"></div>
+                      <span class="text-white text-sm truncate max-w-32">{{ automation.attributes.friendly_name or automation.entity_id.replace('automation.', '').replace('_', ' ').title() }}</span>
+                    </div>
+                    <span class="text-gray-400 text-xs">
+                      {% set trigger_time = as_timestamp(automation.attributes.last_triggered) %}
+                      {% set hours_ago = ((as_timestamp(now()) - trigger_time) / 3600) | round(1) %}
+                      {% if hours_ago < 1 %}
+                        {{ ((as_timestamp(now()) - trigger_time) / 60) | round(0) | int(0) }}m ago
+                      {% else %}
+                        {{ hours_ago }}h ago
+                      {% endif %}
+                    </span>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Management Actions -->
+        <div class="pt-4 border-t border-gray-600/30 relative z-10">
+          <div class="flex gap-2">
+            <button
+              class="flex-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="hass.callService('automation', 'reload')"
+              title="Reload all automations"
+            >
+              <ha-icon icon="mdi:refresh" class="text-lg"></ha-icon>
+              <span>Reload</span>
+            </button>
+
+            <button
+              class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+              onclick="location.href='/config/automation'"
+              title="Open automation editor"
+            >
+              <ha-icon icon="mdi:cog" class="text-lg"></ha-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    entities: []
+    ignore_line_breaks: true
+
+  # System Health Score Card
+  - type: custom:tailwindcss-template-card
+    content: >
+      {% set health_score = states('sensor.system_health_score') | float(100) %}
+      {% set unavailable = states('sensor.unavailable_entities_count') | int(0) %}
+      {% set unknown = states('sensor.unknown_entities_count') | int(0) %}
+      {% set mobile_devices = states('sensor.connected_mobile_devices') | int(0) %}
+      {% set grade = state_attr('sensor.system_health_score', 'grade') %}
+
+      <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+        <!-- Background Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-br from-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-600/10 via-transparent to-{{ 'emerald' if health_score > 90 else ('orange' if health_score > 80 else 'red') }}-600/10"></div>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6 relative z-10">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-500 to-{{ 'emerald' if health_score > 90 else ('orange' if health_score > 80 else 'red') }}-600 rounded-xl flex items-center justify-center shadow-lg">
+              <ha-icon icon="mdi:heart-pulse" class="text-white text-xl"></ha-icon>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-white">Health Score</h2>
+              <p class="text-gray-400 text-sm">Overall system health assessment</p>
+            </div>
+          </div>
+
+          <!-- Health Badge -->
+          <div class="bg-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-600/20 text-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-300 px-3 py-2 rounded-lg">
+            <span class="text-sm font-medium">{{ grade if grade else 'Good' }}</span>
+          </div>
+        </div>
+
+        <!-- Health Score Display -->
+        <div class="text-center mb-6 relative z-10">
+          <div class="text-6xl font-bold text-white mb-2">{{ health_score }}%</div>
+          <div class="w-full bg-gray-700 rounded-full h-3 mb-4">
+            <div class="bg-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-400 h-3 rounded-full transition-all duration-500" style="width: {{ health_score }}%"></div>
+          </div>
+        </div>
+
+        <!-- Health Breakdown -->
+        <div class="grid grid-cols-3 gap-3 relative z-10">
+          <div class="text-center">
+            <div class="text-{{ 'red' if unavailable > 5 else ('yellow' if unavailable > 0 else 'green') }}-400 text-2xl font-bold">{{ unavailable }}</div>
+            <div class="text-gray-400 text-xs">Unavailable</div>
+          </div>
+          <div class="text-center">
+            <div class="text-{{ 'yellow' if unknown > 3 else ('green' if unknown == 0 else 'gray') }}-400 text-2xl font-bold">{{ unknown }}</div>
+            <div class="text-gray-400 text-xs">Unknown</div>
+          </div>
+          <div class="text-center">
+            <div class="text-{{ 'green' if mobile_devices == 2 else ('yellow' if mobile_devices == 1 else 'red') }}-400 text-2xl font-bold">{{ mobile_devices }}/2</div>
+            <div class="text-gray-400 text-xs">Mobile Devices</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-6 pt-4 border-t border-gray-600/30 relative z-10">
+          <button
+            class="w-full bg-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-600/20 hover:bg-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-600/40 text-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+            onclick="hass.callService('script', 'turn_on', {entity_id: 'script.system_health_check'})"
+            title="Run comprehensive system health check"
+          >
+            <ha-icon icon="mdi:heart-pulse" class="text-lg"></ha-icon>
+            <span>Run Health Check</span>
+          </button>
+        </div>
+      </div>
+    entities:
+      - sensor.system_health_score
+      - sensor.unavailable_entities_count
+      - sensor.unknown_entities_count
+      - sensor.connected_mobile_devices
+    ignore_line_breaks: true

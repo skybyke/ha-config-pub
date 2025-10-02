@@ -3,15 +3,6 @@ alert.Childs_bedroom_window_open:
   icon: mdi:window-open
   alert_level: warning
 
-alert.Childs_watch_battery_critical:
-  friendly_name: Child's Watch Battery Critical
-  icon: mdi:battery-alert
-  alert_level: error
-
-alert.Childs_watch_battery_warning:
-  friendly_name: Child's Watch Battery Low
-  icon: mdi:battery-10
-  alert_level: warning
 
 alert.bird_buddy_battery_dead:
   friendly_name: Bird Buddy Battery DEAD
@@ -77,3 +68,79 @@ alert.recycling_pickup_tomorrow:
   friendly_name: Recycling Day Tomorrow
   icon: mdi:recycle
   alert_level: info
+
+# ==============================================================================
+# PHONE TRACKING ENTITY CUSTOMIZATIONS
+# ==============================================================================
+device_tracker.Users_phone_ic3:
+  friendly_name: "User Location (iCloud3)"
+  icon: mdi:account-circle
+
+device_tracker.Users_phone_app:
+  friendly_name: "User Location (App)"
+  icon: mdi:cellphone
+
+sensor.Users_phone_app_battery_level:
+  friendly_name: "User Phone Battery"
+  device_class: battery
+
+sensor.Users_phone_app_battery_state:
+  friendly_name: "User Phone Charging"
+  icon: mdi:battery-charging
+
+sensor.Users_phone_app_connection_type:
+  friendly_name: "User Phone Connection"
+  icon: mdi:signal
+
+sensor.Users_phone_app_ssid:
+  friendly_name: "User Phone WiFi"
+  icon: mdi:wifi
+
+binary_sensor.User_present:
+  friendly_name: "User Present (Unified)"
+  icon: mdi:account-check
+
+sensor.User_tracking_status:
+  friendly_name: "User Tracking Health"
+
+sensor.User_phone_battery_unified:
+  friendly_name: "User Battery (Unified)"
+  device_class: battery
+
+# ==============================================================================
+# Partner PHONE TRACKING ENTITY CUSTOMIZATIONS
+# ==============================================================================
+device_tracker.Partners_phone_ic3:
+  friendly_name: "Partner Location (iCloud3)"
+  icon: mdi:account-circle
+
+device_tracker.Partners_phone_app:
+  friendly_name: "Partner Location (App)"
+  icon: mdi:cellphone
+
+sensor.Partners_phone_app_battery_level:
+  friendly_name: "Partner Phone Battery"
+  device_class: battery
+
+sensor.Partners_phone_app_battery_state:
+  friendly_name: "Partner Phone Charging"
+  icon: mdi:battery-charging
+
+sensor.Partners_phone_app_connection_type:
+  friendly_name: "Partner Phone Connection"
+  icon: mdi:signal
+
+sensor.Partners_phone_app_ssid:
+  friendly_name: "Partner Phone WiFi"
+  icon: mdi:wifi
+
+binary_sensor.Partner_present:
+  friendly_name: "Partner Present (Unified)"
+  icon: mdi:account-check
+
+sensor.Partner_tracking_status:
+  friendly_name: "Partner Tracking Health"
+
+sensor.Partner_phone_battery_unified:
+  friendly_name: "Partner Battery (Unified)"
+  device_class: battery

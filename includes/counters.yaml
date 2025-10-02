@@ -99,16 +99,3 @@ alert_alert_system_test_repeat_count:
   initial: 0
   step: 1
 
-# TV Monitoring Counters
-tv_power_changes:
-  name: "TV Power Changes"
-  icon: mdi:television
-  initial: 0
-  step: 1
-
-tv_total_minutes:
-  name: "TV Total Minutes"
-  icon: mdi:timer
-  initial: 0
-  step: 1
-  minimum: 0

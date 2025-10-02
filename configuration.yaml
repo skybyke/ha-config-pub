@@ -59,39 +59,15 @@ frontend:
 # ------------------------------------------------------------------------------
 lovelace:
   mode: storage
-      
-  dashboards:
-
-    modern-minimalist:
-      mode: yaml
-      title: Modern Minimalist Dashboard
-      icon: mdi:view-dashboard-outline
-      show_in_sidebar: true
-      filename: dashboards/modern_minimalist_dashboard.yaml
-
-    experimental-modern:
-      mode: yaml
-      title: Experimental Modern Dashboard
-      icon: mdi:test-tube
-      show_in_sidebar: true
-      filename: dashboards/experimental_modern_dashboard.yaml
-
-    alert-management:
-      mode: yaml
-      title: Alert Management System
-      icon: mdi:alert-circle-outline
-      show_in_sidebar: true
-      filename: dashboards/alert_management_dashboard.yaml
-
-
 
 # ==============================================================================
 # CORE INTEGRATION INCLUDES
 # ==============================================================================
 # Include core configuration files for better organization.
 
-# Modular Automation Structure - All automations loaded from directories
-automation: !include_dir_merge_list automations/
+# UI Automations stored in automations.yaml, File-based automations in automations/ directory
+automation: !include automations.yaml
+automation split: !include_dir_merge_list automations/
 script: !include_dir_merge_named scripts/  # All scripts organized by category
 scene: !include scenes.yaml           # All scenes
 
@@ -213,11 +189,48 @@ recorder:
       - binary_sensor.hallway_presence_2
 
       # --- Screen time / TV usage ---
-      - sensor.screentime_remaining
-      - sensor.total_actual_screentime
-      - counter.tv_total_minutes
-      - counter.tv_screentime_minutes
+      - sensor.screentime_remaining_today
+      - sensor.screentime_total_usage_today
+      - counter.screentime_used_tv_total
+      - counter.screentime_detail_tv_upstairs
+      - counter.screentime_detail_tv_downstairs
+      - counter.screentime_used_phone
       - sensor.upstairs_tv_outlet_power
+      - binary_sensor.tv_upstairs_active
+      - binary_sensor.tv_downstairs_active
+      - binary_sensor.screentime_available
+      - sensor.screentime_total_allowed_today
+
+      # --- Academic performance tracking ---
+      - sensor.environmental_science_grade
+      - sensor.math_grade
+      - sensor.social_studies_grade
+      - sensor.spanish_grade
+      - sensor.pe_grade
+      - sensor.academic_missing_assignments_count
+      - sensor.academic_current_assignments_count
+      - sensor.academic_overall_assessment
+      - sensor.academic_priority_focus
+
+      # --- Todo & task management ---
+      - sensor.active_todos_count
+      - sensor.required_todos_remaining
+      - sensor.todos_ready_for_review
+      - binary_sensor.screentime_blocked_by_todos
+      - input_select.todo_status_1
+      - input_select.todo_status_2
+      - input_select.todo_status_3
+      - input_select.todo_status_4
+      - input_select.todo_status_5
+      - input_select.todo_status_6
+      - input_select.todo_status_7
+      - input_select.todo_status_8
+
+      # --- After school routine ---
+      - sensor.after_school_phase
+      - sensor.after_school_tasks_status
+      - binary_sensor.after_school_screentime_available
+      - input_boolean.after_school_parent_review_requested
 
       # --- Doors/windows and home status ---
       - binary_sensor.windows_open
@@ -228,11 +241,15 @@ recorder:
       - input_datetime.m1_last_pee
       - input_datetime.m2_last_pee
       - sensor.eva_status_combined
-      
+
       # --- System health & AI relevant ---
       - sensor.ha_database_size
       - sensor.processor_use
       - sensor.memory_use_percent
+      - sensor.system_entity_count
+      - sensor.unavailable_entities_count
+      - sensor.system_health_score
+      - binary_sensor.system_health_critical
 
   exclude:
     # Do NOT blanket-include all sensors (we’re selective above)
@@ -408,10 +425,10 @@ media_player:
       screentime_override_active: "{{ is_state('input_boolean.screentime_enforcement_override', 'on') }}"
 
   - platform: universal
-    name: "TV Downstairs Enhanced"
-    unique_id: tv_downstairs_enhanced
+    name: "TV Downstairs"
+    unique_id: tv_downstairs
     children:
-      - media_player.tv_downstairs
+      - media_player.tv_downstairs_lg
     turn_on:
       service: wake_on_lan.send_magic_packet
       data:

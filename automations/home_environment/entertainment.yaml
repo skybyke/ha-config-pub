@@ -467,38 +467,6 @@
   - id: reset_counter
     minutes: '*'
     trigger: time_pattern
-- action:
-  - data:
-      filename: /config/www/tv_snapshots/tv_snapshot_{{ now().strftime('%Y%m%d_%H%M%S')
-        }}.jpg
-    service: camera.snapshot
-    target:
-      entity_id: camera.living_room
-  # - data:
-  #     image_path: /config/www/tv_snapshots/tv_snapshot_{{ now().strftime('%Y%m%d_%H%M%S')
-  #       }}.jpg
-  #   service: pyscript.analyze_tv_content  # DISABLED - Service not available
-  alias: TV Content Monitor - Take Snapshot
-  condition:
-  - condition: state
-    entity_id: input_boolean.tv_content_monitoring_enabled
-    state: 'on'
-  - condition: state
-    entity_id: media_player.tv_upstairs_sts
-    state: 'on'
-  description: Take a snapshot every 5 minutes when TV is playing to analyze content
-  id: tv_content_monitor_snapshot
-  trigger:
-  - minutes: /5
-    platform: time_pattern
-- action:
-  - service: shell_command.cleanup_old_snapshots
-  alias: TV Content Monitor - Cleanup Old Snapshots
-  description: Clean up snapshots older than 24 hours
-  id: tv_content_monitor_cleanup
-  trigger:
-  - at: 02:00:00
-    platform: time
 
 # TV Session Tracking Automations
 - alias: "TV Session Tracker - Upstairs"
@@ -577,7 +545,7 @@
   id: tv_session_tracker_downstairs
   triggers:
   - trigger: state
-    entity_id: media_player.tv_downstairs
+    entity_id: media_player.tv_downstairs_2
   conditions:
   - condition: template
     value_template: "{{ trigger.from_state is not none and trigger.to_state is not none }}"

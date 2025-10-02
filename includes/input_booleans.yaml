@@ -23,23 +23,8 @@ daycare_pickup_reminder_active:
   initial: false
 
 # ==============================================================================
-# WATCH BATTERY TRACKING
+# WATCH BATTERY TRACKING - LEGACY (can be removed after full migration)
 # ==============================================================================
-
-watch_10_percent_triggered:
-  name: "Watch 10% Alert Triggered"
-  icon: mdi:battery-alert
-  initial: false
-
-watch_5_percent_triggered:
-  name: "Watch 5% Alert Triggered"
-  icon: mdi:battery-alert-variant
-  initial: false
-
-watch_2_percent_triggered:
-  name: "Watch 2% Alert Triggered"
-  icon: mdi:battery-alert-variant-outline
-  initial: false
 
 # ==============================================================================
 # MEDICINE TRACKING
@@ -397,12 +382,7 @@ alert_screentime_15min_warning_acknowledged:
 
 # Response-specific flags (moved to packages)
 # garbage_rolled_out: (now in packages/garbage_reminders.yaml)
-
-recycling_rolled_out:
-  name: "Recycling Bin Rolled Out"
-  icon: mdi:recycle
-  initial: false
-
+# recycling_rolled_out: (now in packages/recycling_reminders.yaml)
 # Child_watch_charging: (now in packages/watch_battery_critical.yaml)
 
 # Child_devices_bedtime_charging: (moved to packages/notifications/family_care/notification_bedtime_charging.yaml)
@@ -428,4 +408,13 @@ power_outage_confirmed:
 tv_power_active:
   name: "TV Power Active"
   icon: mdi:television
+  initial: false
+
+# ==============================================================================
+# LIGHTS OUT SYSTEM
+# ==============================================================================
+
+lights_out_active:
+  name: "Lights Out Active"
+  icon: mdi:weather-night
   initial: false

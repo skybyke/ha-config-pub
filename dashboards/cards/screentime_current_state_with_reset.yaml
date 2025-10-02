@@ -1,0 +1,181 @@
+content: >
+  {% set remaining = states('sensor.screentime_remaining_today') | int(0) %} {%
+  set starting = states('sensor.screentime_total_allowed_today') | int(120) %}
+  {% set total_used = states('sensor.screentime_total_usage_today') | int(0) %}
+  {% set tv_time = states('counter.screentime_used_tv_total') | int(0) %} {% set
+  switch_time = states('number.nintendo_switch_play_time_limit') | int(0) %} {%
+  set iphone_time = states('counter.screentime_used_phone') | int(0) %} {% set
+  current_mode = states('input_select.screentime_mode') %} {% set is_blocked =
+  current_mode == 'Blocked' %} {% set is_active =
+  is_state('binary_sensor.screentime_active', 'on') %}
+
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50
+  relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-cyan-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:monitor-dashboard" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Current State</h2>
+          <p class="text-gray-400 text-sm">Screen time status and device usage overview</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="relative z-10 w-full">
+      <!-- Full Width Mode Selector Row -->
+      <div class="w-full mb-4">
+        <div class="grid grid-cols-3 gap-3">
+          <button
+            class="py-3 px-4 rounded-lg text-base font-medium transition-all flex items-center justify-center gap-2
+                   {% if current_mode == 'Default' %}
+                     bg-blue-500/30 text-blue-300 border border-blue-500/50
+                   {% else %}
+                     bg-gray-700/50 text-gray-400 hover:bg-gray-700 border border-gray-600/30
+                   {% endif %}"
+            onclick="hass.callService('input_select', 'select_option', {entity_id: 'input_select.screentime_mode', option: 'Default'})"
+          >
+            <ha-icon icon="mdi:clock-outline" class="text-lg"></ha-icon>
+            Default
+          </button>
+
+          <button
+            class="py-3 px-4 rounded-lg text-base font-medium transition-all flex items-center justify-center gap-2
+                   {% if current_mode == 'Blocked' %}
+                     bg-red-500/30 text-red-300 border border-red-500/50
+                   {% else %}
+                     bg-gray-700/50 text-gray-400 hover:bg-gray-700 border border-gray-600/30
+                   {% endif %}"
+            onclick="hass.callService('input_select', 'select_option', {entity_id: 'input_select.screentime_mode', option: 'Blocked'})"
+          >
+            <ha-icon icon="mdi:cancel" class="text-lg"></ha-icon>
+            Blocked
+          </button>
+
+          <button
+            class="py-3 px-4 rounded-lg text-base font-medium transition-all flex items-center justify-center gap-2
+                   {% if current_mode == 'Granted' %}
+                     bg-green-500/30 text-green-300 border border-green-500/50
+                   {% else %}
+                     bg-gray-700/50 text-gray-400 hover:bg-gray-700 border border-gray-600/30
+                   {% endif %}"
+            onclick="hass.callService('input_select', 'select_option', {entity_id: 'input_select.screentime_mode', option: 'Granted'})"
+          >
+            <ha-icon icon="mdi:check-circle" class="text-lg"></ha-icon>
+            Granted
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Width Progress Bar -->
+      <div class="w-full mb-4">
+        {% set tv_percent = (tv_time / starting * 100) if starting > 0 else 0 %}
+        {% set switch_percent = (switch_time / starting * 100) if starting > 0 else 0 %}
+        {% set iphone_percent = (iphone_time / starting * 100) if starting > 0 else 0 %}
+        <div class="w-full bg-gray-700 rounded-full h-5 flex overflow-hidden">
+          {% if tv_percent > 0 %}<div class="bg-blue-400 h-5" style="width: {{ tv_percent }}%"></div>{% endif %}
+          {% if switch_percent > 0 %}<div class="bg-yellow-400 h-5" style="width: {{ switch_percent }}%"></div>{% endif %}
+          {% if iphone_percent > 0 %}<div class="bg-purple-400 h-5" style="width: {{ iphone_percent }}%"></div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Status and Remaining Time Row -->
+      <div class="w-full flex items-center justify-between mb-3">
+        <div class="text-xl font-bold {{ 'text-red-400' if is_blocked else ('text-green-400' if is_active else 'text-gray-400') }}">
+          {{ 'BLOCKED' if is_blocked else ('ACTIVE' if is_active else 'INACTIVE') }}
+        </div>
+
+        <div class="text-lg font-semibold {{ 'text-blue-400' if remaining > 15 else ('text-yellow-400' if remaining > 0 else 'text-red-400') }}">
+          {{ remaining }} min remaining
+        </div>
+      </div>
+
+      <!-- Device Info and Actions Row -->
+      <div class="w-full flex items-center justify-between">
+        <!-- Device breakdown with larger time values -->
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2">
+            <ha-icon icon="mdi:television" class="text-blue-400 text-xl"></ha-icon>
+            <span class="text-gray-300 text-xl font-semibold">{{ tv_time }}m</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <ha-icon icon="mdi:nintendo-switch" class="text-yellow-400 text-xl"></ha-icon>
+            <span class="text-gray-300 text-xl font-semibold">{{ switch_time }}m</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <ha-icon icon="mdi:cellphone" class="text-purple-400 text-xl"></ha-icon>
+            <span class="text-gray-300 text-xl font-semibold">{{ iphone_time }}m</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons and Killswitch -->
+        <div class="flex gap-3 items-center">
+          {% if remaining > 14 and is_active %}
+            <button class="bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-300 text-lg py-2 px-4 rounded-lg transition-colors flex items-center gap-2 font-medium" onclick="hass.callService('automation', 'trigger', {entity_id: 'automation.allocate_15_min_to_switch', skip_condition: true})" title="Add 15 minutes to Nintendo Switch time">
+              <ha-icon icon="mdi:nintendo-switch" class="text-xl"></ha-icon>
+              <span>+15</span>
+            </button>
+          {% endif %}
+
+          {% if remaining > 0 and is_active %}
+            <button class="bg-green-600/20 hover:bg-green-600/40 text-green-300 text-lg py-2 px-4 rounded-lg transition-colors flex items-center gap-2 font-medium" onclick="hass.callService('automation', 'trigger', {entity_id: 'automation.enter_tv_upstairs_code'})" title="Enter code on Upstairs TV">
+              <ha-icon icon="mdi:remote-tv" class="text-xl"></ha-icon>
+              <span>TV</span>
+            </button>
+          {% endif %}
+
+          <!-- Reset Button -->
+          <button class="bg-red-600/20 hover:bg-red-600/40 text-red-300 text-lg py-2 px-4 rounded-lg transition-colors flex items-center gap-2 font-medium" onclick="
+            hass.callService('counter', 'reset', {entity_id: 'counter.screentime_used_tv_total'});
+            hass.callService('counter', 'reset', {entity_id: 'counter.screentime_used_phone'});
+            hass.callService('number', 'set_value', {entity_id: 'number.nintendo_switch_play_time_limit', value: 0});
+          " title="Reset all screentime counters to zero">
+            <ha-icon icon="mdi:restore" class="text-xl"></ha-icon>
+            <span>Reset</span>
+          </button>
+
+          <!-- Killswitch -->
+          <div class="flex flex-col items-center gap-1">
+            <button
+              class="w-12 h-6 rounded-full relative transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-red-500/50
+                     {% if is_state('switch.upstairs_tv_outlet', 'on') %}
+                       bg-green-600
+                     {% else %}
+                       bg-red-500
+                     {% endif %}"
+              onclick="hass.callService('switch', 'toggle', {entity_id: 'switch.upstairs_tv_outlet'})"
+              title="Toggle upstairs TV power outlet"
+            >
+              <div class="w-4 h-4 bg-white rounded-full absolute top-1 transition-transform duration-300
+                         {% if is_state('switch.upstairs_tv_outlet', 'on') %}
+                           transform translate-x-7
+                         {% else %}
+                           transform translate-x-1
+                         {% endif %}">
+              </div>
+            </button>
+            <span class="text-xs text-gray-400 text-center leading-tight">upstairs tv<br>power</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+entities:
+  - input_select.screentime_mode
+  - binary_sensor.screentime_active
+  - sensor.screentime_total_allowed_today
+  - sensor.screentime_remaining_today
+  - sensor.screentime_total_usage_today
+  - sensor.screentime_block_reason_text
+  - counter.screentime_used_tv_total
+  - number.nintendo_switch_play_time_limit
+  - counter.screentime_used_phone
+  - switch.upstairs_tv_outlet
+ignore_line_breaks: true
+type: custom:tailwindcss-template-card

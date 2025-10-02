@@ -94,7 +94,7 @@ template:
             'weather': states('sensor.forecast_day_1'),
             'home_mode': states('input_select.current_home_mode') if states('input_select.current_home_mode') != 'unavailable' else 'normal',
             'family_home': states.person | selectattr('state', 'eq', 'home') | list | length,
-            'screentime': states('sensor.screentime_remaining') | int(0),
+            'screentime': states('sensor.screentime_remaining_today') | int(0),
             'tasks': 0
           } %}
           {{ context | to_json }}
@@ -105,7 +105,7 @@ template:
         state: >-
           {% set hour = now().hour %}
           {% set tasks = 0 %}
-          {% set screentime = states('sensor.screentime_remaining') | int(0) %}
+          {% set screentime = states('sensor.screentime_remaining_today') | int(0) %}
           {% set weather = states('sensor.forecast_day_1') %}
           
           {% if hour < 8 %}
@@ -129,7 +129,7 @@ template:
       - name: "Enhanced Screentime Status"
         unique_id: enhanced_screentime_status
         state: >-
-          {% set remaining = states('sensor.screentime_remaining') | int(0) %}
+          {% set remaining = states('sensor.screentime_remaining_today') | int(0) %}
           {% set mode = states('input_select.screentime_mode') %}
           {% set tasks = 0 %}
           {% set phase = states('input_select.current_phase') %}

@@ -1,0 +1,106 @@
+# =============================================================================
+# LOW BATTERY NOTIFICATION PACKAGE
+# =============================================================================
+# Complete low battery alert system with notifications and acknowledgment handling
+
+# =============================================================================
+# INPUT BOOLEANS
+# =============================================================================
+input_boolean:
+  low_battery_alert_acknowledged:
+    name: "Low Battery Alert Acknowledged"
+    icon: mdi:battery-alert
+
+# =============================================================================
+# SCRIPTS
+# =============================================================================
+script:
+  low_battery_reminder:
+    alias: "Low Battery Reminder"
+    description: "Send low battery notification"
+    sequence:
+      - service: notify.mobile_app_device
+        data:
+          title: "🔋 Low Battery Alert"
+          message: '{{ state_attr(''binary_sensor.family_low_battery_alert'', ''devices_low'') }} battery low'
+          data:
+            tag: "low_battery"
+            priority: "default"
+            actions:
+              - action: "BATTERY_ACKNOWLEDGED"
+                title: "✅ OK"
+
+      - service: notify.mobile_app_device
+        data:
+          title: "🔋 Low Battery Alert"
+          message: '{{ state_attr(''binary_sensor.family_low_battery_alert'', ''devices_low'') }} battery low'
+          data:
+            tag: "low_battery"
+            priority: "default"
+            actions:
+              - action: "BATTERY_ACKNOWLEDGED"
+                title: "✅ OK"
+
+      - service: logbook.log
+        data:
+          name: "Low Battery"
+          message: "Low battery alert sent for devices: {{ state_attr('binary_sensor.family_low_battery_alert', 'devices_low') }}"
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Send low battery alert notification
+  - id: low_battery_daily_alert
+    alias: "Low Battery Alert for Family Devices"
+    description: "Send notification when any family device has low battery"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.family_low_battery_alert
+        from: 'off'
+        to: 'on'
+    condition:
+      - condition: time
+        after: '08:00:00'
+        before: '22:00:00'
+      - condition: state
+        entity_id: input_boolean.low_battery_alert_acknowledged
+        state: 'off'
+    action:
+      - service: script.low_battery_reminder
+
+  # Handle notification responses
+  - id: low_battery_responses
+    alias: "Low Battery - Handle Responses"
+    description: "Process responses from low battery notifications"
+    trigger:
+      - platform: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: "BATTERY_ACKNOWLEDGED"
+    action:
+      - service: input_boolean.turn_on
+        entity_id: input_boolean.low_battery_alert_acknowledged
+      - service: notify.mobile_app_device
+        data:
+          message: "✅ Low battery alert acknowledged"
+          data:
+            tag: "battery_confirmation"
+      - service: notify.mobile_app_device
+        data:
+          message: "✅ Low battery alert acknowledged"
+          data:
+            tag: "battery_confirmation"
+
+  # Reset acknowledgment when battery alert clears
+  - id: low_battery_reset_on_clear
+    alias: "Low Battery - Reset When Alert Clears"
+    description: "Reset acknowledgment flag when battery alert is no longer active"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.family_low_battery_alert
+        from: 'on'
+        to: 'off'
+    action:
+      - service: input_boolean.turn_off
+        entity_id: input_boolean.low_battery_alert_acknowledged

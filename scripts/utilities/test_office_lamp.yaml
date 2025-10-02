@@ -1,0 +1,73 @@
+test_office_lamp_existence:
+  alias: "Test Office Lamp - Check Entity"
+  description: "Test if office desk lamp entity exists and can be controlled"
+  sequence:
+    - service: logbook.log
+      data:
+        name: "Office Lamp Test"
+        message: "Testing office lamp entity: light.Users_office_desk_lamp"
+
+    - service: logbook.log
+      data:
+        name: "Office Lamp Test"
+        message: "Current state: {{ states('light.Users_office_desk_lamp') }}"
+
+    - service: logbook.log
+      data:
+        name: "Office Lamp Test"
+        message: "Entity attributes: {{ state_attr('light.Users_office_desk_lamp', 'friendly_name') }}"
+
+test_office_lamp_color_change:
+  alias: "Test Office Lamp - Color Change"
+  description: "Test changing office lamp to red for 10 seconds"
+  sequence:
+    # Check if lamp exists and is available
+    - condition: template
+      value_template: "{{ states('light.Users_office_desk_lamp') not in ['unavailable', 'unknown'] }}"
+
+    # Store current state
+    - service: scene.create
+      data:
+        scene_id: temp_office_lamp_test_state
+        entities:
+          - light.Users_office_desk_lamp
+
+    # Turn on lamp with red color
+    - service: light.turn_on
+      target:
+        entity_id: light.Users_office_desk_lamp
+      data:
+        color_name: red
+        brightness_pct: 75
+        transition: 1
+
+    - service: logbook.log
+      data:
+        name: "Office Lamp Test"
+        message: "Changed lamp to red, waiting 10 seconds..."
+
+    # Wait 10 seconds
+    - delay: '00:00:10'
+
+    # Restore original state
+    - service: scene.turn_on
+      target:
+        entity_id: scene.temp_office_lamp_test_state
+
+    - service: logbook.log
+      data:
+        name: "Office Lamp Test"
+        message: "Restored lamp to original state"
+
+test_office_lamp_manual_control:
+  alias: "Test Office Lamp - Manual Toggle"
+  description: "Simple toggle test for office lamp"
+  sequence:
+    - service: light.toggle
+      target:
+        entity_id: light.Users_office_desk_lamp
+
+    - service: logbook.log
+      data:
+        name: "Office Lamp Test"
+        message: "Toggled office lamp - new state: {{ states('light.Users_office_desk_lamp') }}"

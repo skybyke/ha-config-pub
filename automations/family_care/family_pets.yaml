@@ -126,89 +126,10 @@
     event_type: ios.action_fired
     id: m2_poo
     trigger: event
-- actions:
-  # REMOVED: Old alert system - replaced with new unified system
-  alias: Daily Morning Medicine Reminder at 9:30 AM
-  conditions:
-  - condition: state
-    entity_id: input_boolean.Child_medicine_morning_taken
-    state: 'off'
-  description: Send morning medicine reminder every day at 9:30 AM
-  id: daily_medicine_morning_reminder
-  mode: single
-  triggers:
-  - at: 09:30:00
-    trigger: time
-- actions:
-  - service: script.send_evening_medicine_reminder
-  alias: Daily Evening Medicine Reminder at 8:00 PM
-  conditions:
-  - condition: state
-    entity_id: input_boolean.Child_medicine_evening_taken
-    state: 'off'
-  description: Send evening medicine reminder every day at 8:00 PM
-  id: daily_medicine_evening_reminder
-  mode: single
-  triggers:
-  - at: '20:00:00'
-    trigger: time
-- actions:
-  - service: input_boolean.turn_off
-    target:
-      entity_id:
-      - input_boolean.Child_medicine_morning_taken
-      - input_boolean.Child_medicine_evening_taken
-      - input_boolean.Child_medicine_morning_reminder_active
-      - input_boolean.Child_medicine_evening_reminder_active
-  alias: Reset Medicine Status Daily
-  description: Reset medicine taken status at midnight for next day
-  id: daily_medicine_reset
-  mode: single
-  triggers:
-  - at: 00:00:00
-    trigger: time
-- actions:
-  - service: script.Child_morning_medicine_taken
-  alias: Handle Morning Medicine Yes Response
-  description: Handle when user confirms morning medicine was taken
-  id: morning_medicine_notification_yes
-  mode: single
-  triggers:
-  - event_data:
-      action: MORNING_MEDICINE_YES
-    event_type: mobile_app_notification_action
-    trigger: event
-# DISABLED - Using consolidated alert system instead
-# - actions:
-#   - service: script.Child_morning_medicine_snooze
-#   alias: Handle Morning Medicine No Response
-#   description: Handle when user says morning medicine not taken (snooze)
-#   id: morning_medicine_notification_no
-#   mode: single
-#   triggers:
-#   - event_data:
-#       action: MORNING_MEDICINE_NO
-#     event_type: mobile_app_notification_action
-#     trigger: event
-- actions:
-  - service: script.Child_evening_medicine_taken
-  alias: Handle Evening Medicine Yes Response
-  description: Handle when user confirms evening medicine was taken
-  id: evening_medicine_notification_yes
-  mode: single
-  triggers:
-  - event_data:
-      action: EVENING_MEDICINE_YES
-    event_type: mobile_app_notification_action
-    trigger: event
-- actions:
-  - service: script.Child_medicine_evening_snooze
-  alias: Handle Evening Medicine No Response
-  description: Handle when user says evening medicine not taken (snooze)
-  id: evening_medicine_notification_no
-  mode: single
-  triggers:
-  - event_data:
-      action: EVENING_MEDICINE_NO
-    event_type: mobile_app_notification_action
-    trigger: event
+# REMOVED: Medicine automations moved to packages/notifications/family_care/
+# The following automations are now handled by self-contained packages:
+# - Morning medicine reminders
+# - Evening medicine reminders
+# - Medicine status reset
+# - Medicine notification responses
+# This eliminates duplicate automation ID conflicts

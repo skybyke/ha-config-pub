@@ -1,0 +1,49 @@
+# =============================================================================
+# DEVICE CONNECTIVITY NOTIFICATION PACKAGE
+# =============================================================================
+# Complete device connectivity monitoring with notifications
+
+# =============================================================================
+# AUTOMATIONS
+# =============================================================================
+automation:
+  # Device disconnection alert
+  - id: device_disconnected_alert
+    alias: "Device Disconnected Alert"
+    description: "Alert when a device hasn't been seen for extended time"
+    triggers:
+      - platform: state
+        entity_id: binary_sensor.User_device_connected
+        from: 'on'
+        to: 'off'
+        for:
+          hours: 2
+      - platform: state
+        entity_id: binary_sensor.Partner_device_connected
+        from: 'on'
+        to: 'off'
+        for:
+          hours: 2
+    conditions:
+      - condition: time
+        after: '08:00:00'
+        before: '22:00:00'
+    actions:
+      - service: notify.mobile_app_device
+        data:
+          title: "📱 Device Disconnected"
+          message: '{{ trigger.to_state.attributes.friendly_name }} hasn''t been seen for 2+ hours'
+          data:
+            tag: "device_disconnected"
+            priority: "default"
+      - service: notify.mobile_app_device
+        data:
+          title: "📱 Device Disconnected"
+          message: '{{ trigger.to_state.attributes.friendly_name }} hasn''t been seen for 2+ hours'
+          data:
+            tag: "device_disconnected"
+            priority: "default"
+      - service: logbook.log
+        data:
+          name: "Device Connectivity"
+          message: "{{ trigger.to_state.attributes.friendly_name }} has been disconnected for 2+ hours"

@@ -10,41 +10,11 @@ test_warning:
   title: "Test Alert"
   message: "The test alert has been fired!"
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   data:
     severity: 
       - info
 
-# --- Child's Watch Battery Low Warning ---
-Childs_watch_battery_warning:
-  name: "Child's Watch Battery Low"
-  entity_id: binary_sensor.Child_watch_battery_warning_condition # Watches the template sensor
-  state: "on" # Alert when the template sensor is 'on'
-  repeat: 60 # Repeat every 60 minutes
-  can_acknowledge: true
-  skip_first: false
-  title: "Child's Watch"
-  message: "The watch should be plugged in soon. Battery level is at {{ states('sensor.Childs_watch_ic3_battery') }}%"
-  # Notifiers based on your old 'type: warning' - adjust as needed
-  notifiers:
-    - mobile_app_mjk_iphone
-  data:
-    severity: 
-      - info
-
-# --- Child's Watch Battery Critical Alert ---
-Childs_watch_battery_critical:
-  name: "Child's Watch Battery Critical"
-  entity_id: binary_sensor.Child_watch_battery_critical_condition
-  state: "on"
-  repeat: 30
-  can_acknowledge: true
-  skip_first: false
-  title: "Child's Watch CRITICAL"
-  message: "The watch MUST be plugged in. Battery level is at {{ states('sensor.Childs_watch_ic3_battery') }}%"
-  notifiers: # Example
-    - mobile_app_mjk_iphone
-  # Sound for this will be handled by an automation (see Step 5)
 
 # --- Bird Buddy Battery DEAD Alert ---
 bird_buddy_battery_dead:
@@ -57,7 +27,7 @@ bird_buddy_battery_dead:
   title: "Bird Buddy Battery is DEAD"
   message: "Bird Buddy battery is DEAD! Level is at {{ states('sensor.bird_buddy_battery') }}%"
   notifiers:
-    - mobile_app_mjk_iphone # From your send_to_mjk: true
+    - mobile_app_Users_phone_app # From your send_to_mjk: true
   # Sound via automation
 
 # --- Bird Buddy Battery Low Warning ---
@@ -71,7 +41,7 @@ bird_buddy_battery_low:
   title: "Bird Buddy Battery Low"
   message: "Bird Buddy battery is low. Level is at {{ states('sensor.bird_buddy_battery') }}%"
   notifiers: # Add notifiers if you want them for this warning
-    - mobile_app_mjk_iphone # Example
+    - mobile_app_Users_phone_app # Example
   # Sound via automation (if you uncommented soundfile)
 
 # --- Eva Battery Low Warning (Between 20-50%) ---
@@ -85,7 +55,7 @@ eva_battery_low_warning:
   title: "Eva Battery Alert"
   message: "Eva's battery level is at {{ states('input_text.eva_last_battery') | float(0) }}%"
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Eva Tire Pressure Warning - Front Left ---
@@ -99,7 +69,7 @@ eva_tire_pressure_front_left:
   title: "Tire Pressure Alert (Front Left)"
   message: "Eva's front left tire pressure is low. Pressure: {{ states('sensor.eva_tire_pressure_front_left') }} PSI" # Using original value_entity
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Eva Tire Pressure Warning - Front Right ---
@@ -113,7 +83,7 @@ eva_tire_pressure_front_right:
   title: "Tire Pressure Alert (Front Right)"
   message: "Eva's front right tire pressure warning is active. Pressure: {{ states('sensor.eva_tire_pressure_front_right') }} PSI"
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Eva Tire Pressure Warning - Rear Left ---
@@ -127,7 +97,7 @@ eva_tire_pressure_rear_left:
   title: "Tire Pressure Alert (Rear Left)"
   message: "Eva's rear left tire pressure is low. Pressure: {{ states('sensor.eva_tire_pressure_rear_left') }} PSI"
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Eva Tire Pressure Warning - Rear Right ---
@@ -141,7 +111,7 @@ eva_tire_pressure_rear_right:
   title: "Tire Pressure Alert (Rear Right)"
   message: "Eva's rear right tire pressure warning is active. Pressure: {{ states('sensor.eva_tire_pressure_rear_right') }} PSI"
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Child's Bedroom Window Open Alert ---
@@ -155,7 +125,7 @@ Childs_bedroom_window_open:
   title: "Windows Open!"
   message: "One of Child's bedroom windows is open."
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Downstairs Windows Open Alert ---
@@ -169,7 +139,7 @@ downstairs_windows_open:
   title: "Windows Open!"
   message: "One of the Downstairs Windows is open."
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
   # Sound via automation
 
 # --- Multiple Windows Open Alert ---
@@ -183,7 +153,7 @@ multiple_windows_open:
   title: "Open Windows"
   message: "The following windows are open: {{ states('sensor.open_windows_list_2') }}" # Assuming this sensor provides the list
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
 
 # --- Garbage Pickup Reminder (Tomorrow) ---
 garbage_pickup_tomorrow:
@@ -196,7 +166,7 @@ garbage_pickup_tomorrow:
   title: "Garbage Day Tomorrow"
   message: "Reminder: Bring out the trash! Tomorrow is garbage day."
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
 
 # --- Garbage Confirmation Required ---
 # DISABLED: Using unified alert system with buttons instead
@@ -210,7 +180,7 @@ garbage_pickup_tomorrow:
 #   title: "Garbage Can Confirmation"
 #   message: "Can you confirm the garbage can has been taken out?"
 #   notifiers:
-#     - mobile_app_mjk_iphone
+#     - mobile_app_Users_phone_app
 
 
 # --- Recycling Pickup Reminder (Tomorrow) ---
@@ -224,7 +194,7 @@ recycling_pickup_tomorrow:
   title: "Recycling Day Tomorrow"
   message: "Reminder: Bring out the recycling! Tomorrow is recycling pickup day."
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app
 
 
 # --- Recycling Pickup Reminder (Today) ---
@@ -238,4 +208,4 @@ recycling_pickup_today:
   title: "Recycling Day TODAY!"
   message: "URGENT: Bring out the recycling! Today is recycling pickup day!"
   notifiers:
-    - mobile_app_mjk_iphone
+    - mobile_app_Users_phone_app

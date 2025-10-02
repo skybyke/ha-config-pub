@@ -1,0 +1,263 @@
+title: System Health & Scale
+theme: Backend-selected
+background: var(--background-image)
+views:
+  - path: system-overview
+    title: System Overview
+    type: sections
+    max_columns: 3
+    sections:
+      # System Overview Section
+      - type: grid
+        title: System Overview
+        cards:
+          - !include cards/system_overview_card.yaml
+          - !include cards/entity_scale_card.yaml
+
+      # Health & Performance Section
+      - type: grid
+        title: Health & Performance
+        cards:
+          - !include cards/device_integration_health_card.yaml
+          - !include cards/database_storage_card.yaml
+
+      # Activity & Management Section
+      - type: grid
+        title: Activity & Management
+        cards:
+          - !include cards/automation_activity_card.yaml
+
+          # Quick System Actions Card
+          - type: custom:tailwindcss-template-card
+            content: >
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-slate-600/10 via-transparent to-gray-600/10"></div>
+
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-slate-500 to-gray-600 rounded-xl flex items-center justify-center shadow-lg">
+                      <ha-icon icon="mdi:wrench" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-2xl font-bold text-white">System Actions</h2>
+                      <p class="text-gray-400 text-sm">Quick maintenance and diagnostic tools</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons Grid -->
+                <div class="space-y-3 relative z-10">
+                  <!-- Health Check -->
+                  <button
+                    class="w-full bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 py-3 px-4 rounded-lg transition-colors flex items-center gap-3 text-sm font-medium"
+                    onclick="hass.callService('script', 'turn_on', {entity_id: 'script.system_health_check'})"
+                    title="Run comprehensive system health check"
+                  >
+                    <ha-icon icon="mdi:heart-pulse" class="text-xl"></ha-icon>
+                    <div class="flex-1 text-left">
+                      <div class="font-medium">Run Health Check</div>
+                      <div class="text-emerald-400/70 text-xs">Scan all entities and integrations</div>
+                    </div>
+                  </button>
+
+                  <!-- Database Maintenance -->
+                  <button
+                    class="w-full bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 py-3 px-4 rounded-lg transition-colors flex items-center gap-3 text-sm font-medium"
+                    onclick="hass.callService('script', 'turn_on', {entity_id: 'script.system_database_maintenance'})"
+                    title="Clean and optimize database"
+                  >
+                    <ha-icon icon="mdi:database-remove" class="text-xl"></ha-icon>
+                    <div class="flex-1 text-left">
+                      <div class="font-medium">Database Cleanup</div>
+                      <div class="text-amber-400/70 text-xs">Purge old records (10 day retention)</div>
+                    </div>
+                  </button>
+
+                  <!-- Integration Reload -->
+                  <button
+                    class="w-full bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 py-3 px-4 rounded-lg transition-colors flex items-center gap-3 text-sm font-medium"
+                    onclick="hass.callService('script', 'turn_on', {entity_id: 'script.system_integration_reload'})"
+                    title="Reload all integrations and configuration"
+                  >
+                    <ha-icon icon="mdi:refresh" class="text-xl"></ha-icon>
+                    <div class="flex-1 text-left">
+                      <div class="font-medium">Reload All Integrations</div>
+                      <div class="text-blue-400/70 text-xs">Refresh all integrations and config</div>
+                    </div>
+                  </button>
+
+                  <!-- System Info Links -->
+                  <div class="grid grid-cols-3 gap-2 pt-2">
+                    <button
+                      class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-xs font-medium"
+                      onclick="location.href='/config/logs'"
+                      title="View system logs"
+                    >
+                      <ha-icon icon="mdi:text-box" class="text-lg"></ha-icon>
+                      <span>Logs</span>
+                    </button>
+
+                    <button
+                      class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-xs font-medium"
+                      onclick="location.href='/config/info'"
+                      title="System information"
+                    >
+                      <ha-icon icon="mdi:information" class="text-lg"></ha-icon>
+                      <span>Info</span>
+                    </button>
+
+                    <button
+                      class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-xs font-medium"
+                      onclick="location.href='/developer-tools/state'"
+                      title="Developer tools"
+                    >
+                      <ha-icon icon="mdi:code-braces" class="text-lg"></ha-icon>
+                      <span>Dev</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            entities:
+              - script.system_health_check
+              - script.system_database_maintenance
+              - script.system_integration_reload
+            ignore_line_breaks: true
+
+      # System Health Metrics Section
+      - type: grid
+        title: Health Metrics
+        cards:
+          # Current Health Score Card
+          - type: custom:tailwindcss-template-card
+            content: >
+              {% set health_score = states('sensor.system_health_score') | float(100) %}
+              {% set unavailable = states('sensor.unavailable_entities_count') | int(0) %}
+              {% set unknown = states('sensor.unknown_entities_count') | int(0) %}
+              {% set mobile_devices = states('sensor.connected_mobile_devices') | int(0) %}
+              {% set grade = state_attr('sensor.system_health_score', 'grade') %}
+
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-600/10 via-transparent to-{{ 'emerald' if health_score > 90 else ('orange' if health_score > 80 else 'red') }}-600/10"></div>
+
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-500 to-{{ 'emerald' if health_score > 90 else ('orange' if health_score > 80 else 'red') }}-600 rounded-xl flex items-center justify-center shadow-lg">
+                      <ha-icon icon="mdi:heart-pulse" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-2xl font-bold text-white">Health Score</h2>
+                      <p class="text-gray-400 text-sm">Overall system health assessment</p>
+                    </div>
+                  </div>
+
+                  <!-- Health Badge -->
+                  <div class="bg-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-600/20 text-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-300 px-3 py-2 rounded-lg">
+                    <span class="text-sm font-medium">{{ grade }}</span>
+                  </div>
+                </div>
+
+                <!-- Health Score Display -->
+                <div class="text-center mb-6 relative z-10">
+                  <div class="text-6xl font-bold text-white mb-2">{{ health_score }}%</div>
+                  <div class="w-full bg-gray-700 rounded-full h-3 mb-4">
+                    <div class="bg-{{ 'green' if health_score > 90 else ('yellow' if health_score > 80 else 'red') }}-400 h-3 rounded-full transition-all duration-500" style="width: {{ health_score }}%"></div>
+                  </div>
+                </div>
+
+                <!-- Health Breakdown -->
+                <div class="grid grid-cols-3 gap-3 relative z-10">
+                  <div class="text-center">
+                    <div class="text-{{ 'red' if unavailable > 5 else ('yellow' if unavailable > 0 else 'green') }}-400 text-2xl font-bold">{{ unavailable }}</div>
+                    <div class="text-gray-400 text-xs">Unavailable</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-{{ 'yellow' if unknown > 3 else ('green' if unknown == 0 else 'gray') }}-400 text-2xl font-bold">{{ unknown }}</div>
+                    <div class="text-gray-400 text-xs">Unknown</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-{{ 'green' if mobile_devices == 2 else ('yellow' if mobile_devices == 1 else 'red') }}-400 text-2xl font-bold">{{ mobile_devices }}/2</div>
+                    <div class="text-gray-400 text-xs">Mobile Devices</div>
+                  </div>
+                </div>
+              </div>
+            entities:
+              - sensor.system_health_score
+              - sensor.unavailable_entities_count
+              - sensor.unknown_entities_count
+              - sensor.connected_mobile_devices
+            ignore_line_breaks: true
+
+          # Recent Activity Summary
+          - type: custom:tailwindcss-template-card
+            content: >
+              {% set automations_today = states('sensor.automations_triggered_today') | int(0) %}
+              {% set enabled_automations = states('sensor.enabled_automations_count') | int(0) %}
+              {% set total_entities = states('sensor.system_entity_count') | int(0) %}
+              {% set complexity = states('sensor.system_complexity_level') %}
+
+              <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+                <!-- Background Gradient -->
+                <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/10 via-transparent to-purple-600/10"></div>
+
+                <!-- Header -->
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                      <ha-icon icon="mdi:chart-line" class="text-white text-xl"></ha-icon>
+                    </div>
+                    <div>
+                      <h2 class="text-2xl font-bold text-white">Activity Summary</h2>
+                      <p class="text-gray-400 text-sm">Today's system activity and scale</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="space-y-4 relative z-10">
+                  <!-- Automation Activity -->
+                  <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-2">
+                        <ha-icon icon="mdi:lightning-bolt" class="text-yellow-400 text-xl"></ha-icon>
+                        <span class="text-white text-sm font-medium">Automation Triggers Today</span>
+                      </div>
+                      <span class="text-yellow-400 text-xl font-bold">{{ automations_today }}</span>
+                    </div>
+                  </div>
+
+                  <!-- System Scale -->
+                  <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-2">
+                        <ha-icon icon="mdi:chart-donut" class="text-purple-400 text-xl"></ha-icon>
+                        <span class="text-white text-sm font-medium">System Complexity</span>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-purple-400 text-lg font-bold">{{ complexity }}</div>
+                        <div class="text-gray-400 text-xs">{{ total_entities }} entities</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Automation Health -->
+                  <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-2">
+                        <ha-icon icon="mdi:robot" class="text-green-400 text-xl"></ha-icon>
+                        <span class="text-white text-sm font-medium">Active Automations</span>
+                      </div>
+                      <span class="text-green-400 text-xl font-bold">{{ enabled_automations }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            entities:
+              - sensor.automations_triggered_today
+              - sensor.enabled_automations_count
+              - sensor.system_entity_count
+              - sensor.system_complexity_level
+            ignore_line_breaks: true

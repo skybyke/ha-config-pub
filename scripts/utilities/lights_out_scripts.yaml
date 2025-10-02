@@ -1,0 +1,193 @@
+# ==============================================================================
+# LIGHTS OUT SYSTEM SCRIPTS
+# ==============================================================================
+# Scripts for managing the lights out bedtime system
+
+lights_out_toggle:
+  alias: "Toggle Lights Out Mode"
+  description: "Toggle between lights out active and inactive states with full lighting control"
+  icon: mdi:weather-night
+  mode: single
+  sequence:
+    - choose:
+        # If lights out is currently OFF, turn it ON (activate bedtime mode)
+        - conditions:
+            - condition: state
+              entity_id: input_boolean.lights_out_active
+              state: 'off'
+          sequence:
+            # Turn on lights out mode
+            - action: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.lights_out_active
+
+            # Turn off all main lights with smooth transition
+            - action: light.turn_off
+              data:
+                transition: 5
+              target:
+                area_id:
+                  - kitchen
+                  - living_room
+                  - dining_room
+                  - hallway
+                  - front
+                  - stairway
+                entity_id:
+                  - light.porch_lights
+
+            # Turn on minimal night lighting
+            - action: light.turn_on
+              data:
+                brightness_pct: 4
+                transition: 3
+              target:
+                entity_id: light.garage_entry_lamp
+
+            # Brief bedside light for 30 seconds
+            - action: light.turn_on
+              data:
+                brightness_pct: 1
+                transition: 2
+              target:
+                entity_id: light.bedroom_mjk_bedside
+
+            - delay:
+                seconds: 30
+
+            - action: light.turn_off
+              data:
+                transition: 3
+              target:
+                entity_id: light.bedroom_mjk_bedside
+
+            # Send notification
+            - action: notify.mobile_app_device
+              data:
+                title: "🌙 Lights Out"
+                message: "Bedtime mode activated. Sleep well!"
+
+        # If lights out is currently ON, turn it OFF (deactivate bedtime mode)
+        - conditions:
+            - condition: state
+              entity_id: input_boolean.lights_out_active
+              state: 'on'
+          sequence:
+            # Turn off lights out mode
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.lights_out_active
+
+            # Turn off night lighting
+            - action: light.turn_off
+              target:
+                entity_id: light.garage_entry_lamp
+
+            # Turn on main areas with gentle lighting
+            - action: light.turn_on
+              data:
+                brightness_pct: 30
+                transition: 4
+              target:
+                area_id:
+                  - kitchen
+                  - living_room
+
+            # Send notification
+            - action: notify.mobile_app_device
+              data:
+                title: "💡 Lights On"
+                message: "Bedtime mode deactivated. Welcome back!"
+
+lights_out_activate:
+  alias: "Activate Lights Out Mode"
+  description: "Activate bedtime lighting mode"
+  icon: mdi:weather-night
+  mode: single
+  sequence:
+    - action: script.lights_out_toggle
+      data: {}
+    - condition: state
+      entity_id: input_boolean.lights_out_active
+      state: 'off'
+    - action: script.lights_out_toggle
+      data: {}
+
+lights_out_deactivate:
+  alias: "Deactivate Lights Out Mode"
+  description: "Deactivate bedtime lighting mode"
+  icon: mdi:lightbulb
+  mode: single
+  sequence:
+    - action: script.lights_out_toggle
+      data: {}
+    - condition: state
+      entity_id: input_boolean.lights_out_active
+      state: 'on'
+    - action: script.lights_out_toggle
+      data: {}
+
+turn_off_all_lights:
+  alias: "Turn Off All Lights"
+  description: "Turn off every light in the house immediately"
+  icon: mdi:lightbulb-off
+  mode: single
+  sequence:
+    # Turn off all lights by area
+    - action: light.turn_off
+      target:
+        area_id:
+          - kitchen
+          - living_room
+          - dining_room
+          - hallway
+          - front
+          - stairway
+          - bedroom
+          - Partners_office
+          - Users_office
+          - mudroom
+          - porch
+          - Childs_bathroom
+          - garage
+          - hallway_small
+          - bathroom
+          - lower
+          - main
+
+    # Turn off specific light entities
+    - action: light.turn_off
+      target:
+        entity_id:
+          - light.porch_lights
+          - light.kitchen_lights
+          - light.hallway_lights
+          - light.Childs_bedroom_lights
+          - light.garage_entry_lamp
+          - light.bedroom_mjk_bedside
+          - light.cubby_lights
+          - light.bathroom_overhead_lights_2
+          - light.Users_office_desk_lamp
+          - light.Childs_bedroom_bed_light
+          - light.front_lights
+          - light.dining_room_light
+          - light.kitchen_counter_lights
+
+    # Turn off any remaining lights by floor
+    - action: light.turn_off
+      target:
+        floor_id:
+          - lower
+          - main
+
+    # Turn off string lights and other switches
+    - action: switch.turn_off
+      target:
+        entity_id:
+          - switch.porch_string_lights
+
+    # Send notification
+    - action: notify.mobile_app_device
+      data:
+        title: "💡 All Lights Off"
+        message: "Every light in the house has been turned off."

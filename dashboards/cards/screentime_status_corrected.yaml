@@ -1,0 +1,126 @@
+content: >
+  {% set remaining = states('sensor.screentime_remaining_today') | int(0) %} {%
+  set starting = states('sensor.screentime_total_allowed_today') | int(120) %}
+  {% set total_used = states('sensor.screentime_total_usage_today') | int(0) %}
+  {% set tv_time = states('counter.screentime_used_tv_total') | int(0) %} {% set
+  switch_time = states('number.nintendo_switch_play_time_limit') | int(0) %} {%
+  set iphone_time = states('counter.screentime_used_phone') | int(0) %} {% set
+  current_mode = states('input_select.screentime_mode') %}
+
+  {% set required_todos_remaining = states('sensor.required_todos_remaining') | int(0) %}
+  {% set time_exhausted = remaining <= 0 %}
+  {% set todos_incomplete = required_todos_remaining > 0 %}
+  {% set is_blocked = current_mode == 'Blocked' %}
+  {% set is_inactive = time_exhausted or todos_incomplete %}
+  {% set is_active = not is_blocked and not is_inactive %}
+
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50
+  relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-cyan-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:monitor-dashboard" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Current State</h2>
+          <p class="text-gray-400 text-sm">Screen time status and device usage overview</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="relative z-10 w-full">
+
+      <!-- Full Width Progress Bar -->
+      <div class="w-full mb-4">
+        {% set tv_percent = (tv_time / starting * 100) if starting > 0 else 0 %}
+        {% set switch_percent = (switch_time / starting * 100) if starting > 0 else 0 %}
+        {% set iphone_percent = (iphone_time / starting * 100) if starting > 0 else 0 %}
+        <div class="w-full bg-gray-700 rounded-full h-5 flex overflow-hidden">
+          {% if tv_percent > 0 %}<div class="bg-blue-400 h-5" style="width: {{ tv_percent }}%"></div>{% endif %}
+          {% if switch_percent > 0 %}<div class="bg-yellow-400 h-5" style="width: {{ switch_percent }}%"></div>{% endif %}
+          {% if iphone_percent > 0 %}<div class="bg-purple-400 h-5" style="width: {{ iphone_percent }}%"></div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Status and Remaining Time Row -->
+      <div class="w-full flex items-center justify-between mb-3">
+        <div class="flex flex-col">
+          <div class="text-xl font-bold {{ 'text-red-400' if is_blocked else ('text-green-400' if is_active else 'text-gray-400') }}">
+            {{ 'BLOCKED' if is_blocked else ('ACTIVE' if is_active else 'INACTIVE') }}
+          </div>
+          {% if is_inactive and not is_blocked %}
+            <div class="text-sm text-gray-400">
+              {% if time_exhausted and todos_incomplete %}
+                Time exhausted & {{ required_todos_remaining }} todos incomplete
+              {% elif time_exhausted %}
+                Time exhausted
+              {% elif todos_incomplete %}
+                {{ required_todos_remaining }} required todos incomplete
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="text-lg font-semibold {{ 'text-blue-400' if remaining > 15 else ('text-yellow-400' if remaining > 0 else 'text-red-400') }}">
+          {{ remaining }} min remaining
+        </div>
+      </div>
+
+      <!-- Device Info and Actions Row -->
+      <div class="w-full flex items-center justify-between">
+        <!-- Time used section -->
+        <div class="flex flex-col gap-2">
+          <span class="text-gray-400 text-sm font-medium">Time used:</span>
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+              <ha-icon icon="mdi:television" class="text-blue-400 text-xl"></ha-icon>
+              <span class="text-gray-300 text-xl font-semibold">{{ tv_time }}m</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <ha-icon icon="mdi:nintendo-switch" class="text-yellow-400 text-xl"></ha-icon>
+              <span class="text-gray-300 text-xl font-semibold">{{ states('sensor.nintendo_switch_time_remaining') | int(0) }}/{{ switch_time }}m</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <ha-icon icon="mdi:cellphone" class="text-purple-400 text-xl"></ha-icon>
+              <span class="text-gray-300 text-xl font-semibold">{{ iphone_time }}m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons and Killswitch -->
+        <div class="flex gap-3 items-center">
+          {% if remaining > 14 and is_active %}
+            <button class="bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-300 text-lg py-2 px-4 rounded-lg transition-colors flex items-center gap-2 font-medium" onclick="hass.callService('automation', 'trigger', {entity_id: 'automation.allocate_15_min_to_switch', skip_condition: true})" title="Add 15 minutes to Nintendo Switch time">
+              <ha-icon icon="mdi:nintendo-switch" class="text-xl"></ha-icon>
+              <span>+15</span>
+            </button>
+          {% endif %}
+
+          {% if remaining > 0 and is_active %}
+            <button class="bg-green-600/20 hover:bg-green-600/40 text-green-300 text-lg py-2 px-4 rounded-lg transition-colors flex items-center gap-2 font-medium" onclick="hass.callService('automation', 'trigger', {entity_id: 'automation.enter_tv_upstairs_code'})" title="Enter code on Upstairs TV">
+              <ha-icon icon="mdi:remote-tv" class="text-xl"></ha-icon>
+              <span>TV</span>
+            </button>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+entities:
+  - input_select.screentime_mode
+  - sensor.screentime_total_allowed_today
+  - sensor.screentime_remaining_today
+  - sensor.screentime_total_usage_today
+  - sensor.required_todos_remaining
+  - counter.screentime_used_tv_total
+  - number.nintendo_switch_play_time_limit
+  - counter.screentime_used_phone
+  - sensor.nintendo_switch_time_remaining
+ignore_line_breaks: true
+type: custom:tailwindcss-template-card

@@ -28,39 +28,6 @@
       device_class: presence
       icon: mdi:dog
 
-    # Child's Watch Battery Alerts
-    - name: "Childs Watch Battery 10 Percent"
-      unique_id: Childs_watch_battery_10_percent
-      icon: mdi:battery-10
-      device_class: battery
-      state: >
-        {% set battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
-        {% set previously_triggered = is_state('input_boolean.watch_10_percent_triggered', 'on') %}
-        {{ battery <= 10 and battery > 5 and not previously_triggered }}
-      attributes:
-        battery_level: "{{ states('sensor.Childs_watch_ic3_battery') }}"
-
-    - name: "Childs Watch Battery 5 Percent"
-      unique_id: Childs_watch_battery_5_percent
-      icon: mdi:battery-low
-      device_class: battery
-      state: >
-        {% set battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
-        {% set previously_triggered = is_state('input_boolean.watch_5_percent_triggered', 'on') %}
-        {{ battery <= 5 and battery > 2 and not previously_triggered }}
-      attributes:
-        battery_level: "{{ states('sensor.Childs_watch_ic3_battery') }}"
-
-    - name: "Childs Watch Battery 2 Percent"
-      unique_id: Childs_watch_battery_2_percent
-      icon: mdi:battery-alert
-      device_class: battery
-      state: >
-        {% set battery = states('sensor.Childs_watch_ic3_battery') | int(100) %}
-        {% set previously_triggered = is_state('input_boolean.watch_2_percent_triggered', 'on') %}
-        {{ battery <= 2 and not previously_triggered }}
-      attributes:
-        battery_level: "{{ states('sensor.Childs_watch_ic3_battery') }}"
 
 # ####################################
 # #         INTERNET ACCESS           #
@@ -508,19 +475,17 @@
         {% set current_time = now() %}
         {% set time_hour = current_time.hour %}
         {% set time_minute = current_time.minute %}
-        {% set remaining_screentime = states('sensor.screentime_remaining') | int(default=0) %}
+        {% set remaining_screentime = states('sensor.screentime_remaining_today') | int(default=0) %}
         {% set screentime_mode = states('input_select.screentime_mode') %}
         {% set within_allowed_hours = (time_hour == 7 and time_minute >= 30) or (time_hour >= 8 and time_hour <= 23) %}
-        {% set delay_minutes = states('counter.screentime_delay') | int(default=0) %}
-        {% set homework_required = states('input_boolean.block_screentime_for_homework') == 'on' %}
         {% set required_todos_remaining = states('sensor.required_todos_remaining') | int(default=0) %}
-        {{ (screentime_mode == 'Granted' or 
-            (remaining_screentime > 0 and 
-            within_allowed_hours and 
+        {% set screentime_available = is_state('binary_sensor.screentime_available', 'on') %}
+        {{ (screentime_mode == 'Granted' or
+            (remaining_screentime > 0 and
+            within_allowed_hours and
             screentime_mode != 'Blocked')) and
             required_todos_remaining == 0 and
-            delay_minutes == 0 and
-            not homework_required }}
+            screentime_available }}
       device_class: running
 
     ####################################
@@ -682,8 +647,6 @@
         weather_entity_attributes: >-
           {% set attrs = states.weather.tomorrow_io_home_daily.attributes %}
           {{ attrs | tojson }}
-
-      attributes:
         media_player_state: "{{ states('media_player.tv_upstairs_sts') }}"
         media_player_2_state: "{{ states('media_player.tv_upstairs_2') }}"
         art_mode_state: "{{ states('switch.my_tv_art_mode') }}"
@@ -2238,15 +2201,15 @@
       unique_id: User_device_status
       icon: mdi:account-circle
       state: >
-        {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
-          {% set battery = states('sensor.mjk_iphone_battery_level') | int(0) %}
+        {% if states('sensor.Users_phone_app_battery_level') != 'unknown' %}
+          {% set battery = states('sensor.Users_phone_app_battery_level') | int(0) %}
           {% if battery > 20 %}Connected{% else %}Low Battery{% endif %}
         {% else %}
           Disconnected
         {% endif %}
       attributes:
-        battery_level: "{{ states('sensor.mjk_iphone_battery_level') if states('sensor.mjk_iphone_battery_level') != 'unknown' else 'Unknown' }}"
-        last_seen: "{{ states.sensor.mjk_iphone_battery_level.last_changed if states.sensor.mjk_iphone_battery_level else 'Never' }}"
+        battery_level: "{{ states('sensor.Users_phone_app_battery_level') if states('sensor.Users_phone_app_battery_level') != 'unknown' else 'Unknown' }}"
+        last_seen: "{{ states.sensor.Users_phone_app_battery_level.last_changed if states.sensor.Users_phone_app_battery_level else 'Never' }}"
         notification_service: "mobile_app_mjk_iphone"
 
     # Partner's Device Status
@@ -2256,7 +2219,7 @@
       state: >
         {% set battery_states = [
           states('sensor.Partners_iphone_battery'),
-          states('sensor.Partners_phone_battery_level'),
+          states('sensor.Partners_phone_app_battery_level'),
           states('sensor.Partners_iphone_battery_level')
         ] %}
         {% set valid_batteries = battery_states | reject('eq', 'unknown') | list %}
@@ -2271,7 +2234,7 @@
         battery_level: >
           {% set battery_states = [
             states('sensor.Partners_iphone_battery'),
-            states('sensor.Partners_phone_battery_level'),
+            states('sensor.Partners_phone_app_battery_level'),
             states('sensor.Partners_iphone_battery_level')
           ] %}
           {% set valid_batteries = battery_states | reject('eq', 'unknown') | list %}
@@ -2285,7 +2248,7 @@
           {% endif %}
         last_seen: >
           {% set battery_sensors = [
-            states.sensor.Partners_phone_battery_level,
+            states.sensor.Partners_phone_app_battery_level,
             states.sensor.Partners_iphone_battery_level
           ] %}
           {% set valid_sensors = battery_sensors | selectattr('state', 'ne', 'unknown') | list %}
@@ -2543,8 +2506,8 @@
       unique_id: family_connectivity_status
       icon: mdi:account-group
       state: >
-        {% set User_connected = states('sensor.mjk_iphone_battery_level') != 'unknown' %}
-        {% set Partner_connected = states('sensor.Partners_iphone_battery') != 'unknown' or states('sensor.Partners_phone_battery_level') != 'unknown' or states('sensor.Partners_iphone_battery_level') != 'unknown' %}
+        {% set User_connected = states('sensor.Users_phone_app_battery_level') != 'unknown' %}
+        {% set Partner_connected = states('sensor.Partners_iphone_battery') != 'unknown' or states('sensor.Partners_phone_app_battery_level') != 'unknown' or states('sensor.Partners_iphone_battery_level') != 'unknown' %}
         {% set Child_connected = states('sensor.Childs_iphone13_battery') != 'unknown' or states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
         {% set connected_count = (User_connected|int + Partner_connected|int + Child_connected|int) %}
         {% if connected_count == 3 %}
@@ -2563,8 +2526,8 @@
         people_home: "{{ expand('group.family') | selectattr('state', 'eq', 'home') | list | count if 'group.family' in states.group else 0 }}"
         total_people: "{{ expand('group.family') | list | count if 'group.family' in states.group else 0 }}"
         connected_devices: >
-          {% set User_connected = states('sensor.mjk_iphone_battery_level') != 'unknown' %}
-          {% set Partner_connected = states('sensor.Partners_iphone_battery') != 'unknown' or states('sensor.Partners_phone_battery_level') != 'unknown' or states('sensor.Partners_iphone_battery_level') != 'unknown' %}
+          {% set User_connected = states('sensor.Users_phone_app_battery_level') != 'unknown' %}
+          {% set Partner_connected = states('sensor.Partners_iphone_battery') != 'unknown' or states('sensor.Partners_phone_app_battery_level') != 'unknown' or states('sensor.Partners_iphone_battery_level') != 'unknown' %}
           {% set Child_connected = states('sensor.Childs_iphone13_battery') != 'unknown' or states('sensor.Childs_watch_ic3_battery') != 'unknown' %}
           {% set connected_count = (User_connected|int + Partner_connected|int + Child_connected|int) %}
           {{ connected_count }}/3
@@ -2574,11 +2537,11 @@
     - name: "User Device Connected"
       unique_id: User_device_connected
       icon: mdi:cellphone
-      state: "{{ states('sensor.mjk_iphone_battery_level') != 'unknown' }}"
+      state: "{{ states('sensor.Users_phone_app_battery_level') != 'unknown' }}"
       attributes:
         last_connected: >
-          {% if states('sensor.mjk_iphone_battery_level') != 'unknown' %}
-            {{ states.sensor.mjk_iphone_battery_level.last_changed }}
+          {% if states('sensor.Users_phone_app_battery_level') != 'unknown' %}
+            {{ states.sensor.Users_phone_app_battery_level.last_changed }}
           {% else %}
             Never
           {% endif %}
@@ -2588,14 +2551,14 @@
       unique_id: Partner_device_connected
       icon: mdi:cellphone
       state: >
-        {{ states('sensor.Partners_iphone_battery') != 'unknown' or 
-           states('sensor.Partners_phone_battery_level') != 'unknown' or 
+        {{ states('sensor.Partners_iphone_battery') != 'unknown' or
+           states('sensor.Partners_phone_app_battery_level') != 'unknown' or
            states('sensor.Partners_iphone_battery_level') != 'unknown' }}
       attributes:
         last_connected: >
           {% set battery_sensors = [
             states.sensor.Partners_iphone_battery,
-            states.sensor.Partners_phone_battery_level,
+            states.sensor.Partners_phone_app_battery_level,
             states.sensor.Partners_iphone_battery_level
           ] %}
           {% set valid_sensors = battery_sensors | selectattr('state', 'ne', 'unknown') | list %}
@@ -2649,8 +2612,8 @@
       unique_id: family_low_battery_alert
       icon: mdi:battery-alert
       state: >
-        {% set User_battery = states('sensor.mjk_iphone_battery_level') | int(100) %}
-        {% set Partner_battery_1 = states('sensor.Partners_phone_battery_level') | int(100) %}
+        {% set User_battery = states('sensor.Users_phone_app_battery_level') | int(100) %}
+        {% set Partner_battery_1 = states('sensor.Partners_phone_app_battery_level') | int(100) %}
         {% set Partner_battery_2 = states('sensor.Partners_iphone_battery_level') | int(100) %}
         {% set Partner_battery_3 = states('sensor.Partners_iphone_battery') | int(100) %}
         {% set Partner_battery_filtered = [Partner_battery_1, Partner_battery_2, Partner_battery_3] | reject('eq', 100) | list %}
@@ -2660,11 +2623,11 @@
         {% set Child_battery = [Child_phone_battery, Child_watch_battery] | reject('eq', 100) | list | first | default(100) %}
         {{ User_battery < 20 or Partner_battery < 20 or Child_battery < 20 }}
       attributes:
-        User_battery: "{{ states('sensor.mjk_iphone_battery_level') }}%"
+        User_battery: "{{ states('sensor.Users_phone_app_battery_level') }}%"
         Partner_battery: >
           {% set battery_states = [
             states('sensor.Partners_iphone_battery'),
-            states('sensor.Partners_phone_battery_level'),
+            states('sensor.Partners_phone_app_battery_level'),
             states('sensor.Partners_iphone_battery_level')
           ] %}
           {% set valid_batteries = battery_states | reject('eq', 'unknown') | list %}
@@ -2683,11 +2646,11 @@
           {% endif %}
         devices_low: >
           {% set low_devices = [] %}
-          {% if states('sensor.mjk_iphone_battery_level') | int(100) < 20 %}
+          {% if states('sensor.Users_phone_app_battery_level') | int(100) < 20 %}
             {% set low_devices = low_devices + ['User iPhone'] %}
           {% endif %}
           {% set Partner_batteries = [
-            states('sensor.Partners_phone_battery_level') | int(100),
+            states('sensor.Partners_phone_app_battery_level') | int(100),
             states('sensor.Partners_iphone_battery_level') | int(100)
           ] %}
           {% set Partner_battery_filtered = Partner_batteries | reject('eq', 100) | list %}

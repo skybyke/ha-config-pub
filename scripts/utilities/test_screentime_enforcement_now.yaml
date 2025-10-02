@@ -1,0 +1,34 @@
+test_screentime_enforcement_now:
+  alias: "Test Screentime Enforcement Now"
+  description: "Manually test screentime enforcement on downstairs TV"
+  icon: mdi:television-off
+  sequence:
+    - condition: or
+      conditions:
+        - condition: numeric_state
+          entity_id: sensor.screentime_remaining_today
+          below: 1
+        - condition: state
+          entity_id: input_select.screentime_mode
+          state: 'Blocked'
+        - condition: state
+          entity_id: binary_sensor.screentime_available
+          state: 'off'
+    - condition: or
+      conditions:
+        - condition: state
+          entity_id: binary_sensor.tv_downstairs_active
+          state: 'on'
+        - condition: state
+          entity_id: media_player.tv_downstairs_lg
+          state: 'on'
+        - condition: state
+          entity_id: media_player.tv_downstairs_lg
+          state: 'playing'
+    - action: media_player.turn_off
+      target:
+        entity_id: media_player.tv_downstairs_lg
+    - action: persistent_notification.create
+      data:
+        title: "Screentime Enforcement Test"
+        message: "TV Downstairs turned off - screentime unavailable"

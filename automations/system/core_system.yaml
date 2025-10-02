@@ -405,19 +405,7 @@
     - input_boolean.internet_Childs_iphone
     id: Childs_iphone
     trigger: state
-- actions:
-  - action: persistent_notification.create
-    data:
-      message: 'Topic: {{ trigger.topic }} Payload: {{ trigger.payload }}
-
-        '
-      title: MQTT Message Detected
-  alias: Find Button MQTT Topic
-  description: ''
-  id: find_button_topic
-  triggers:
-  - topic: zigbee2mqtt/#
-    trigger: mqtt
+# Removed problematic MQTT debug automation that monitored ALL zigbee2mqtt messages
 - actions:
   - choose:
     - conditions:
@@ -830,7 +818,7 @@
       - action: input_select.select_option
         data:
           entity_id: input_select.wall_panel_view_selector
-          option: day
+          option: Home
     - conditions:
       - after: '15:30:00'
         before: '19:00:00'
@@ -904,7 +892,7 @@
       - action: input_select.select_option
         data:
           entity_id: input_select.dashboard_view_selector
-          option: day
+          option: Home
     - conditions:
       - after: '15:00:00'
         before: '19:00:00'

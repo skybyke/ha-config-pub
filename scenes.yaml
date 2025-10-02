@@ -1526,7 +1526,7 @@
       - xy
       effect:
       color_mode: color_temp
-      brightness: 48
+      brightness: 26
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -1543,27 +1543,15 @@
       supported_features: 44
       state: 'on'
     light.Users_office_overhead_back_wall:
-      min_color_temp_kelvin: 2000
-      max_color_temp_kelvin: 6666
-      min_mireds: 150
-      max_mireds: 500
-      effect_list:
-      - blink
-      - breathe
-      - okay
-      - channel_change
-      - candle
-      - fireplace
-      - colorloop
-      - finish_effect
-      - stop_effect
-      - stop_hue_effect
+      min_color_temp_kelvin: 1801
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 555
       supported_color_modes:
       - color_temp
-      - xy
-      effect:
+      - hs
       color_mode: color_temp
-      brightness: 48
+      brightness: 3
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -1576,31 +1564,19 @@
       xy_color:
       - 0.522
       - 0.387
-      friendly_name: User's Office Overhead Back Wall Bulb
-      supported_features: 44
+      friendly_name: Users Office Overhead Back Wall
+      supported_features: 32
       state: 'on'
     light.Users_office_overhead_closet:
-      min_color_temp_kelvin: 2000
-      max_color_temp_kelvin: 6666
-      min_mireds: 150
-      max_mireds: 500
-      effect_list:
-      - blink
-      - breathe
-      - okay
-      - channel_change
-      - candle
-      - fireplace
-      - colorloop
-      - finish_effect
-      - stop_effect
-      - stop_hue_effect
+      min_color_temp_kelvin: 1801
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 555
       supported_color_modes:
       - color_temp
-      - xy
-      effect:
+      - hs
       color_mode: color_temp
-      brightness: 71
+      brightness: 3
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -1613,31 +1589,19 @@
       xy_color:
       - 0.522
       - 0.387
-      friendly_name: User's Office Overhead Closet Bulb
-      supported_features: 44
+      friendly_name: Users Office Overhead Closet
+      supported_features: 32
       state: 'on'
     light.Users_office_overhead_desk:
-      min_color_temp_kelvin: 2000
-      max_color_temp_kelvin: 6666
-      min_mireds: 150
-      max_mireds: 500
-      effect_list:
-      - blink
-      - breathe
-      - okay
-      - channel_change
-      - candle
-      - fireplace
-      - colorloop
-      - finish_effect
-      - stop_effect
-      - stop_hue_effect
+      min_color_temp_kelvin: 1801
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 555
       supported_color_modes:
       - color_temp
-      - xy
-      effect:
+      - hs
       color_mode: color_temp
-      brightness: 33
+      brightness: 3
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -1650,10 +1614,10 @@
       xy_color:
       - 0.522
       - 0.387
-      friendly_name: User's Office Overhead Desk Bulb
-      supported_features: 44
+      friendly_name: Users Office Overhead Desk
+      supported_features: 32
       state: 'on'
-    light.stone:
+    light.desk_cololight:
       effect_list:
       - 80s Club
       - Cherry Blossom
@@ -1671,18 +1635,18 @@
       - hs
       effect: Cherry Blossom
       color_mode: brightness
-      brightness: 54
+      brightness: 18
       hs_color:
       rgb_color:
       xy_color:
       set_effect: Cherry Blossom
       set_hs_color:
-      set_brightness: 54
+      set_brightness: 18
       icon: mdi:hexagon-multiple
-      friendly_name: stone
+      friendly_name: Desk Cololight
       supported_features: 4
       state: 'on'
-    light.single:
+    light.stone_cololight:
       effect_list:
       - 80s Club
       - Cherry Blossom
@@ -1698,20 +1662,20 @@
       - Music Mode
       supported_color_modes:
       - hs
-      icon: mdi:hexagon-multiple
-      friendly_name: single
-      supported_features: 4
-      effect: Cocktail Parade
-      color_mode: brightness
-      brightness: 13
+      effect:
+      color_mode:
+      brightness:
       hs_color:
       rgb_color:
       xy_color:
-      set_effect: Cocktail Parade
+      set_effect: Rainbow Flow
       set_hs_color:
-      set_brightness: 13
-      state: 'on'
-    light.cololight_wall:
+      set_brightness: 250
+      icon: mdi:hexagon-multiple
+      friendly_name: Stone Cololight
+      supported_features: 4
+      state: 'off'
+    light.wall_cololight:
       effect_list:
       - 80s Club
       - Cherry Blossom
@@ -1729,15 +1693,15 @@
       - hs
       effect: Cocktail Parade
       color_mode: brightness
-      brightness: 23
+      brightness: 8
       hs_color:
       rgb_color:
       xy_color:
       set_effect: Cocktail Parade
       set_hs_color:
-      set_brightness: 23
+      set_brightness: 8
       icon: mdi:hexagon-multiple
-      friendly_name: wall
+      friendly_name: Wall Cololight
       supported_features: 4
       state: 'on'
   icon: mdi:lightbulb-on-60
@@ -1750,11 +1714,11 @@
       entity_only: true
     light.Users_office_overhead_desk:
       entity_only: true
-    light.stone:
+    light.desk_cololight:
       entity_only: true
-    light.single:
+    light.stone_cololight:
       entity_only: true
-    light.cololight_wall:
+    light.wall_cololight:
       entity_only: true
 - id: '1731122755954'
   name: Users Office Groovy
@@ -2016,7 +1980,7 @@
       - xy
       effect:
       color_mode: color_temp
-      brightness: 133
+      brightness: 107
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -2033,27 +1997,15 @@
       supported_features: 44
       state: 'on'
     light.Users_office_overhead_back_wall:
-      min_color_temp_kelvin: 2000
-      max_color_temp_kelvin: 6666
-      min_mireds: 150
-      max_mireds: 500
-      effect_list:
-      - blink
-      - breathe
-      - okay
-      - channel_change
-      - candle
-      - fireplace
-      - colorloop
-      - finish_effect
-      - stop_effect
-      - stop_hue_effect
+      min_color_temp_kelvin: 1801
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 555
       supported_color_modes:
       - color_temp
-      - xy
-      effect:
+      - hs
       color_mode: color_temp
-      brightness: 107
+      brightness: 74
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -2066,31 +2018,19 @@
       xy_color:
       - 0.522
       - 0.387
-      friendly_name: User's Office Overhead Back Wall Bulb
-      supported_features: 44
+      friendly_name: Users Office Overhead Back Wall
+      supported_features: 32
       state: 'on'
     light.Users_office_overhead_closet:
-      min_color_temp_kelvin: 2000
-      max_color_temp_kelvin: 6666
-      min_mireds: 150
-      max_mireds: 500
-      effect_list:
-      - blink
-      - breathe
-      - okay
-      - channel_change
-      - candle
-      - fireplace
-      - colorloop
-      - finish_effect
-      - stop_effect
-      - stop_hue_effect
+      min_color_temp_kelvin: 1801
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 555
       supported_color_modes:
       - color_temp
-      - xy
-      effect:
+      - hs
       color_mode: color_temp
-      brightness: 150
+      brightness: 84
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -2103,31 +2043,19 @@
       xy_color:
       - 0.522
       - 0.387
-      friendly_name: User's Office Overhead Closet Bulb
-      supported_features: 44
+      friendly_name: Users Office Overhead Closet
+      supported_features: 32
       state: 'on'
     light.Users_office_overhead_desk:
-      min_color_temp_kelvin: 2000
-      max_color_temp_kelvin: 6666
-      min_mireds: 150
-      max_mireds: 500
-      effect_list:
-      - blink
-      - breathe
-      - okay
-      - channel_change
-      - candle
-      - fireplace
-      - colorloop
-      - finish_effect
-      - stop_effect
-      - stop_hue_effect
+      min_color_temp_kelvin: 1801
+      max_color_temp_kelvin: 6535
+      min_mireds: 153
+      max_mireds: 555
       supported_color_modes:
       - color_temp
-      - xy
-      effect:
+      - hs
       color_mode: color_temp
-      brightness: 120
+      brightness: 71
       color_temp_kelvin: 2732
       color_temp: 366
       hs_color:
@@ -2140,10 +2068,10 @@
       xy_color:
       - 0.522
       - 0.387
-      friendly_name: User's Office Overhead Desk Bulb
-      supported_features: 44
+      friendly_name: Users Office Overhead Desk
+      supported_features: 32
       state: 'on'
-    light.stone:
+    light.desk_cololight:
       effect_list:
       - 80s Club
       - Cherry Blossom
@@ -2159,20 +2087,20 @@
       - Music Mode
       supported_color_modes:
       - hs
-      effect:
-      color_mode: hs
-      brightness: 54
+      effect: Rainbow Flow
+      color_mode: brightness
+      brightness: 59
       hs_color:
       rgb_color:
       xy_color:
-      set_effect:
+      set_effect: Rainbow Flow
       set_hs_color:
-      set_brightness: 54
+      set_brightness: 59
       icon: mdi:hexagon-multiple
-      friendly_name: stone
+      friendly_name: Desk Cololight
       supported_features: 4
       state: 'on'
-    light.single:
+    light.stone_cololight:
       effect_list:
       - 80s Club
       - Cherry Blossom
@@ -2188,46 +2116,46 @@
       - Music Mode
       supported_color_modes:
       - hs
+      effect: Rainbow Flow
+      color_mode: brightness
+      brightness: 166
+      hs_color:
+      rgb_color:
+      xy_color:
+      set_effect: Rainbow Flow
+      set_hs_color:
+      set_brightness: 166
       icon: mdi:hexagon-multiple
-      friendly_name: single
+      friendly_name: Stone Cololight
       supported_features: 4
+      state: 'on'
+    light.wall_cololight:
+      effect_list:
+      - 80s Club
+      - Cherry Blossom
+      - Cocktail Parade
+      - Instagrammer
+      - Pensieve
+      - Savasana
+      - Sunrise
+      - The Circus
+      - Unicorns
+      - Christmas
+      - Rainbow Flow
+      - Music Mode
+      supported_color_modes:
+      - hs
       effect: Cocktail Parade
       color_mode: brightness
-      brightness: 20
+      brightness: 41
       hs_color:
       rgb_color:
       xy_color:
       set_effect: Cocktail Parade
       set_hs_color:
-      set_brightness: 20
-      state: 'on'
-    light.cololight_wall:
-      effect_list:
-      - 80s Club
-      - Cherry Blossom
-      - Cocktail Parade
-      - Instagrammer
-      - Pensieve
-      - Savasana
-      - Sunrise
-      - The Circus
-      - Unicorns
-      - Christmas
-      - Rainbow Flow
-      - Music Mode
-      supported_color_modes:
-      - hs
-      effect:
-      color_mode: hs
-      brightness: 31
-      hs_color:
-      rgb_color:
-      xy_color:
-      set_effect:
-      set_hs_color:
-      set_brightness: 31
+      set_brightness: 41
       icon: mdi:hexagon-multiple
-      friendly_name: wall
+      friendly_name: Wall Cololight
       supported_features: 4
       state: 'on'
   icon: mdi:lightbulb-on-60
@@ -2240,11 +2168,11 @@
       entity_only: true
     light.Users_office_overhead_desk:
       entity_only: true
-    light.stone:
+    light.desk_cololight:
       entity_only: true
-    light.single:
+    light.stone_cololight:
       entity_only: true
-    light.cololight_wall:
+    light.wall_cololight:
       entity_only: true
 - id: '1731158657827'
   name: Users Office High

@@ -1,0 +1,192 @@
+# ==============================================================================
+# UNIFIED PHONE TRACKING TEMPLATE SENSORS
+# ==============================================================================
+# Unified tracking templates for family phone devices
+# Consolidates iCloud3 and mobile app tracking into unified sensors
+# ==============================================================================
+
+- binary_sensor:
+    # Unified presence sensor using multiple trackers and conditions
+    - name: "User Present"
+      unique_id: User_present_unified
+      device_class: presence
+      icon: mdi:account-check
+      state: >
+        {{ is_state('person.User', 'home')
+           or is_state('device_tracker.Users_phone_ic3', 'home')
+           or is_state('device_tracker.Users_phone_app', 'home')
+           or (states('sensor.Users_phone_app_home_distance') | float(99) < 0.2)
+           or is_state('sensor.Users_phone_app_ssid', 'family-Main') }}
+      attributes:
+        friendly_name: "User Present"
+        last_updated: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+        sources_home: >
+          {{ [
+            'person.User' if is_state('person.User', 'home') else none,
+            'icloud3' if is_state('device_tracker.Users_phone_ic3', 'home') else none,
+            'mobile_app' if is_state('device_tracker.Users_phone_app', 'home') else none,
+            'wifi' if is_state('sensor.Users_phone_app_ssid', 'family-Main') else none
+          ] | reject('none') | list | join(', ') }}
+
+    # Unified presence sensor for Partner using multiple trackers and conditions
+    - name: "Partner Present"
+      unique_id: Partner_present_unified
+      device_class: presence
+      icon: mdi:account-check
+      state: >
+        {{ is_state('person.Partner', 'home')
+           or is_state('device_tracker.Partners_phone_ic3', 'home')
+           or is_state('device_tracker.Partners_phone_app', 'home')
+           or (states('sensor.Partners_phone_app_home_distance') | float(99) < 0.2)
+           or is_state('sensor.Partners_phone_app_ssid', 'family-Main') }}
+      attributes:
+        friendly_name: "Partner Present"
+        last_updated: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+        sources_home: >
+          {{ [
+            'person.Partner' if is_state('person.Partner', 'home') else none,
+            'icloud3' if is_state('device_tracker.Partners_phone_ic3', 'home') else none,
+            'mobile_app' if is_state('device_tracker.Partners_phone_app', 'home') else none,
+            'wifi' if is_state('sensor.Partners_phone_app_ssid', 'family-Main') else none
+          ] | reject('none') | list | join(', ') }}
+
+- sensor:
+    # Tracking status sensor to monitor health of tracking systems
+    - name: "User Tracking Status"
+      unique_id: User_tracking_status
+      icon: >
+        {% set status = this.state %}
+        {% if status == 'healthy' %}
+          mdi:check-circle
+        {% elif status == 'degraded' %}
+          mdi:alert-circle-outline
+        {% else %}
+          mdi:alert-circle
+        {% endif %}
+      state: >
+        {% set ic3_age = (now() - states.device_tracker.Users_phone_ic3.last_updated).seconds %}
+        {% set app_age = (now() - states.device_tracker.Users_phone_app.last_updated).seconds %}
+        {% if ic3_age < 300 and app_age < 300 %}
+          healthy
+        {% elif ic3_age < 900 or app_age < 900 %}
+          degraded
+        {% else %}
+          stale
+        {% endif %}
+      attributes:
+        friendly_name: "User Tracking Status"
+        icloud3_last_update: "{{ relative_time(states.device_tracker.Users_phone_ic3.last_updated) }}"
+        app_last_update: "{{ relative_time(states.device_tracker.Users_phone_app.last_updated) }}"
+        icloud3_age_seconds: "{{ (now() - states.device_tracker.Users_phone_ic3.last_updated).seconds }}"
+        app_age_seconds: "{{ (now() - states.device_tracker.Users_phone_app.last_updated).seconds }}"
+
+    # Unified battery level sensor prioritizing mobile app data
+    - name: "User Phone Battery Unified"
+      unique_id: User_phone_battery_unified
+      device_class: battery
+      unit_of_measurement: "%"
+      icon: >
+        {% set battery = this.state | int(0) %}
+        {% if battery > 90 %}
+          mdi:battery
+        {% elif battery > 80 %}
+          mdi:battery-90
+        {% elif battery > 70 %}
+          mdi:battery-80
+        {% elif battery > 60 %}
+          mdi:battery-70
+        {% elif battery > 50 %}
+          mdi:battery-60
+        {% elif battery > 40 %}
+          mdi:battery-50
+        {% elif battery > 30 %}
+          mdi:battery-40
+        {% elif battery > 20 %}
+          mdi:battery-30
+        {% elif battery > 10 %}
+          mdi:battery-20
+        {% else %}
+          mdi:battery-10
+        {% endif %}
+      state: >
+        {% set app_battery = states('sensor.Users_phone_app_battery_level') %}
+        {% if app_battery != 'unknown' and app_battery != 'unavailable' %}
+          {{ app_battery | int(0) }}
+        {% else %}
+          Unknown
+        {% endif %}
+      attributes:
+        friendly_name: "User Phone Battery"
+        app_battery: "{{ states('sensor.Users_phone_app_battery_level') }}"
+        charging_state: "{{ states('sensor.Users_phone_app_battery_state') }}"
+        last_updated: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+
+    # Tracking status sensor to monitor health of Partner's tracking systems
+    - name: "Partner Tracking Status"
+      unique_id: Partner_tracking_status
+      icon: >
+        {% set status = this.state %}
+        {% if status == 'healthy' %}
+          mdi:check-circle
+        {% elif status == 'degraded' %}
+          mdi:alert-circle-outline
+        {% else %}
+          mdi:alert-circle
+        {% endif %}
+      state: >
+        {% set ic3_age = (now() - states.device_tracker.Partners_phone_ic3.last_updated).seconds %}
+        {% set app_age = (now() - states.device_tracker.Partners_phone_app.last_updated).seconds %}
+        {% if ic3_age < 300 and app_age < 300 %}
+          healthy
+        {% elif ic3_age < 900 or app_age < 900 %}
+          degraded
+        {% else %}
+          stale
+        {% endif %}
+      attributes:
+        friendly_name: "Partner Tracking Status"
+        icloud3_last_update: "{{ relative_time(states.device_tracker.Partners_phone_ic3.last_updated) }}"
+        app_last_update: "{{ relative_time(states.device_tracker.Partners_phone_app.last_updated) }}"
+        icloud3_age_seconds: "{{ (now() - states.device_tracker.Partners_phone_ic3.last_updated).seconds }}"
+        app_age_seconds: "{{ (now() - states.device_tracker.Partners_phone_app.last_updated).seconds }}"
+
+    # Unified battery level sensor for Partner prioritizing mobile app data
+    - name: "Partner Phone Battery Unified"
+      unique_id: Partner_phone_battery_unified
+      device_class: battery
+      unit_of_measurement: "%"
+      icon: >
+        {% set battery = this.state | int(0) %}
+        {% if battery > 90 %}
+          mdi:battery
+        {% elif battery > 80 %}
+          mdi:battery-90
+        {% elif battery > 70 %}
+          mdi:battery-80
+        {% elif battery > 60 %}
+          mdi:battery-70
+        {% elif battery > 50 %}
+          mdi:battery-60
+        {% elif battery > 40 %}
+          mdi:battery-50
+        {% elif battery > 30 %}
+          mdi:battery-40
+        {% elif battery > 20 %}
+          mdi:battery-30
+        {% elif battery > 10 %}
+          mdi:battery-20
+        {% else %}
+          mdi:battery-10
+        {% endif %}
+      state: >
+        {% set app_battery = states('sensor.Partners_phone_app_battery_level') %}
+        {% if app_battery != 'unknown' and app_battery != 'unavailable' %}
+          {{ app_battery | int(0) }}
+        {% else %}
+          Unknown
+        {% endif %}
+      attributes:
+        friendly_name: "Partner Phone Battery"
+        app_battery: "{{ states('sensor.Partners_phone_app_battery_level') }}"
+        charging_state: "{{ states('sensor.Partners_phone_app_battery_state') }}"
+        last_updated: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"

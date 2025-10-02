@@ -621,3 +621,156 @@
     local_only: true
     trigger: webhook
     webhook_id: mx-console-switchbot-8c3b7f9f1e
+- actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - morning_start
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness: 255
+          color_mode: color_temp
+          effect: Meteor
+        metadata: {}
+        target:
+          entity_id: light.kitchen_counter_lights
+    - conditions:
+      - condition: trigger
+        id:
+        - garage_door
+        - morning_end
+      sequence:
+      - action: light.turn_on
+        data:
+          brightness: 255
+          color_mode: color_temp
+          color_temp_kelvin: 4405
+        metadata: {}
+        target:
+          entity_id: light.kitchen_counter_lights
+  alias: Morning Kitchen Counter Lights
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - garage_door
+    - condition: and
+      conditions:
+      - condition: trigger
+        id:
+        - morning_start
+        - morning_end
+      - condition: time
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+  description: Turn on kitchen counter lights at 8 AM weekdays with Meteor effect, then change to normal lighting when garage door opens or at 8:30 AM
+  id: '1756234567890'
+  mode: single
+  triggers:
+  - at: '08:00:00'
+    id: morning_start
+    trigger: time
+  - entity_id:
+    - binary_sensor.garage_entry_door
+    id: garage_door
+    to: 'on'
+    trigger: state
+  - at: '08:30:00'
+    id: morning_end
+    trigger: time
+- actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.lights_out_active
+  - action: light.turn_on
+    data:
+      brightness_pct: 30
+      transition: 10
+    target:
+      area_id:
+        - kitchen
+        - living_room
+  - action: notify.mobile_app_device
+    data:
+      title: "☀️ Good Morning"
+      message: "Lights out mode automatically deactivated. Rise and shine!"
+  alias: Morning Lights Out Auto-Off
+  conditions:
+  - condition: state
+    entity_id: input_boolean.lights_out_active
+    state: 'on'
+  - condition: or
+    conditions:
+    - condition: and
+      conditions:
+      - condition: trigger
+        id: weekday_morning
+      - condition: time
+        weekday:
+        - mon
+        - tue
+        - wed
+        - thu
+        - fri
+    - condition: and
+      conditions:
+      - condition: trigger
+        id: weekend_morning
+      - condition: time
+        weekday:
+        - sat
+        - sun
+  description: Automatically deactivate lights out mode in the morning
+  id: '1756234567891'
+  mode: single
+  triggers:
+  - at: '06:30:00'
+    id: weekday_morning
+    trigger: time
+  - at: '07:00:00'
+    id: weekend_morning
+    trigger: time
+- actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.lights_out_active
+  alias: Reset Lights Out Animation at 2 AM
+  conditions: []
+  description: Reset the lights out card animation state at 2:00 AM daily
+  id: '1756234567892'
+  mode: single
+  triggers:
+  - at: '02:00:00'
+    trigger: time
+- actions:
+  - action: light.turn_on
+    data:
+      transition: 3
+    target:
+      entity_id:
+        - light.garage_entry_lamp
+        - light.living_room_lamp
+        - light.kitchen_counter_lights
+  alias: Bedroom Door - First Morning Opening
+  conditions:
+  - condition: time
+    after: '05:00:00'
+    before: '11:00:00'
+  - condition: template
+    value_template: >-
+      {{ (as_timestamp(now()) - as_timestamp(states.automation.bedroom_door_first_morning_opening.attributes.last_triggered | default(0))) > 43200 }}
+  description: Turn on entry lights with fade when bedroom door opens for first time in morning
+  id: '1756234567893'
+  mode: single
+  triggers:
+  - entity_id: binary_sensor.bedroom_door_contact
+    from: 'off'
+    to: 'on'
+    trigger: state

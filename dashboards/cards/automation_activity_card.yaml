@@ -1,0 +1,208 @@
+type: custom:tailwindcss-template-card
+content: >
+  {% set automations = states.automation %}
+  {% set scripts = states.script %}
+  {% set total_automations = automations | count %}
+  {% set total_scripts = scripts | count %}
+  {% set enabled_automations = automations | selectattr('state', 'eq', 'on') | list | count %}
+  {% set disabled_automations = total_automations - enabled_automations %}
+
+  <!-- Get recent automation activity -->
+  {% set recent_automations = automations | selectattr('attributes.last_triggered', 'defined') | sort(attribute='attributes.last_triggered', reverse=true) | list %}
+  {% set active_today = recent_automations | selectattr('attributes.last_triggered', 'defined') | select('attr', 'attributes.last_triggered') | select('regex_match', '.*' + now().strftime('%Y-%m-%d') + '.*') | list | count %}
+
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50 relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-rose-600/10 via-transparent to-pink-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:robot" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Automation Activity</h2>
+          <p class="text-gray-400 text-sm">Automation and script execution monitoring</p>
+        </div>
+      </div>
+
+      <!-- Activity Badge -->
+      <div class="bg-rose-600/20 text-rose-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+        <ha-icon icon="mdi:lightning-bolt" class="text-sm"></ha-icon>
+        <span class="text-sm font-medium">{{ active_today }} today</span>
+      </div>
+    </div>
+
+    <!-- Automation Overview -->
+    <div class="space-y-3 relative z-10 mb-6">
+      <!-- Automation Stats -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <ha-icon icon="mdi:robot" class="text-rose-400 text-xl"></ha-icon>
+              <div>
+                <div class="text-rose-400 text-sm font-medium">Automations</div>
+                <div class="text-xl font-bold text-white">{{ total_automations }}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-gray-400 text-xs">Enabled</div>
+              <div class="text-rose-300 text-sm font-medium">{{ enabled_automations }}</div>
+            </div>
+          </div>
+          <div class="mt-2 w-full bg-gray-700 rounded-full h-2">
+            <div class="bg-rose-400 h-2 rounded-full" style="width: {{ (enabled_automations / total_automations * 100) | round(1) }}%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <ha-icon icon="mdi:script-text" class="text-pink-400 text-xl"></ha-icon>
+              <div>
+                <div class="text-pink-400 text-sm font-medium">Scripts</div>
+                <div class="text-xl font-bold text-white">{{ total_scripts }}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-gray-400 text-xs">Available</div>
+              <div class="text-pink-300 text-sm font-medium">{{ total_scripts }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            <ha-icon icon="mdi:history" class="text-purple-400 text-xl"></ha-icon>
+            <span class="text-purple-400 text-sm font-medium">Recent Activity</span>
+          </div>
+          <span class="text-gray-400 text-xs">Last 24 hours</span>
+        </div>
+
+        <div class="space-y-2 max-h-32 overflow-y-auto">
+          {% for automation in recent_automations[:6] %}
+            {% if automation.attributes.last_triggered %}
+              <div class="flex items-center justify-between py-1">
+                <div class="flex items-center space-x-2">
+                  <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if automation.state == 'on' else 'bg-gray-400' }}"></div>
+                  <span class="text-white text-sm truncate max-w-48">{{ automation.attributes.friendly_name or automation.entity_id.replace('automation.', '').replace('_', ' ').title() }}</span>
+                </div>
+                <span class="text-gray-400 text-xs">
+                  {% set trigger_time = as_timestamp(automation.attributes.last_triggered) %}
+                  {% set hours_ago = ((as_timestamp(now()) - trigger_time) / 3600) | round(1) %}
+                  {% if hours_ago < 1 %}
+                    {{ ((as_timestamp(now()) - trigger_time) / 60) | round(0) }}m ago
+                  {% elif hours_ago < 24 %}
+                    {{ hours_ago }}h ago
+                  {% else %}
+                    {{ (hours_ago / 24) | round(1) }}d ago
+                  {% endif %}
+                </span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Key System Automations -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            <ha-icon icon="mdi:star" class="text-yellow-400 text-xl"></ha-icon>
+            <span class="text-yellow-400 text-sm font-medium">Key Automations</span>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <!-- Screentime automations -->
+          {% if states('automation.daily_screentime_reset') %}
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if is_state('automation.daily_screentime_reset', 'on') else 'bg-red-400' }}"></div>
+              <span class="text-white text-sm">Daily Screentime Reset</span>
+            </div>
+            <span class="text-gray-400 text-xs">{{ state_attr('automation.daily_screentime_reset', 'last_triggered') | regex_replace('.*T(\d{2}:\d{2}).*', '\\1') if state_attr('automation.daily_screentime_reset', 'last_triggered') else 'Never' }}</span>
+          </div>
+          {% endif %}
+
+          {% if states('automation.allocate_15_min_to_switch') %}
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if is_state('automation.allocate_15_min_to_switch', 'on') else 'bg-red-400' }}"></div>
+              <span class="text-white text-sm">Switch Time Allocation</span>
+            </div>
+            <span class="text-gray-400 text-xs">{{ state_attr('automation.allocate_15_min_to_switch', 'last_triggered') | regex_replace('.*T(\d{2}:\d{2}).*', '\\1') if state_attr('automation.allocate_15_min_to_switch', 'last_triggered') else 'Never' }}</span>
+          </div>
+          {% endif %}
+
+          <!-- Show any core alerts automation -->
+          {% set core_automations = automations | selectattr('entity_id', 'search', 'core_alert') | list %}
+          {% for automation in core_automations[:2] %}
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if automation.state == 'on' else 'bg-red-400' }}"></div>
+              <span class="text-white text-sm">{{ automation.attributes.friendly_name or automation.entity_id.replace('automation.', '').replace('_', ' ').title() }}</span>
+            </div>
+            <span class="text-gray-400 text-xs">{{ automation.attributes.last_triggered | regex_replace('.*T(\d{2}:\d{2}).*', '\\1') if automation.attributes.last_triggered else 'Never' }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Management Actions -->
+    <div class="pt-4 border-t border-gray-600/30 relative z-10">
+      <div class="flex gap-2 mb-3">
+        <button
+          class="flex-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+          onclick="hass.callService('automation', 'reload')"
+          title="Reload all automations"
+        >
+          <ha-icon icon="mdi:refresh" class="text-lg"></ha-icon>
+          <span>Reload Auto</span>
+        </button>
+
+        <button
+          class="flex-1 bg-pink-600/20 hover:bg-pink-600/40 text-pink-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+          onclick="hass.callService('script', 'reload')"
+          title="Reload all scripts"
+        >
+          <ha-icon icon="mdi:script-text-outline" class="text-lg"></ha-icon>
+          <span>Reload Scripts</span>
+        </button>
+
+        <button
+          class="bg-gray-600/20 hover:bg-gray-600/40 text-gray-300 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium"
+          onclick="location.href='/config/automation'"
+          title="Open automation editor"
+        >
+          <ha-icon icon="mdi:cog" class="text-lg"></ha-icon>
+        </button>
+      </div>
+
+      <!-- Performance Stats -->
+      <div class="flex items-center justify-between">
+        <div class="text-gray-400 text-sm">Automation Health</div>
+        <div class="flex items-center space-x-2">
+          {% set health_score = (enabled_automations / total_automations * 100) | round(0) %}
+          <div class="text-{{ 'green' if health_score > 90 else ('yellow' if health_score > 70 else 'red') }}-400 font-medium">
+            {{ 'Excellent' if health_score > 90 else ('Good' if health_score > 70 else 'Needs Attention') }}
+          </div>
+          <div class="flex space-x-1">
+            {% for i in range(5) %}
+              <div class="w-2 h-2 rounded-full {{ 'bg-green-400' if (i + 1) * 20 <= health_score else 'bg-gray-600' }}"></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+entities:
+  - automation.daily_screentime_reset
+  - automation.allocate_15_min_to_switch
+ignore_line_breaks: true

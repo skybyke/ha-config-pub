@@ -1,0 +1,257 @@
+type: custom:tailwindcss-template-card
+content: >
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50
+  space-y-4 relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-teal-600/10 via-transparent to-cyan-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-4 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-teal-500/20 rounded-xl flex items-center justify-center">
+          <ha-icon icon="mdi:shield-account" class="text-teal-400 text-2xl"></ha-icon>
+        </div>
+        <h2 class="text-2xl font-semibold text-white">Todo Administration</h2>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="flex space-x-2">
+        <div class="bg-blue-600/20 text-blue-400 px-3 py-1 rounded-full flex items-center space-x-2">
+          <ha-icon icon="mdi:clipboard-list" class="text-sm"></ha-icon>
+          <span class="text-sm font-medium">{{ states('sensor.active_todos_count') }} Active</span>
+        </div>
+        {% if states('sensor.required_todos_remaining') | int(0) > 0 %}
+        <div class="bg-yellow-600/20 text-yellow-400 px-3 py-1 rounded-full flex items-center space-x-2">
+          <ha-icon icon="mdi:star" class="text-sm"></ha-icon>
+          <span class="text-sm font-medium">{{ states('sensor.required_todos_remaining') }} Required</span>
+        </div>
+        {% endif %}
+        {% if states('sensor.todos_ready_for_review') | int(0) > 0 %}
+        <div class="bg-orange-600/20 text-orange-400 px-3 py-1 rounded-full flex items-center space-x-2">
+          <ha-icon icon="mdi:eye" class="text-sm"></ha-icon>
+          <span class="text-sm font-medium">{{ states('sensor.todos_ready_for_review') }} Review</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Add New Todo Section -->
+    <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30 relative z-10">
+      <div class="flex items-center space-x-2 mb-2">
+        <ha-icon icon="mdi:plus-circle" class="text-teal-400"></ha-icon>
+        <span class="text-white font-medium text-sm">Add New Todo</span>
+      </div>
+      <div class="flex space-x-2">
+        <input
+          type="text"
+          placeholder="Enter new todo..."
+          class="flex-grow px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:border-teal-400 focus:outline-none"
+          value="{{ states('input_text.new_todo_text') }}"
+          onchange="hass.callService('input_text', 'set_value', {entity_id: 'input_text.new_todo_text', value: this.value});"
+          onkeypress="if(event.key === 'Enter') { event.preventDefault(); hass.callService('script', 'add_new_todo'); }"
+        >
+        <label class="flex items-center space-x-1 cursor-pointer">
+          <input type="checkbox" {{ 'checked' if states('input_boolean.new_todo_required') == 'on' else '' }}
+                 class="sr-only peer"
+                 onchange="hass.callService('input_boolean', this.checked ? 'turn_on' : 'turn_off', {entity_id: 'input_boolean.new_todo_required'})">
+          <div class="relative w-8 h-5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-3 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-yellow-500"></div>
+          <span class="text-xs text-gray-300">Required</span>
+        </label>
+        <button
+          class="px-3 py-2 bg-teal-600 hover:bg-teal-700 rounded-lg text-white text-sm font-medium transition-colors"
+          onclick="hass.callService('script', 'add_new_todo');"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white/5 rounded-xl p-3 border border-gray-600/30 relative z-10">
+      <div class="flex justify-between">
+        <div class="flex space-x-2">
+          <button class="px-3 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 rounded-lg text-xs transition-colors"
+                  onclick="hass.callService('script', 'clear_approved_todos');">
+            <ha-icon icon="mdi:broom" class="text-xs mr-1"></ha-icon>Clear Approved
+          </button>
+          <button class="px-3 py-1 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 rounded-lg text-xs transition-colors"
+                  onclick="for (let i = 1; i <= 10; i++) { hass.callService('input_boolean', 'turn_off', {entity_id: 'input_boolean.todo_required_' + i}); }">
+            <ha-icon icon="mdi:star-off" class="text-xs mr-1"></ha-icon>Clear All Required
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Todo Items -->
+    {% for item_num in range(1, 11) %}
+    {% set item_entity = 'input_text.todo_item_' ~ item_num %}
+    {% set status_entity = 'input_select.todo_status_' ~ item_num %}
+    {% set required_entity = 'input_boolean.todo_required_' ~ item_num %}
+    {% set item_text = states(item_entity) %}
+    {% set item_status = states(status_entity) %}
+    {% set is_required = states(required_entity) == 'on' %}
+
+    {% if item_text != '' and item_text != 'unknown' and item_text != 'unavailable' %}
+    <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 relative z-10">
+      <!-- Task Header -->
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-medium text-gray-300">Task {{ item_num }}</span>
+          {% if item_status == 'ready for review' %}
+          <span class="bg-orange-500/20 text-orange-300 px-2 py-1 rounded-full text-xs animate-pulse">Review</span>
+          {% endif %}
+        </div>
+        <div class="flex items-center space-x-2">
+          {% if item_status == 'approved' %}
+          <ha-icon icon="mdi:check-circle" class="text-green-400"></ha-icon>
+          {% elif item_status == 'ready for review' %}
+          <ha-icon icon="mdi:eye" class="text-orange-400"></ha-icon>
+          {% else %}
+          <ha-icon icon="mdi:circle-outline" class="text-gray-400"></ha-icon>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Task Text -->
+      <div class="mb-3">
+        <input type="text" value="{{ item_text }}"
+               class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-3 py-2 focus:border-teal-400 focus:outline-none text-sm"
+               onchange="hass.callService('input_text', 'set_value', {entity_id: '{{ item_entity }}', value: this.value})">
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <!-- Updated Status Icon Buttons with cleaner style -->
+          <div class="flex">
+            <!-- Incomplete Button -->
+            <button
+              class="w-12 h-12 rounded-lg flex items-center justify-center
+                {% if item_status == 'incomplete' %}
+                  bg-gray-600 text-white
+                {% else %}
+                  bg-gray-800/50 text-gray-400 hover:bg-gray-700 hover:text-white
+                {% endif %}"
+              onclick="
+                hass.callService('input_select', 'select_option', {
+                  entity_id: '{{ status_entity }}',
+                  option: 'incomplete'
+                });
+              "
+            >
+              <ha-icon icon="mdi:checkbox-blank-outline" class="text-2xl"></ha-icon>
+            </button>
+
+            <!-- Ready for Review Button -->
+            <button
+              class="w-12 h-12 rounded-lg flex items-center justify-center ml-2
+                {% if item_status == 'ready for review' %}
+                  bg-orange-600 text-white
+                {% else %}
+                  bg-orange-800/50 text-gray-400 hover:bg-orange-700 hover:text-white
+                {% endif %}"
+              onclick="
+                hass.callService('input_select', 'select_option', {
+                  entity_id: '{{ status_entity }}',
+                  option: 'ready for review'
+                });
+              "
+            >
+              <ha-icon icon="mdi:thumb-up" class="text-2xl"></ha-icon>
+            </button>
+
+            <!-- Approved Button -->
+            <button
+              class="w-12 h-12 rounded-lg flex items-center justify-center ml-2
+                {% if item_status == 'approved' %}
+                  bg-green-600 text-white
+                {% else %}
+                  bg-green-800/50 text-gray-400 hover:bg-green-700 hover:text-white
+                {% endif %}"
+              onclick="
+                hass.callService('input_select', 'select_option', {
+                  entity_id: '{{ status_entity }}',
+                  option: 'approved'
+                });
+              "
+            >
+              <ha-icon icon="mdi:heart" class="text-2xl"></ha-icon>
+            </button>
+          </div>
+
+          <!-- Required Toggle -->
+          <label class="flex items-center space-x-2 cursor-pointer ml-4">
+            <input type="checkbox" {{ 'checked' if is_required else '' }}
+                   class="sr-only peer"
+                   onchange="hass.callService('input_boolean', this.checked ? 'turn_on' : 'turn_off', {entity_id: '{{ required_entity }}'})">
+            <div class="relative w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yellow-500"></div>
+            <span class="text-xs text-gray-300">Required</span>
+          </label>
+        </div>
+
+        <!-- Clear Button -->
+        <button class="bg-red-600/20 hover:bg-red-600/30 text-red-300 px-3 py-1 rounded-lg text-xs transition-colors"
+                onclick="hass.callService('input_text', 'set_value', {entity_id: '{{ item_entity }}', value: ''}); hass.callService('input_select', 'select_option', {entity_id: '{{ status_entity }}', option: 'incomplete'}); hass.callService('input_boolean', 'turn_off', {entity_id: '{{ required_entity }}'});">
+          Clear
+        </button>
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <!-- Empty Slots Info -->
+    {% set empty_count = 0 %}
+    {% for i in range(1, 11) %}
+      {% if states('input_text.todo_item_' ~ i) in ['', 'unknown', 'unavailable'] %}
+        {% set empty_count = empty_count + 1 %}
+      {% endif %}
+    {% endfor %}
+
+    {% if empty_count > 0 %}
+    <div class="bg-white/5 rounded-xl p-3 border border-gray-600/20 border-dashed relative z-10">
+      <div class="text-center">
+        <p class="text-gray-400 text-sm">
+          {{ empty_count }} empty slot{{ 's' if empty_count != 1 else '' }} available
+        </p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+entities:
+  - sensor.active_todos_count
+  - sensor.required_todos_remaining
+  - sensor.todos_ready_for_review
+  - sensor.todos_approved_today
+  - input_text.new_todo_text
+  - input_boolean.new_todo_required
+  - input_text.todo_item_1
+  - input_text.todo_item_2
+  - input_text.todo_item_3
+  - input_text.todo_item_4
+  - input_text.todo_item_5
+  - input_text.todo_item_6
+  - input_text.todo_item_7
+  - input_text.todo_item_8
+  - input_text.todo_item_9
+  - input_text.todo_item_10
+  - input_boolean.todo_required_1
+  - input_boolean.todo_required_2
+  - input_boolean.todo_required_3
+  - input_boolean.todo_required_4
+  - input_boolean.todo_required_5
+  - input_boolean.todo_required_6
+  - input_boolean.todo_required_7
+  - input_boolean.todo_required_8
+  - input_boolean.todo_required_9
+  - input_boolean.todo_required_10
+  - input_select.todo_status_1
+  - input_select.todo_status_2
+  - input_select.todo_status_3
+  - input_select.todo_status_4
+  - input_select.todo_status_5
+  - input_select.todo_status_6
+  - input_select.todo_status_7
+  - input_select.todo_status_8
+  - input_select.todo_status_9
+  - input_select.todo_status_10
+ignore_line_breaks: true

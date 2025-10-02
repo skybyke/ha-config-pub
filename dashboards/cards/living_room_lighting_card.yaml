@@ -1,0 +1,433 @@
+type: custom:tailwindcss-template-card
+content: >
+  <div class="bg-gray-800 rounded-2xl p-6 shadow-2xl border border-gray-700/50
+  relative overflow-hidden">
+    <!-- Background Gradient -->
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-cyan-600/10"></div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+          <ha-icon icon="mdi:sofa" class="text-white text-xl"></ha-icon>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-white">Living Room</h2>
+          <p class="text-gray-400 text-sm">Individual light controls</p>
+        </div>
+      </div>
+
+      <!-- Status Badge -->
+      {% set lights = [
+        states('light.living_room_lamp'),
+        states('light.living_room_ceiling_light'),
+        states('light.living_room_accent_light'),
+        states('light.living_room_floor_lamp'),
+        states('light.living_room_bookshelf_light')
+      ] %}
+      {% set on_count = lights | select('eq', 'on') | list | length %}
+      <div class="bg-blue-600/20 text-blue-300 px-3 py-2 rounded-lg flex items-center space-x-2">
+        <ha-icon icon="mdi:lightbulb-on" class="text-sm"></ha-icon>
+        <span class="text-sm font-medium">{{ on_count }} of {{ lights | length }} on</span>
+      </div>
+    </div>
+
+    <!-- Room Controls -->
+    <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30 mb-6 relative z-10">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <ha-icon icon="mdi:lightbulb-group" class="text-blue-400 text-xl"></ha-icon>
+          <div>
+            <span class="text-white font-medium">Room Controls</span>
+            <div class="text-sm text-gray-400">All living room lights</div>
+          </div>
+        </div>
+
+        <div class="flex space-x-2">
+          <!-- All On Button -->
+          <button
+            class="py-2 px-4 bg-green-600/20 hover:bg-green-600/30 text-green-300 rounded-lg transition-all duration-200 flex items-center justify-center space-x-1 text-sm font-medium"
+            onclick="
+              const lights = [
+                'light.living_room_lamp',
+                'light.living_room_ceiling_light',
+                'light.living_room_accent_light',
+                'light.living_room_floor_lamp',
+                'light.living_room_bookshelf_light'
+              ];
+              lights.forEach(light => {
+                if (hass.states[light]) {
+                  hass.callService('light', 'turn_on', {entity_id: light});
+                }
+              });
+            "
+          >
+            <ha-icon icon="mdi:lightbulb-on" class="text-sm"></ha-icon>
+            <span>All On</span>
+          </button>
+
+          <!-- All Off Button -->
+          <button
+            class="py-2 px-4 bg-red-600/20 hover:bg-red-600/30 text-red-300 rounded-lg transition-all duration-200 flex items-center justify-center space-x-1 text-sm font-medium"
+            onclick="
+              const lights = [
+                'light.living_room_lamp',
+                'light.living_room_ceiling_light',
+                'light.living_room_accent_light',
+                'light.living_room_floor_lamp',
+                'light.living_room_bookshelf_light'
+              ];
+              lights.forEach(light => {
+                if (hass.states[light]) {
+                  hass.callService('light', 'turn_off', {entity_id: light});
+                }
+              });
+            "
+          >
+            <ha-icon icon="mdi:lightbulb-off" class="text-sm"></ha-icon>
+            <span>All Off</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scene Presets -->
+      <div class="flex space-x-2 mt-4">
+        <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_room_relax'})"
+          class="flex-1 px-3 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 rounded-lg text-sm transition-all">
+          <ha-icon icon="mdi:meditation" class="text-xs"></ha-icon> Relax
+        </button>
+        <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_room_movie'})"
+          class="flex-1 px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 rounded-lg text-sm transition-all">
+          <ha-icon icon="mdi:movie" class="text-xs"></ha-icon> Movie
+        </button>
+        <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_room_bright'})"
+          class="flex-1 px-3 py-2 bg-yellow-600/20 hover:bg-yellow-600/30 text-yellow-300 rounded-lg text-sm transition-all">
+          <ha-icon icon="mdi:white-balance-sunny" class="text-xs"></ha-icon> Bright
+        </button>
+        <button onclick="hass.callService('scene', 'turn_on', {entity_id: 'scene.living_room_reading'})"
+          class="flex-1 px-3 py-2 bg-orange-600/20 hover:bg-orange-600/30 text-orange-300 rounded-lg text-sm transition-all">
+          <ha-icon icon="mdi:book-open" class="text-xs"></ha-icon> Read
+        </button>
+      </div>
+    </div>
+
+    <!-- Individual Light Controls -->
+    <div class="space-y-3 relative z-10">
+
+      <!-- Main Lamp -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:lamp" class="text-amber-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Table Lamp</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.living_room_lamp') == 'on' else 'text-gray-400' }}">
+                {% if states('light.living_room_lamp') == 'on' %}
+                  On - {{ state_attr('light.living_room_lamp', 'brightness') | int(0) * 100 // 255 }}%
+                {% else %}
+                  Off
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.living_room_lamp') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.living_room_lamp'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.living_room_lamp') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+
+        {% if states('light.living_room_lamp') == 'on' %}
+        <!-- Brightness Slider -->
+        <div class="mt-3">
+          <input type="range" min="0" max="255"
+            value="{{ state_attr('light.living_room_lamp', 'brightness') | int(0) }}"
+            oninput="hass.callService('light', 'turn_on', {
+              entity_id: 'light.living_room_lamp',
+              brightness: parseInt(this.value)
+            })"
+            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider-thumb">
+        </div>
+
+        <!-- Quick Brightness Buttons -->
+        <div class="flex space-x-2 mt-2">
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_lamp', brightness_pct: 10})"
+            class="flex-1 px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300 transition-colors">10%</button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_lamp', brightness_pct: 25})"
+            class="flex-1 px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300 transition-colors">25%</button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_lamp', brightness_pct: 50})"
+            class="flex-1 px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300 transition-colors">50%</button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_lamp', brightness_pct: 75})"
+            class="flex-1 px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300 transition-colors">75%</button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_lamp', brightness_pct: 100})"
+            class="flex-1 px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs text-gray-300 transition-colors">100%</button>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Ceiling Light -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:ceiling-light" class="text-yellow-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Ceiling Light</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.living_room_ceiling_light') == 'on' else 'text-gray-400' }}">
+                {% if states('light.living_room_ceiling_light') == 'on' %}
+                  On - {{ state_attr('light.living_room_ceiling_light', 'brightness') | int(0) * 100 // 255 }}%
+                {% else %}
+                  Off
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.living_room_ceiling_light') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.living_room_ceiling_light'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.living_room_ceiling_light') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+
+        {% if states('light.living_room_ceiling_light') == 'on' %}
+        <!-- Brightness Slider -->
+        <div class="mt-3">
+          <input type="range" min="0" max="255"
+            value="{{ state_attr('light.living_room_ceiling_light', 'brightness') | int(0) }}"
+            oninput="hass.callService('light', 'turn_on', {
+              entity_id: 'light.living_room_ceiling_light',
+              brightness: parseInt(this.value)
+            })"
+            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider-thumb">
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Accent Light -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:led-strip-variant" class="text-purple-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Accent Light</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.living_room_accent_light') == 'on' else 'text-gray-400' }}">
+                {% if states('light.living_room_accent_light') == 'on' %}
+                  On - {{ state_attr('light.living_room_accent_light', 'brightness') | int(0) * 100 // 255 }}%
+                {% else %}
+                  Off
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.living_room_accent_light') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.living_room_accent_light'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.living_room_accent_light') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+
+        {% if states('light.living_room_accent_light') == 'on' %}
+        <!-- Color Picker for RGB Light -->
+        <div class="mt-3 flex space-x-2">
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [255, 0, 0]})"
+            class="w-8 h-8 bg-red-500 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [0, 255, 0]})"
+            class="w-8 h-8 bg-green-500 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [0, 0, 255]})"
+            class="w-8 h-8 bg-blue-500 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [255, 255, 0]})"
+            class="w-8 h-8 bg-yellow-400 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [255, 0, 255]})"
+            class="w-8 h-8 bg-purple-500 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [0, 255, 255]})"
+            class="w-8 h-8 bg-cyan-400 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [255, 165, 0]})"
+            class="w-8 h-8 bg-orange-500 rounded-full border-2 border-gray-600 hover:border-white transition-colors"></button>
+          <button onclick="hass.callService('light', 'turn_on', {entity_id: 'light.living_room_accent_light', rgb_color: [255, 255, 255]})"
+            class="w-8 h-8 bg-white rounded-full border-2 border-gray-600 hover:border-gray-400 transition-colors"></button>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Floor Lamp -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:floor-lamp" class="text-cyan-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Floor Lamp</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.living_room_floor_lamp') == 'on' else 'text-gray-400' }}">
+                {% if states('light.living_room_floor_lamp') == 'on' %}
+                  On - {{ state_attr('light.living_room_floor_lamp', 'brightness') | int(0) * 100 // 255 }}%
+                {% else %}
+                  Off
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.living_room_floor_lamp') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.living_room_floor_lamp'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.living_room_floor_lamp') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+
+        {% if states('light.living_room_floor_lamp') == 'on' %}
+        <!-- Brightness and Color Temperature -->
+        <div class="mt-3">
+          <div class="flex items-center space-x-2 mb-2">
+            <ha-icon icon="mdi:brightness-6" class="text-gray-400 text-sm"></ha-icon>
+            <input type="range" min="0" max="255"
+              value="{{ state_attr('light.living_room_floor_lamp', 'brightness') | int(0) }}"
+              oninput="hass.callService('light', 'turn_on', {
+                entity_id: 'light.living_room_floor_lamp',
+                brightness: parseInt(this.value)
+              })"
+              class="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider-thumb">
+          </div>
+
+          <!-- Color Temperature Slider -->
+          <div class="flex items-center space-x-2">
+            <ha-icon icon="mdi:weather-sunny" class="text-orange-300 text-sm"></ha-icon>
+            <input type="range" min="2000" max="6500"
+              value="{{ state_attr('light.living_room_floor_lamp', 'color_temp_kelvin') | int(3000) }}"
+              oninput="hass.callService('light', 'turn_on', {
+                entity_id: 'light.living_room_floor_lamp',
+                kelvin: parseInt(this.value)
+              })"
+              class="flex-1 h-2 bg-gradient-to-r from-orange-400 to-blue-400 rounded-lg appearance-none cursor-pointer">
+            <ha-icon icon="mdi:snowflake" class="text-blue-300 text-sm"></ha-icon>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Bookshelf Light -->
+      <div class="bg-white/5 rounded-xl p-4 border border-gray-600/30">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-3">
+            <ha-icon icon="mdi:bookshelf" class="text-orange-400 text-lg"></ha-icon>
+            <div>
+              <span class="text-white font-medium">Bookshelf Light</span>
+              <div class="text-sm {{ 'text-green-400' if states('light.living_room_bookshelf_light') == 'on' else 'text-gray-400' }}">
+                {% if states('light.living_room_bookshelf_light') == 'on' %}
+                  On - {{ state_attr('light.living_room_bookshelf_light', 'brightness') | int(0) * 100 // 255 }}%
+                {% else %}
+                  Off
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-14 h-8 rounded-full relative transition-colors duration-300 focus:outline-none
+                   {{ 'bg-green-600' if states('light.living_room_bookshelf_light') == 'on' else 'bg-gray-600' }}"
+            onclick="hass.callService('light', 'toggle', {entity_id: 'light.living_room_bookshelf_light'})"
+          >
+            <div class="w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300
+                       {{ 'transform translate-x-7' if states('light.living_room_bookshelf_light') == 'on' else 'transform translate-x-1' }}">
+            </div>
+          </button>
+        </div>
+
+        {% if states('light.living_room_bookshelf_light') == 'on' %}
+        <!-- Simple Brightness for Non-RGB -->
+        <div class="mt-3">
+          <input type="range" min="0" max="255"
+            value="{{ state_attr('light.living_room_bookshelf_light', 'brightness') | int(0) }}"
+            oninput="hass.callService('light', 'turn_on', {
+              entity_id: 'light.living_room_bookshelf_light',
+              brightness: parseInt(this.value)
+            })"
+            class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider-thumb">
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- Room Statistics -->
+    <div class="mt-6 p-4 bg-white/5 rounded-xl border border-gray-600/30 relative z-10">
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <div class="text-2xl font-bold text-blue-400">{{ on_count }}</div>
+          <div class="text-xs text-gray-400">Lights On</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-yellow-400">
+            {% set total_brightness = 0 %}
+            {% set count = 0 %}
+            {% for light in ['light.living_room_lamp', 'light.living_room_ceiling_light', 'light.living_room_accent_light', 'light.living_room_floor_lamp', 'light.living_room_bookshelf_light'] %}
+              {% if states(light) == 'on' %}
+                {% set total_brightness = total_brightness + (state_attr(light, 'brightness') | int(0) * 100 // 255) %}
+                {% set count = count + 1 %}
+              {% endif %}
+            {% endfor %}
+            {{ (total_brightness / count) | int if count > 0 else 0 }}%
+          </div>
+          <div class="text-xs text-gray-400">Avg Brightness</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-green-400">
+            {% set power = 0 %}
+            {% if states('light.living_room_lamp') == 'on' %}{% set power = power + 10 %}{% endif %}
+            {% if states('light.living_room_ceiling_light') == 'on' %}{% set power = power + 60 %}{% endif %}
+            {% if states('light.living_room_accent_light') == 'on' %}{% set power = power + 15 %}{% endif %}
+            {% if states('light.living_room_floor_lamp') == 'on' %}{% set power = power + 40 %}{% endif %}
+            {% if states('light.living_room_bookshelf_light') == 'on' %}{% set power = power + 20 %}{% endif %}
+            {{ power }}W
+          </div>
+          <div class="text-xs text-gray-400">Est. Power</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .slider-thumb::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .slider-thumb::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+  </style>
+entities:
+  - light.living_room_lamp
+  - light.living_room_ceiling_light
+  - light.living_room_accent_light
+  - light.living_room_floor_lamp
+  - light.living_room_bookshelf_light
+  - scene.living_room_relax
+  - scene.living_room_movie
+  - scene.living_room_bright
+  - scene.living_room_reading
+ignore_line_breaks: true

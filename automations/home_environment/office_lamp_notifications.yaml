@@ -9,19 +9,20 @@
   description: 'Flash green on hallway motion detection'
   trigger:
     - platform: state
-      entity_id: binary_sensor.small_hallway_occupancy
+      entity_id: binary_sensor.small_hallway_motion_occupancy
       to: 'on'
   condition:
-    - condition: state
-      entity_id: light.Users_office_desk_lamp
-      state: 'on'
+    # Allow alerts even when lamp is off - will turn on for alert
+    - condition: template
+      value_template: "{{ states('light.Users_office_desk_lamp') not in ['unavailable', 'unknown'] }}"
   action:
-    # Store current state
-    - service: scene.create
-      data:
-        scene_id: temp_office_lamp_state
-        entities:
-          - light.Users_office_desk_lamp
+    # Store current state variables
+    - variables:
+        original_state: "{{ states('light.Users_office_desk_lamp') }}"
+        original_brightness: "{{ state_attr('light.Users_office_desk_lamp', 'brightness') | int(255) }}"
+        original_color_mode: "{{ state_attr('light.Users_office_desk_lamp', 'color_mode') }}"
+        original_color_temp: "{{ state_attr('light.Users_office_desk_lamp', 'color_temp') if state_attr('light.Users_office_desk_lamp', 'color_temp') else none }}"
+        original_hs_color: "{{ state_attr('light.Users_office_desk_lamp', 'hs_color') if state_attr('light.Users_office_desk_lamp', 'hs_color') else none }}"
 
     # Flash green at 50% brightness
     - service: light.turn_on
@@ -35,10 +36,50 @@
     # Wait 5 seconds
     - delay: '00:00:05'
 
-    # Restore original state
-    - service: scene.turn_on
-      target:
-        entity_id: scene.temp_office_lamp_state
+    # Restore original state with smooth transition
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'off' }}"
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                transition: 2
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'on' }}"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                brightness: "{{ original_brightness }}"
+                transition: 2
+            # Restore color using original color mode
+            - delay: '00:00:01'
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode == 'color_temp' and original_color_temp is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        color_temp: "{{ original_color_temp }}"
+                        transition: 1
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode in ['hs', 'xy'] and original_hs_color is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        hs_color: "{{ original_hs_color }}"
+                        transition: 1
 
 # Child's Bedroom Door - Blue Light for 3 seconds
 - id: 'office_lamp_Child_door'
@@ -46,19 +87,20 @@
   description: 'Flash blue when Child opens his bedroom door'
   trigger:
     - platform: state
-      entity_id: binary_sensor.Childs_bedroom_door
+      entity_id: binary_sensor.Childs_bedroom_door_contact
       to: 'on'
   condition:
-    - condition: state
-      entity_id: light.Users_office_desk_lamp
-      state: 'on'
+    # Allow alerts even when lamp is off - will turn on for alert
+    - condition: template
+      value_template: "{{ states('light.Users_office_desk_lamp') not in ['unavailable', 'unknown'] }}"
   action:
-    # Store current state
-    - service: scene.create
-      data:
-        scene_id: temp_office_lamp_Child_state
-        entities:
-          - light.Users_office_desk_lamp
+    # Store current state variables
+    - variables:
+        original_state: "{{ states('light.Users_office_desk_lamp') }}"
+        original_brightness: "{{ state_attr('light.Users_office_desk_lamp', 'brightness') | int(255) }}"
+        original_color_mode: "{{ state_attr('light.Users_office_desk_lamp', 'color_mode') }}"
+        original_color_temp: "{{ state_attr('light.Users_office_desk_lamp', 'color_temp') if state_attr('light.Users_office_desk_lamp', 'color_temp') else none }}"
+        original_hs_color: "{{ state_attr('light.Users_office_desk_lamp', 'hs_color') if state_attr('light.Users_office_desk_lamp', 'hs_color') else none }}"
 
     # Flash blue
     - service: light.turn_on
@@ -72,10 +114,50 @@
     # Wait 3 seconds
     - delay: '00:00:03'
 
-    # Restore original state
-    - service: scene.turn_on
-      target:
-        entity_id: scene.temp_office_lamp_Child_state
+    # Restore original state with smooth transition
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'off' }}"
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                transition: 2
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'on' }}"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                brightness: "{{ original_brightness }}"
+                transition: 2
+            # Restore color using original color mode
+            - delay: '00:00:01'
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode == 'color_temp' and original_color_temp is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        color_temp: "{{ original_color_temp }}"
+                        transition: 1
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode in ['hs', 'xy'] and original_hs_color is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        hs_color: "{{ original_hs_color }}"
+                        transition: 1
 
 # Main Bedroom Door - Pink Light for 3 seconds
 - id: 'office_lamp_bedroom_door'
@@ -86,16 +168,17 @@
       entity_id: binary_sensor.bedroom_door_contact
       to: 'on'
   condition:
-    - condition: state
-      entity_id: light.Users_office_desk_lamp
-      state: 'on'
+    # Allow alerts even when lamp is off - will turn on for alert
+    - condition: template
+      value_template: "{{ states('light.Users_office_desk_lamp') not in ['unavailable', 'unknown'] }}"
   action:
-    # Store current state
-    - service: scene.create
-      data:
-        scene_id: temp_office_lamp_bedroom_state
-        entities:
-          - light.Users_office_desk_lamp
+    # Store current state variables
+    - variables:
+        original_state: "{{ states('light.Users_office_desk_lamp') }}"
+        original_brightness: "{{ state_attr('light.Users_office_desk_lamp', 'brightness') | int(255) }}"
+        original_color_mode: "{{ state_attr('light.Users_office_desk_lamp', 'color_mode') }}"
+        original_color_temp: "{{ state_attr('light.Users_office_desk_lamp', 'color_temp') if state_attr('light.Users_office_desk_lamp', 'color_temp') else none }}"
+        original_hs_color: "{{ state_attr('light.Users_office_desk_lamp', 'hs_color') if state_attr('light.Users_office_desk_lamp', 'hs_color') else none }}"
 
     # Flash pink
     - service: light.turn_on
@@ -109,10 +192,50 @@
     # Wait 3 seconds
     - delay: '00:00:03'
 
-    # Restore original state
-    - service: scene.turn_on
-      target:
-        entity_id: scene.temp_office_lamp_bedroom_state
+    # Restore original state with smooth transition
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'off' }}"
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                transition: 2
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'on' }}"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                brightness: "{{ original_brightness }}"
+                transition: 2
+            # Restore color using original color mode
+            - delay: '00:00:01'
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode == 'color_temp' and original_color_temp is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        color_temp: "{{ original_color_temp }}"
+                        transition: 1
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode in ['hs', 'xy'] and original_hs_color is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        hs_color: "{{ original_hs_color }}"
+                        transition: 1
 
 # Partner's Office Door - Orange Light for 3 seconds
 - id: 'office_lamp_Partner_door'
@@ -120,19 +243,20 @@
   description: 'Flash orange when Partner opens her office door'
   trigger:
     - platform: state
-      entity_id: binary_sensor.Partners_office_door
+      entity_id: binary_sensor.Partners_office_door_contact
       to: 'on'
   condition:
-    - condition: state
-      entity_id: light.Users_office_desk_lamp
-      state: 'on'
+    # Allow alerts even when lamp is off - will turn on for alert
+    - condition: template
+      value_template: "{{ states('light.Users_office_desk_lamp') not in ['unavailable', 'unknown'] }}"
   action:
-    # Store current state
-    - service: scene.create
-      data:
-        scene_id: temp_office_lamp_Partner_state
-        entities:
-          - light.Users_office_desk_lamp
+    # Store current state variables
+    - variables:
+        original_state: "{{ states('light.Users_office_desk_lamp') }}"
+        original_brightness: "{{ state_attr('light.Users_office_desk_lamp', 'brightness') | int(255) }}"
+        original_color_mode: "{{ state_attr('light.Users_office_desk_lamp', 'color_mode') }}"
+        original_color_temp: "{{ state_attr('light.Users_office_desk_lamp', 'color_temp') if state_attr('light.Users_office_desk_lamp', 'color_temp') else none }}"
+        original_hs_color: "{{ state_attr('light.Users_office_desk_lamp', 'hs_color') if state_attr('light.Users_office_desk_lamp', 'hs_color') else none }}"
 
     # Flash orange
     - service: light.turn_on
@@ -146,7 +270,128 @@
     # Wait 3 seconds
     - delay: '00:00:03'
 
-    # Restore original state
-    - service: scene.turn_on
+    # Restore original state with smooth transition
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'off' }}"
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                transition: 2
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'on' }}"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                brightness: "{{ original_brightness }}"
+                transition: 2
+            # Restore color using original color mode
+            - delay: '00:00:01'
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode == 'color_temp' and original_color_temp is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        color_temp: "{{ original_color_temp }}"
+                        transition: 1
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode in ['hs', 'xy'] and original_hs_color is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        hs_color: "{{ original_hs_color }}"
+                        transition: 1
+
+# Lights Out Automation - Purple Light for 4 seconds
+- id: 'office_lamp_lights_out_notification'
+  alias: 'Office Lamp - Lights Out Notification'
+  description: 'Flash purple when lights out except MJK office automation runs'
+  trigger:
+    - platform: state
+      entity_id: automation.lights_out_except_mjk_office
+      attribute: last_triggered
+  condition:
+    # Only trigger if the automation actually ran (last_triggered changed)
+    - condition: template
+      value_template: "{{ trigger.to_state.attributes.last_triggered != trigger.from_state.attributes.last_triggered }}"
+    # Allow alerts even when lamp is off - will turn on for alert
+    - condition: template
+      value_template: "{{ states('light.Users_office_desk_lamp') not in ['unavailable', 'unknown'] }}"
+  action:
+    # Store current state variables
+    - variables:
+        original_state: "{{ states('light.Users_office_desk_lamp') }}"
+        original_brightness: "{{ state_attr('light.Users_office_desk_lamp', 'brightness') | int(255) }}"
+        original_color_mode: "{{ state_attr('light.Users_office_desk_lamp', 'color_mode') }}"
+        original_color_temp: "{{ state_attr('light.Users_office_desk_lamp', 'color_temp') if state_attr('light.Users_office_desk_lamp', 'color_temp') else none }}"
+        original_hs_color: "{{ state_attr('light.Users_office_desk_lamp', 'hs_color') if state_attr('light.Users_office_desk_lamp', 'hs_color') else none }}"
+
+    # Flash purple
+    - service: light.turn_on
       target:
-        entity_id: scene.temp_office_lamp_Partner_state
+        entity_id: light.Users_office_desk_lamp
+      data:
+        rgb_color: [128, 0, 128]  # Purple color
+        brightness_pct: 85
+        transition: 0.5
+
+    # Wait 4 seconds
+    - delay: '00:00:04'
+
+    # Restore original state with smooth transition
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'off' }}"
+          sequence:
+            - service: light.turn_off
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                transition: 2
+        - conditions:
+            - condition: template
+              value_template: "{{ original_state == 'on' }}"
+          sequence:
+            - service: light.turn_on
+              target:
+                entity_id: light.Users_office_desk_lamp
+              data:
+                brightness: "{{ original_brightness }}"
+                transition: 2
+            # Restore color using original color mode
+            - delay: '00:00:01'
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode == 'color_temp' and original_color_temp is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        color_temp: "{{ original_color_temp }}"
+                        transition: 1
+                - conditions:
+                    - condition: template
+                      value_template: "{{ original_color_mode in ['hs', 'xy'] and original_hs_color is not none }}"
+                  sequence:
+                    - service: light.turn_on
+                      target:
+                        entity_id: light.Users_office_desk_lamp
+                      data:
+                        hs_color: "{{ original_hs_color }}"
+                        transition: 1
